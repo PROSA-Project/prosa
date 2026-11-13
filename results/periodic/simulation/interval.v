@@ -751,8 +751,6 @@ Section SimulationInterval.
       move=> start elapsed j START [NCI NCI_NEXT] LT REPEAT /[dup] SCHED
         /(valid_schedule_of_arrivals_jobs_come_from_arrival_sequence sched arr_seq H_valid_schedule_of_arrivals) ARR.
       apply: jlfp_pending_highest_priority_job_is_scheduled => //.
-      - by rewrite /preemption_time;
-          case: (scheduled_job_at arr_seq sched (start + hyperperiod ts + elapsed)).
       - by apply: next_hyperperiod_job_arrives.
       - rewrite pending_repeats_in_hyperperiod //.
         apply: (pending_job_not_carried_in arr_seq _ sched _ _ (start + elapsed)) => //.
@@ -771,7 +769,6 @@ Section SimulationInterval.
         + apply: (H_respects_policy _ _ (start + elapsed)) => //.
           * apply: in_arrivals_implies_arrived.
             by apply: (prev_hyperperiod_job_in_prev_interval start).
-          * by rewrite /preemption_time; case: (scheduled_job_at arr_seq sched (start + elapsed)).
           * rewrite /backlogged H_basic_readiness -pending_repeats_in_hyperperiod //.
             -- by apply: (prev_hyperperiod_job_in_prev_interval start).
             -- rewrite (next_prev_hyperperiod_job_in_interval start j' START IN).

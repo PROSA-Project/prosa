@@ -331,13 +331,11 @@ Section CostSustainability.
       suff EQ : j = j' by move: DIFF; rewrite EQ eqxx.
       apply: H_priority_antisymmetric => //.
       - apply: (H_reference_respects_policy _ _ t) => //.
-        + by rewrite /preemption_time; case: (scheduled_job_at arr_seq sched_reference t).
-        + apply/andP; split.
-          * by apply: ready_in_reference.
-          * exact: scheduled_job_at_neq DIFF SCHED.
-      - apply: H_reduced_respects_policy SCHED' => //.
-        + by rewrite /preemption_time; case: (scheduled_job_at arr_seq sched_reduced t).
-        + by rewrite /backlogged -/reduced_ready READY NSCHED.
+        apply/andP; split.
+        + by apply: ready_in_reference.
+        + exact: scheduled_job_at_neq DIFF SCHED.
+      - apply: (H_reduced_respects_policy _ _ t) => //.
+        by rewrite /backlogged -/reduced_ready READY NSCHED.
     Qed.
 
   End ServiceDominanceStep.

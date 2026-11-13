@@ -1,4 +1,5 @@
 Require Export prosa.implementation.facts.ideal_uni.preemption_aware.
+Require Import prosa.analysis.facts.model.preemption.
 
 (** * Ideal Uniprocessor Scheduler Properties *)
 
@@ -122,11 +123,14 @@ Section PrioAwareUniprocessorScheduler.
   Qed.
 
   (** From the preceding facts, we conclude that [uni_schedule arr_seq]
-      respects the priority policy at preemption times. *)
+      respects the priority policy. *)
   Theorem schedule_respects_policy :
     respects_JLDP_policy_at_preemption_point arr_seq schedule JLDP.
   Proof.
-    move=> j1 j2 t ARRIVES PREEMPT BACK_j1 SCHED_j2.
+    move=> j1 j2 t ARRIVES BACK_j1 SCHED_j2 PT.
+    have PREEMPT : preemption_time arr_seq schedule t
+      by eapply scheduled_job_preemptable_implies_preemption_time with (j := j2).
+    clear PT.
     case: (boolP (scheduled_at (uni_schedule arr_seq) j1 t)) => [SCHED_j1|NOT_SCHED_j1].
     { have <-: j1 = j2
         by apply: uniprocessor_scheduled_at_unique.

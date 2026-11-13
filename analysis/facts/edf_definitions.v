@@ -42,16 +42,13 @@ Section Equivalence.
   Context {RM : JobReady Job (ideal.processor_state Job)}.
   Hypothesis H_basic_readiness : basic_readiness RM.
 
-  (** ...consider a given valid job arrival sequence ... *)
+  (** ...consider any job arrival sequence ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_arr_seq_valid : valid_arrival_sequence arr_seq.
 
   (** ...and a corresponding ideal uniprocessor schedule. *)
   Variable sched : schedule (ideal.processor_state Job).
 
-  (** Suppose jobs don't execute before their arrival nor after their
-      completion, ... *)
-  Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
+  (** Suppose jobs do not execute after their completion, ... *)
   Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
 
   (** ...all jobs come from the arrival sequence [arr_seq], ...*)
@@ -68,7 +65,7 @@ Section Equivalence.
     EDF_schedule sched ->
     respects_JLFP_policy_at_preemption_point arr_seq sched (EDF Job).
   Proof.
-    move=> EDF j' j t ARR PREEMPTION BL SCHED.
+    move=> EDF j' j t ARR BL SCHED PT.
     have suff: exists t' : nat, t <= t' < job_deadline j' /\ scheduled_at sched j' t'.
     { move=> [t' [/andP [LE _] SCHED']].
       apply: (EDF t); [by [] | exact: LE | exact: SCHED' |].
@@ -89,7 +86,6 @@ Section Equivalence.
     case (boolP (j == j_hp)); first by move /eqP => EQ; subst.
     move /neqP => NEQ.
     exploit (H_priority_driven j j_hp t) => //.
-    { by rewrite /preemption_time scheduled_job_at_def //; destruct (sched t). }
     { rewrite /backlogged H_basic_readiness.
       apply /andP; split => //.
       - apply /andP; split => //.

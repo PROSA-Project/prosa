@@ -252,18 +252,16 @@ Section JitterPropagationFacts.
   (** Importantly, the schedule remains FP-policy compliant if it was so to
       begin with, despite the postponed arrival times. *)
   Theorem jitter_FP_compliance `{FP : FP_policy Task} `{JobPreemptable Job} :
-    uniprocessor_model PState ->
     @respects_FP_policy_at_preemption_point
       _ _ _ original_arrival _ _ _ JitterRM arr_seq sched FP ->
     @respects_FP_policy_at_preemption_point
       _ _ _ release_as_arrival _ _ _ BasicRM rel_seq sched FP.
   Proof.
-    move=> UNI COMP j j_hp t ARR_rel PT_rel BL  SCHED_hp.
+    move=> COMP j j_hp t ARR_rel BL SCHED_hp PT.
     have ARR_arr: arrives_in arr_seq j by rewrite jitter_arrives_in_iff.
     apply: COMP => //.
-    - by rewrite /preemption_time (jitter_scheduled_job_at_eq t UNI).
-    - move: BL; rewrite /backlogged H_basic_readiness /pending => /andP [PEND NSCHED].
-      apply/andP; split=> //.
+    move: BL; rewrite /backlogged H_basic_readiness /pending => /andP [PEND NSCHED].
+    apply/andP; split=> //.
   Qed.
 
   (** ** Transferred Response-Time Bound *)

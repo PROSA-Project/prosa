@@ -33,7 +33,7 @@ Section JLFPSelection.
   (** A fixed job order governs scheduling decisions ... *)
   Context {JLFP : JLFP_policy Job}.
 
-  (** ... and the schedule honors this order at preemption times. *)
+  (** ... and the schedule respects this priority policy. *)
   Hypothesis H_respects_policy :
     respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
 
@@ -41,16 +41,16 @@ Section JLFPSelection.
   Hypothesis H_priority_antisymmetric :
     antisymmetric_job_priorities JLFP arr_seq.
 
-  (** To establish that a pending job is selected, it suffices to compare
-      it with whichever job actually executes. If [j] is waiting, work
-      conservation supplies an executing job [j']. At a preemption time,
-      priority compliance gives [hep_job j' j], while the final premise
-      asks the caller to establish the reverse comparison. Antisymmetry
-      then identifies the two jobs. The case where [j] already executes
-      is immediate, so the premise only addresses distinct competing jobs. *)
+  (** If every scheduled job is preemptable, a pending job must execute
+      whenever it has higher or equal priority than every distinct
+      executing job. Work conservation supplies an executing job if the
+      pending job is waiting. Priority compliance gives the reverse
+      comparison, and antisymmetry identifies the two jobs. *)
   Lemma jlfp_pending_highest_priority_job_is_scheduled :
     forall t j,
-      preemption_time arr_seq sched t ->
+      (forall j',
+        scheduled_at sched j' t ->
+        job_preemptable j' (service sched j' t)) ->
       arrives_in arr_seq j ->
       pending sched j t ->
       (forall j', scheduled_at sched j' t -> j' != j -> hep_job j j') ->
@@ -65,7 +65,7 @@ Section JLFPSelection.
     apply: H_priority_antisymmetric => //.
     - apply: HIGHEST => //.
       apply/eqP => EQ; by move: NSCHED; rewrite -EQ SCHED.
-    - exact: H_respects_policy.
+    - by apply: H_respects_policy => //.
   Qed.
 
 End JLFPSelection.

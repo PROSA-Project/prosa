@@ -71,7 +71,7 @@ Section GeneralityOfELF.
         respects_JLFP_policy_at_preemption_point arr_seq sched JLFP
         -> respects_FP_policy_at_preemption_point arr_seq sched FP.
     Proof.
-      move=> sched arr_seq RESPECTED j j' t ARR PT BL SCHED.
+      move=> sched arr_seq RESPECTED j j' t ARR BL SCHED PT.
       rewrite hep_job_at_fp.
       apply: ELF_policy_task_priority_order => //.
       exact: RESPECTED.
@@ -114,8 +114,8 @@ Section GeneralityOfELF.
         <-> respects_FP_policy_at_preemption_point arr_seq sched FP.
     Proof.
       split; first exact: ELF_respects_fixed_priority.
-      move=> RESPECTED j j' t ARR PT BL SCHED.
-      move: (RESPECTED j j' t ARR PT BL SCHED);
+      move=> RESPECTED j j' t ARR BL SCHED PT.
+      move: (RESPECTED j j' t ARR BL SCHED PT);
         rewrite hep_job_at_fp => HEP.
       rewrite hep_job_at_jlfp.
       move: HEP; rewrite hep_hp_ep_task => /orP [HP|EP];

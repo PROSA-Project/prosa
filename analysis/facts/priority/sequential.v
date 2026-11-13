@@ -41,7 +41,7 @@ Section SequentialJLFP.
   (** ... and assume that it defines a valid preemption model. *)
   Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
 
-  (** Next, assume that the schedule respects the scheduling policy at every preemption point. *)
+  (** Next, we assume that the schedule respects the JLFP policy. *)
   Hypothesis H_respects_policy : respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
 
   (** We show that, given two jobs [j1] and [j2], if job [j1] arrives
@@ -69,7 +69,7 @@ Section SequentialJLFP.
     have [j3 [ARR3 [READY3 HEP3]]] :=  (H_job_ready _ _ ARR PEND1).
     move: (AHP pt) => /andP[HEP /negP NHEP]; eapply NHEP.
     apply: H_priority_is_transitive; last exact: HEP3.
-    apply: H_respects_policy => //.
+    apply: priority_compliance_at_preemption_time => //.
     apply/andP; split => //.
     apply/negP => SCHED2.
     have EQ: j2 = j3 by apply: uniprocessor_scheduled_at_unique; eauto.

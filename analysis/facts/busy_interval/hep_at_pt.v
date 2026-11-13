@@ -112,7 +112,7 @@ Section ProcessorBusyWithHEPJobAtPreemptionPoints.
       by subst; apply: NOTHP.
     }
     apply NOTHP, (H_priority_is_transitive j'); last by eapply HEP.
-    by eapply H_respects_policy; eauto .
+    by apply: priority_compliance_at_preemption_time => //.
   Qed.
 
   (** In the case when [t = t2 - 1], we cannot use the same proof
@@ -138,7 +138,7 @@ Section ProcessorBusyWithHEPJobAtPreemptionPoints.
         by rewrite -ARR; apply job_pending_at_arrival.
       apply H_job_ready in PEND => //; destruct PEND as [jhp [ARRhp [PENDhp HEPhp]]].
       eapply NOTHP, H_priority_is_transitive; last by apply HEPhp.
-      apply (H_respects_policy _ _ t2.-1); auto.
+      apply: priority_compliance_at_preemption_time => //.
       apply/andP; split=> [//|].
       apply/negP; intros SCHED.
       move: (uniprocessor_scheduled_at_unique H_uni _ _ sched _ SCHED Sched_jlp) => EQ.
@@ -162,7 +162,7 @@ Section ProcessorBusyWithHEPJobAtPreemptionPoints.
         by subst; apply: NOTHP.
       }
       apply NOTHP, (H_priority_is_transitive j'); last by eapply HEP.
-      by eapply H_respects_policy; eauto .
+      by apply: priority_compliance_at_preemption_time => //.
     }
   Qed.
 

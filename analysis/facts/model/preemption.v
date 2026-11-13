@@ -56,6 +56,55 @@ Section ScheduledJobPreemptability.
 
 End ScheduledJobPreemptability.
 
+(** On a uniprocessor, priority compliance compares the scheduled job with
+    every backlogged job at each preemption time. *)
+Section PriorityComplianceAtPreemptionTimes.
+
+  (** Consider jobs with arrival times and execution costs. *)
+  Context {Job : JobType} `{JobArrival Job} `{JobCost Job}.
+
+  (** Allow any preemption model. *)
+  Context `{JobPreemptable Job}.
+
+  (** Assume a uniprocessor model and any notion of job readiness. *)
+  Context {PState : ProcessorState Job}.
+  Hypothesis H_uni : uniprocessor_model PState.
+  Context {jr : JobReady Job PState}.
+
+  (** Consider an arrival sequence with consistent arrival times ... *)
+  Variable arr_seq : arrival_sequence Job.
+  Hypothesis H_consistent_arrival_times : consistent_arrival_times arr_seq.
+
+  (** ... and any schedule of these jobs ... *)
+  Variable sched : schedule PState.
+  Hypothesis H_jobs_come_from_arrival_sequence :
+    jobs_come_from_arrival_sequence sched arr_seq.
+
+  (** ... where jobs do not execute before their arrival. *)
+  Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
+
+  (** Assume that the schedule respects a JLDP policy. *)
+  Context {JLDP : JLDP_policy Job}.
+  Hypothesis H_respects_policy : respects_JLDP_policy_at_preemption_point arr_seq sched JLDP.
+
+  (** At a preemption time, the scheduled job is preemptable, so priority
+      compliance requires its priority to be at least as high as that of any
+      backlogged job from the arrival sequence. *)
+  Lemma priority_compliance_at_preemption_time :
+    forall j j_hp t,
+      arrives_in arr_seq j ->
+      preemption_time arr_seq sched t ->
+      backlogged sched j t ->
+      scheduled_at sched j_hp t ->
+      hep_job_at t j_hp j.
+  Proof.
+    move=> j j_hp t ARR PT BACK SCHED.
+    apply: H_respects_policy => //.
+    by apply: preemption_time_implies_scheduled_job_preemptable => //.
+  Qed.
+
+End PriorityComplianceAtPreemptionTimes.
+
 (** In this section, we establish two basic facts about preemption times. *)
 Section PreemptionTimes.
 
@@ -445,7 +494,8 @@ Section PreemptionFacts.
     { by subst; apply H_priority_is_reflexive. }
     { have EX := neq_scheduled_at_pt_continuous_sched _ _ _ _ _ _ _ _ _ H_sched_t1 _ _ SCHED.
       edestruct EX as [pt [PT [NEQ SCHEDpt]]] => //.
-      clear EX; apply H_respects_policy with (t := pt) => //.
+      clear EX.
+      apply: priority_compliance_at_preemption_time => //.
       apply/andP; split.
       { by apply H_j_is_ready; lia. }
       { apply/negP => SCHEDpt2; move: E => /negP; apply.

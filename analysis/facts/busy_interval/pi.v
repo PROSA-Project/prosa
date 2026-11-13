@@ -87,7 +87,7 @@ Section PriorityInversionIsBounded.
         exists ptst : nat,
           t' <= ptst <= t /\ preemption_time arr_seq sched ptst /\ scheduled_at sched jlp ptst.
       { by apply: scheduling_of_any_segment_starts_with_preemption_time_continuously_sched => //=. }
-      apply: (scheduled_at_preemption_time_implies_higher_or_equal_priority arr_seq _ sched _ _ _ _ j _ _ t1 t2 _ ptst)  => //.
+      apply: (scheduled_at_preemption_time_implies_higher_or_equal_priority arr_seq _ _ sched _ _ _ _ j _ _ t1 t2 _ ptst) => //.
       by lia.
     Qed.
 

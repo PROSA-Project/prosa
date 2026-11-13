@@ -238,7 +238,7 @@ Section GeneralityOfGEL.
       respects_JLFP_policy_at_preemption_point arr_seq sched JLFP
       <-> respects_FP_policy_at_preemption_point arr_seq sched FP.
     Proof.
-      split=> RESPECTED j' j t ARR PT BL SCHED; last first.
+      split=> RESPECTED j' j t ARR BL SCHED PT; last first.
       { have [SAME|DIFF] := boolP (same_task j' j).
         {
           have [LT_ARR|] := ltnP (job_arrival j') (job_arrival j).
@@ -256,7 +256,7 @@ Section GeneralityOfGEL.
         { have HFP: hp_task (job_task j) (job_task j').
           { apply: H_unique_fixed_priorities => //.
             - by rewrite same_task_sym.
-            - by move: (RESPECTED j' j t ARR PT BL SCHED); rewrite hep_job_at_fp. }
+            - by move: (RESPECTED j' j t ARR BL SCHED PT); rewrite hep_job_at_fp. }
           exact: (backlogged_job_has_lower_gel_prio _ _ sched t). }}
       { rewrite hep_job_at_fp.
         case: (boolP (same_task j' j)); first by
@@ -265,7 +265,7 @@ Section GeneralityOfGEL.
         move=> DIFF; apply: contraT; rewrite not_hep_hp_task // => HFP.
         have FIN: completed_by sched j (job_arrival j + `|pp_delta (job_task j') (job_task j)|);
           first by exact: H_hp_delta_rtb.
-        move: (RESPECTED j' j t ARR PT BL SCHED).
+        move: (RESPECTED j' j t ARR BL SCHED PT).
         rewrite hep_job_at_jlfp => HEP.
         have POS: (pp_delta (job_task j') (job_task j) > 0)%R
           by exact: H_hp_delta_pos.
