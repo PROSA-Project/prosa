@@ -1,6 +1,60 @@
 Require Export prosa.model.schedule.priority_driven.
 Require Export prosa.analysis.facts.behavior.completion.
 Require Export prosa.analysis.facts.model.scheduled.
+Require Import prosa.util.all.
+
+(** In the following we relate a [preemption_time] to the
+    [job_preemptable] predicate of the scheduled job. *)
+Section ScheduledJobPreemptability.
+
+  (** Consider any job type and any preemption model. *)
+  Context {Job : JobType} `{JobPreemptable Job}.
+
+  (** Assume a uniprocessor model. *)
+  Context {PState : ProcessorState Job}.
+  Hypothesis H_uni : uniprocessor_model PState.
+
+  (** Consider any arrival sequence and schedule. *)
+  Variable arr_seq : arrival_sequence Job.
+  Variable sched : schedule PState.
+
+  (** If a job [j] scheduled at time [t] is preemptable then [t]
+      is a preemption point. *)
+  Lemma scheduled_job_preemptable_implies_preemption_time :
+    forall j t,
+      scheduled_at sched j t ->
+      job_preemptable j (service sched j t) ->
+      preemption_time arr_seq sched t.
+  Proof.
+    move=> j t SCHED PT; rewrite /preemption_time.
+    case LOOKUP: (scheduled_job_at arr_seq sched t) => [j'|//].
+    have SCHED' := scheduled_job_at_some_implies_scheduled_at arr_seq sched j' t LOOKUP.
+    have -> : j' = j by apply: uniprocessor_scheduled_at_unique.
+    exact: PT.
+  Qed.
+
+  (** Suppose jobs have consistent arrival times ... *)
+  Context `{JobArrival Job}.
+  Hypothesis H_consistent_arrival_times : consistent_arrival_times arr_seq.
+
+  (** ... and that jobs do not execute before their arrival. *)
+  Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
+
+  (** The job scheduled at a preemption time is preemptable. *)
+  Lemma preemption_time_implies_scheduled_job_preemptable :
+    forall j t,
+      arrives_in arr_seq j ->
+      scheduled_at sched j t ->
+      preemption_time arr_seq sched t ->
+      job_preemptable j (service sched j t).
+  Proof.
+    move=> j t ARR SCHED.
+    have LOOKUP : scheduled_job_at arr_seq sched t = Some j
+      by apply: scheduled_at_implies_scheduled_job_at.
+    by rewrite /preemption_time LOOKUP.
+  Qed.
+
+End ScheduledJobPreemptability.
 
 (** In this section, we establish two basic facts about preemption times. *)
 Section PreemptionTimes.

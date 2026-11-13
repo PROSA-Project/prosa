@@ -96,6 +96,17 @@ Section ScheduledJobs.
   End IdealProgress.
 
 
+  (** If [scheduled_job_at] returns a job, then that job is scheduled. *)
+  Corollary scheduled_job_at_some_implies_scheduled_at :
+    forall j t,
+      scheduled_job_at arr_seq sched t = Some j ->
+      scheduled_at sched j t.
+  Proof.
+    move=> j t; rewrite /scheduled_job_at.
+    case JOBS: (scheduled_jobs_at arr_seq sched t) => [//|j' js] /= [<-].
+    by move: (mem_head j' js); rewrite -JOBS mem_filter => /andP[].
+  Qed.
+
   (** ** The Job Scheduled on a Uniprocessor *)
 
   (** For convenience, we note similar rewriting rules for uniprocessors. *)
@@ -103,6 +114,27 @@ Section ScheduledJobs.
 
     (** Suppose we are looking at a uniprocessor. *)
     Hypothesis H_uni : uniprocessor_model PState.
+
+    (** Given consistent arrival times, [scheduled_job_at] finds the scheduled job
+        among the arrivals up to [t]. *)
+    Lemma scheduled_at_implies_scheduled_job_at :
+      consistent_arrival_times arr_seq ->
+      forall j t,
+        arrives_in arr_seq j ->
+        scheduled_at sched j t ->
+        scheduled_job_at arr_seq sched t = Some j.
+    Proof.
+      move=> CONS j t ARR SCHED.
+      apply/eqP; rewrite /scheduled_job_at.
+      case JOBS: (scheduled_jobs_at arr_seq sched t) => [|j' js] /=.
+      - change (j \in [::]); rewrite -JOBS mem_filter SCHED /=.
+        apply: arrived_between_implies_in_arrivals => //.
+        by rewrite /arrived_between ltnS; apply: H_jobs_must_arrive_to_execute.
+      - apply/eqP; congr (Some _).
+        apply: uniprocessor_scheduled_at_unique => //.
+        apply: scheduled_job_at_some_implies_scheduled_at.
+        by rewrite /scheduled_job_at JOBS.
+    Qed.
 
     (** Then clearly there is at most one job scheduled at any time [t]. *)
     Corollary scheduled_jobs_at_seq1 :
