@@ -477,14 +477,14 @@ Section ExistsBusyIntervalJLFP.
               { destruct (hep_job j' j) eqn:PRIO1.
                 - rewrite service_of_jobs_nsched_or_unsat//.
                   intros j'' IN; apply/andP; intros [NHEP SCHED''].
-                  have EQ: j'' = j' by eapply H_uni; eauto 2.
+                  have EQ: j'' = j' by eapply uniprocessor_scheduled_at_unique; eauto 2.
                   by subst j''; rewrite PRIO1 in NHEP.
                 - have SCH := @service_of_jobs_le_1 _ _ _ _ _ (fun i => ~~ hep_job i j) (arrivals_between arr_seq 0 (t1 + delta)).
                   eapply leq_trans; first by apply: SCH; eauto using arrivals_uniq with basic_rt_facts.
                   clear SCH; rewrite lt0b; apply/andP; split.
                   + apply/negP; intros SCHED'.
                     have EQ : j = j'.
-                    { apply: H_uni SCHED.
+                    { apply: uniprocessor_scheduled_at_unique SCHED => //.
                       by rewrite -(scheduled_jobs_at_iff arr_seq). }
                     subst; move: PRIO1 => /negP PRIO1; apply: PRIO1.
                     apply H_priority_is_reflexive.

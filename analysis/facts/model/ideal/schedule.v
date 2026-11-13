@@ -21,10 +21,7 @@ Section ScheduleClass.
       model. *)
   Lemma ideal_proc_model_is_a_uniprocessor_model :
     uniprocessor_model (processor_state Job).
-  Proof.
-    move=> j1 j2 sched t /existsP[[]/eqP E1] /existsP[[]/eqP E2].
-    by move: E1 E2 =>->[].
-  Qed.
+  Proof. by rewrite /uniprocessor_model card_unit. Qed.
 
   (** By definition, [service_in] is the sum of the service received
       in total across all cores.  In the ideal uniprocessor model,

@@ -51,7 +51,7 @@ Section PriorityBump.
       { by subst; rewrite H_priority_is_reflexive in PB. }
       { apply scheduled_at_iff_scheduled_job in SCHED1, SCHED2; apply first_moment_is_pt with (j := j2) => //.
         apply/negP => SCHED; move: NEQ => /negP NEQ; apply: NEQ; apply/eqP.
-        by apply: overheads_proc_model_is_a_uniprocessor_model => //.
+        by apply: uniprocessor_scheduled_at_unique => //.
       }
     }
     { apply scheduled_at_iff_scheduled_job in SCHED2; apply first_moment_is_pt with (j := j2) => //.

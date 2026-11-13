@@ -24,12 +24,8 @@ Section ProcessorModels.
     forall (j : Job) (s : PState),
       scheduled_in j s -> service_in j s > 0.
 
-  (** In a uniprocessor model, the scheduled job is always unique. *)
-  Definition uniprocessor_model :=
-    forall (j1 j2 : Job) (s : schedule PState) (t : instant),
-      scheduled_at s j1 t ->
-      scheduled_at s j2 t ->
-      j1 = j2.
+  (** A uniprocessor model has exactly one core. *)
+  Definition uniprocessor_model := #|Core| = 1.
 
   (** We say that a processor model is a unit-supply model if no state
       ever produces more than one unit of supply at any time. *)

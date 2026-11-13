@@ -98,7 +98,7 @@ Section FindSwapCandidateFacts.
   Proof.
     move=> j2 SCHED_j2.
     move: fsc_not_idle => [j' [SCHED_j' ARR]].
-    now rewrite -(ideal_proc_model_is_a_uniprocessor_model _ _ _ _ SCHED_j' SCHED_j2).
+    now rewrite -(uniprocessor_scheduled_at_unique ideal_proc_model_is_a_uniprocessor_model _ _ _ _ SCHED_j' SCHED_j2).
   Qed.
 
   (** We observe that [find_swap_candidate] returns a value within a
@@ -347,7 +347,8 @@ Section MakeEDFAtFacts.
         case: (boolP(t_edf == t')) => [/eqP EQ| /eqP NEQ].
         - exists (find_swap_candidate sched t_edf j_orig).
           split; last by apply fsc_range => //; exact mea_guarantee_dl_orig.
-          subst. rewrite -(ideal_proc_model_is_a_uniprocessor_model _ _ _ _ H_sched_edf H_sched').
+          subst; rewrite -(uniprocessor_scheduled_at_unique
+            _ _ _ _ _ H_sched_edf H_sched') //.
           now rewrite scheduled_at_def FSC //=.
         - case: (boolP(find_swap_candidate sched t_edf j_orig == t')) => [/eqP EQ' | /eqP NEQ'].
           + exists t_edf.

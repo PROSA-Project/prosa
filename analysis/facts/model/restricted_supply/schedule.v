@@ -17,10 +17,7 @@ Section ScheduleClass.
       uni-processor model. *)
   Lemma rs_proc_model_is_a_uniprocessor_model :
     uniprocessor_model (rs_processor_state Job).
-  Proof.
-    move=> j1 j2 sched t /existsP[[]/eqP E1] /existsP[[]/eqP E2].
-    by apply: Some_inj; rewrite -E1 -E2.
-  Qed.
+  Proof. by rewrite /uniprocessor_model card_unit. Qed.
 
   (** Restricted-supply processor model is unit-supply. *)
   Lemma rs_proc_is_unit_supply :

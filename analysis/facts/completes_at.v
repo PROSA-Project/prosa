@@ -75,7 +75,7 @@ Section CompletesAtLemmas.
     destruct (P j1), (P j2) => //.
     move: CA1 CA2; rewrite !eqb1 => CA1 CA2; apply scheduled_at_precedes_completes_at in CA1, CA2 => //.
     move: NEQ => /negP NEQ; apply: NEQ; apply/eqP.
-    by apply: H_uniprocessor_proc_model.
+    by apply: uniprocessor_scheduled_at_unique.
   Qed.
 
   (** Consider a valid preemption model. *)

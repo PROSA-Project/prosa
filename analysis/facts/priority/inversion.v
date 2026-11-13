@@ -94,7 +94,7 @@ Section PI.
           by rewrite scheduled_jobs_at_iff. }
       { rewrite eqbF_neg; apply contraT => /negPn /andP[_ /hasP [j'' /[!scheduled_jobs_at_iff] // SCHED''  HEP'']].
         move: HEP HEP''.
-        by have -> : j' = j'' by apply: H_uni. }
+        by have -> : j' = j'' by apply: uniprocessor_scheduled_at_unique. }
     Qed.
 
     (** Conversely, if a higher-priority job is scheduled on a uniprocessor, then

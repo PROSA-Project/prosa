@@ -72,7 +72,7 @@ Section SequentialJLFP.
     apply: H_respects_policy => //.
     apply/andP; split => //.
     apply/negP => SCHED2.
-    have EQ: j2 = j3 by apply: H_uniproc; eauto.
+    have EQ: j2 = j3 by apply: uniprocessor_scheduled_at_unique; eauto.
     by subst j2.
   Qed.
 

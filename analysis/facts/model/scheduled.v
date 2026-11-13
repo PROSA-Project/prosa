@@ -1,6 +1,6 @@
 Require Export prosa.model.schedule.scheduled.
 Require Export prosa.analysis.definitions.service.
-Require Export prosa.model.processor.platform_properties.
+Require Export prosa.analysis.facts.model.uniprocessor.
 Require Export prosa.analysis.facts.behavior.arrivals.
 Require Export prosa.util.tactics.
 
@@ -112,7 +112,7 @@ Section ScheduledJobs.
       move=> t; set sja := scheduled_jobs_at _ _ _; rewrite leqNgt.
       have uniq_sja : uniq sja by apply/filter_uniq/arrivals_uniq.
       apply/negP => /exists_two/(_ uniq_sja)[j1 [j2 [j1j2 [j1sja j2sja]]]].
-      by apply/j1j2/(H_uni j1 j2 sched t); rewrite  -scheduled_jobs_at_iff.
+      by apply/j1j2/(uniprocessor_scheduled_at_unique H_uni j1 j2 sched t); rewrite  -scheduled_jobs_at_iff.
     Qed.
 
     (** For convenience, we restate the fact that there is at most one job as a

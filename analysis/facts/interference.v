@@ -233,7 +233,7 @@ Section InterferencePropertiesJLFP.
         clear H_j_tsk.
         apply/idP/idP => [/hasP[jhp /[!mem_filter]/andP[PSERV IN] AHEP] | AHEP].
         { apply service_at_implies_scheduled_at in PSERV.
-          have EQ: jhp = j' by apply: H_uniprocessor_proc_model.
+          have EQ: jhp = j' by apply: uniprocessor_scheduled_at_unique.
           by subst j'. }
         { apply/hasP; exists j' => //.
           by apply receives_service_and_served_at_consistent, ideal_progress_inside_supplies. }
@@ -247,7 +247,7 @@ Section InterferencePropertiesJLFP.
       Proof.
         apply/idP/idP => [/hasP[jhp /[!mem_filter]/andP[PSERV IN] AHEP] | AHEP].
         - apply service_at_implies_scheduled_at in PSERV.
-          have EQ: jhp = j' by apply: H_uniprocessor_proc_model.
+          have EQ: jhp = j' by apply: uniprocessor_scheduled_at_unique.
           by subst.
         - apply/hasP; exists j' => //; rewrite mem_filter; apply/andP; split.
           + by apply: progress_inside_supplies => //.
@@ -269,7 +269,7 @@ Section InterferencePropertiesJLFP.
       Proof.
         apply/negP; move=> /hasP[jhp /[!mem_filter]/andP[PSERV IN] AHEP].
         apply service_at_implies_scheduled_at in PSERV.
-        have EQ: jhp = j; [by apply: H_uniprocessor_proc_model | subst jhp].
+        have EQ: jhp = j; [by apply: uniprocessor_scheduled_at_unique | subst jhp].
         by apply another_hep_job_antireflexive in AHEP.
       Qed.
 
@@ -311,7 +311,7 @@ Section InterferencePropertiesJLFP.
       Proof.
         apply/negP; move=> /hasP[jhp /[!mem_filter]/andP[PSERV IN] AHEP].
         apply service_at_implies_scheduled_at in PSERV.
-        have EQ: jhp = j'; [by apply: H_uniprocessor_proc_model | subst jhp].
+        have EQ: jhp = j'; [by apply: uniprocessor_scheduled_at_unique | subst jhp].
         by eapply another_task_hep_job_taskwise_antireflexive in AHEP.
       Qed.
 
@@ -335,7 +335,7 @@ Section InterferencePropertiesJLFP.
       Proof.
         apply/idP/idP => [/hasP[j'' /[!mem_filter]/andP[RSERV IN] AHEP] | HEP].
         - apply service_at_implies_scheduled_at in RSERV.
-          have EQ: j' = j''; [by apply: H_uniprocessor_proc_model | subst j''].
+          have EQ: j' = j''; [by apply: uniprocessor_scheduled_at_unique | subst j''].
           by move: AHEP => /andP[].
         - apply/hasP; exists j'; [rewrite !mem_filter|]; apply/andP; split => //.
           + by apply ideal_progress_inside_supplies => //.
@@ -372,7 +372,7 @@ Section InterferencePropertiesJLFP.
       Proof.
         apply/negP; move/hasP => [jlp /[!mem_filter]/andP[+ IN] AHEP].
         move/service_at_implies_scheduled_at => RSERV.
-        have EQ: j' = jlp; [by apply: H_uniprocessor_proc_model | subst j'].
+        have EQ: j' = jlp; [by apply: uniprocessor_scheduled_at_unique | subst j'].
         by move: (H_j'_lp) AHEP => LP /andP [HEP A]; rewrite HEP in LP.
       Qed.
 

@@ -38,14 +38,9 @@ Section ExceedanceProcStateProperties.
   Qed.
 
   (** Next we prove that the processor model under consideration is a uniprocessor
-      model i.e., only one job can be scheduled at any time instant. *)
+      model, since its core type is [unit]. *)
   Lemma eps_is_uniproc : uniprocessor_model (exceedance_proc_state Job).
-  Proof.
-    move => j1 j2 sched t /existsP [? SCHED1] /existsP [? SCHED2].
-    destruct (sched t) eqn: EQ; try done.
-    - by move : SCHED1 => /eqP /Some_inj <-; move : SCHED2 => /eqP /Some_inj <-.
-    - by move : SCHED1 => /eqP /Some_inj <-; move : SCHED2 => /eqP /Some_inj <-.
-  Qed.
+  Proof. by rewrite /uniprocessor_model card_unit. Qed.
 
   (** Next, we prove that the processor model under consideration is fully
       consuming i.e., all the supply offered is consumed by the scheduled job. *)

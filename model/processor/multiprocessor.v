@@ -2,6 +2,7 @@ Require Export prosa.behavior.all.
 Require Export prosa.model.processor.platform_properties.
 Require Import prosa.analysis.facts.behavior.schedule.
 Require Import prosa.analysis.facts.behavior.service.
+Require Import prosa.analysis.facts.model.uniprocessor.
 
 (** * Multiprocessor State *)
 
@@ -69,10 +70,7 @@ Section Schedule.
   (** Whenever a job [j] is scheduled in [(mps c)], the state of core [c],
       [multiproc_job_on] reports it, i.e., returns [Some j]. By
       [H_cores_are_uniprocessors] at most one job is scheduled per core,
-      so the head of [jobs_scheduled_in (mps c)] can only be [j].
-      Although [H_cores_are_uniprocessors] is phrased in terms of schedules,
-      it quantifies over <<all>> schedules, so the constant schedule
-      [fun _=> mps c] recovers the fact for the single state [mps c]. *)
+      so the head of [jobs_scheduled_in (mps c)] can only be [j]. *)
   Lemma scheduled_in_implies_job_on_eq :
     forall (mps : multiprocessor_state) (c : core_ids num_cores) (j : Job),
       scheduled_in j (mps c) ->
@@ -82,7 +80,7 @@ Section Schedule.
     case E: (jobs_scheduled_in (mps c)) => [|j' js].
     - by move: SCHED; rewrite jobs_scheduled_in_iff E.
     - have H_j' : scheduled_in j' (mps c) by rewrite jobs_scheduled_in_iff E mem_head.
-      by rewrite (H_cores_are_uniprocessors j' j (fun _=> mps c) 0 H_j' SCHED).
+      by have -> : j' = j by apply: uniprocessor_scheduled_in_unique.
   Qed.
 
   (** Similarly, the supply produced by a given multiprocessor state [mps] on a

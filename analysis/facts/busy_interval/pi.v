@@ -189,7 +189,7 @@ Section PriorityInversionIsBounded.
       move: SCHED SCHEDt1 => _ SCHED; move: NPI => /negP NPI; apply: NPI.
       apply/andP; split.
       { rewrite mem_filter negb_and; apply/orP; left; apply/negP => SCHEDj.
-        have EQ: j = jlp by apply: H_uni => //.
+        have EQ: j = jlp by apply: uniprocessor_scheduled_at_unique => //.
         by subst; move: H_jlp_lower_priority => /negP LP; apply LP, H_priority_is_reflexive.
       }
       apply/hasP; exists jlp; last by done.
@@ -234,7 +234,8 @@ Section PriorityInversionIsBounded.
       move : PI => [jlp SCHED NHEP].
       move => jlp1 SCHED3 t IN.
       apply: lower_priority_job_continuously_scheduled => //.
-      by have -> : jlp1 = jlp.
+      have -> : jlp1 = jlp by apply: uniprocessor_scheduled_at_unique.
+      exact: NHEP.
     Qed.
 
     (** Thus, priority inversion takes place from the start of the busy interval
@@ -282,11 +283,11 @@ Section PriorityInversionIsBounded.
       j1 = j2.
     Proof.
       have [NEQ|NEQ] := leqP ts1 ts2.
-      { apply: H_uni; first by apply H_j1_sched.
+      { apply: uniprocessor_scheduled_at_unique => //.
         apply: pi_job_remains_scheduled; try apply H_j2_sched; try lia.
         by erewrite priority_inversion_hep_job.
       }
-      { apply: H_uni; last by apply H_j2_sched.
+      { eapply uniprocessor_scheduled_at_unique with (t := ts2) => //.
         apply: pi_job_remains_scheduled; try apply H_j1_sched; try lia.
         by erewrite priority_inversion_hep_job; try apply H_j1_sched.
       }
@@ -541,7 +542,7 @@ Section PriorityInversionIsBounded.
             { case: (posnP fpt) => [ZERO|POS].
               { subst fpt; rewrite addn0 in SCHED'.
                 exfalso; move: NEQ => /negP; apply; apply/eqP.
-                exact: H_uni. }
+                exact: uniprocessor_scheduled_at_unique. }
               { have [sm EQ2]: exists sm, sm.+1 = fpt by exists fpt.-1; rewrite prednK.
                 move: SCHED'; rewrite -EQ2 addnS => SCHED'.
                 apply:  first_moment_is_pt (SCHED') => //.

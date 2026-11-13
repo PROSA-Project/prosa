@@ -128,7 +128,8 @@ Section PrioAwareUniprocessorScheduler.
   Proof.
     move=> j1 j2 t ARRIVES PREEMPT BACK_j1 SCHED_j2.
     case: (boolP (scheduled_at (uni_schedule arr_seq) j1 t)) => [SCHED_j1|NOT_SCHED_j1].
-    { have <-: j1 = j2 by apply (ideal_proc_model_is_a_uniprocessor_model j1 j2 (uni_schedule arr_seq) t).
+    { have <-: j1 = j2
+        by apply: uniprocessor_scheduled_at_unique.
       by move: (H_total t j1 j1); rewrite orbb. }
     { move: BACK_j1.
       have ->: backlogged (uni_schedule arr_seq) j1 t = backlogged (prefix t) j1 t.

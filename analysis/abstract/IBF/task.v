@@ -338,7 +338,7 @@ Section TaskIBFtoJobIBF.
           rewrite /task_interference /cond_interference.
           have ->: service_at sched j t = 0.
           { apply: not_scheduled_implies_no_service; apply/negP => SCHED.
-            have EQ : j' = j by eapply H_uniprocessor_proc_model.
+            have EQ : j' = j by apply: uniprocessor_scheduled_at_unique.
             by subst; move: H_not_job_of_tsk; rewrite H_job_of_tsk. }
           case INT: (interference j t) => [|//].
           rewrite andbT.
@@ -374,7 +374,7 @@ Section TaskIBFtoJobIBF.
           have SERVj: service_at sched j t = 0; last rewrite SERVj.
           { have [] := service_is_zero_or_one _ sched j t => // => SERVj.
             apply: not_scheduled_implies_no_service; apply/negP => SCHED.
-            have EQ : j' = j by eapply H_uniprocessor_proc_model.
+            have EQ : j' = j by apply: uniprocessor_scheduled_at_unique.
             by subst j';  move: H_serv SERVj => ->.
           }
           have ->: interference j t = true.

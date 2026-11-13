@@ -108,7 +108,7 @@ Section ProcessorBusyWithHEPJobAtPreemptionPoints.
     have BACK: backlogged sched j' t.
     { apply/andP; split=> [//|].
       apply/negP; intro SCHED'.
-      move: (H_uni jlp j' sched t Sched_jlp SCHED') => EQ.
+      move: (uniprocessor_scheduled_at_unique H_uni jlp j' sched t Sched_jlp SCHED') => EQ.
       by subst; apply: NOTHP.
     }
     apply NOTHP, (H_priority_is_transitive j'); last by eapply HEP.
@@ -141,7 +141,7 @@ Section ProcessorBusyWithHEPJobAtPreemptionPoints.
       apply (H_respects_policy _ _ t2.-1); auto.
       apply/andP; split=> [//|].
       apply/negP; intros SCHED.
-      move: (H_uni _ _ sched _ SCHED Sched_jlp) => EQ.
+      move: (uniprocessor_scheduled_at_unique H_uni _ _ sched _ SCHED Sched_jlp) => EQ.
       by subst; apply: NOTHP.
     }
     { feed (NOTQUIET t); first by apply/andP; split.
@@ -158,7 +158,7 @@ Section ProcessorBusyWithHEPJobAtPreemptionPoints.
       have BACK: backlogged sched j' t.
       { apply/andP; split=> [//|].
         apply/negP; intro SCHED'.
-        move: (H_uni jlp j' sched t Sched_jlp SCHED') => EQ.
+        move: (uniprocessor_scheduled_at_unique H_uni jlp j' sched t Sched_jlp SCHED') => EQ.
         by subst; apply: NOTHP.
       }
       apply NOTHP, (H_priority_is_transitive j'); last by eapply HEP.
@@ -309,7 +309,7 @@ Section ProcessorBusyWithHEPJobAfterPreemptionPoints.
         edestruct not_quiet_implies_exists_scheduled_hp_job_at_preemption_point as [jlp [_ [HEP SCHEDjhp]]] => //.
         { by apply /andP; split; last by apply leq_ltn_trans with t. }
         enough (EQ : jhp = jlp); first by subst.
-        apply: H_uni; last exact: SCHEDjhp.
+        apply: (uniprocessor_scheduled_at_unique H_uni); last exact: SCHEDjhp.
         by apply SCH; apply/andP; split.
       - move: E => /eqP /neqP E; rewrite -lt0n subn_gt0 in E.
         apply negbNE; apply/negP; intros LP; rename jhp into jlp.
@@ -318,7 +318,7 @@ Section ProcessorBusyWithHEPJobAfterPreemptionPoints.
         * by apply/andP; split.
         * move: LP => /negP LP; apply: LP.
           enough (EQ : jhp = jlp); first by subst.
-          apply: H_uni; first exact: SCHEDjhp.
+          apply: (uniprocessor_scheduled_at_unique H_uni); first exact: SCHEDjhp.
           by apply SCH; apply/andP; split; first apply leq_trans with t1; auto. }
     repeat split=> //.
     move: (H_busy_interval_prefix) => [SL [QUIET [NOTQUIET EXj]]]; move: (Sched_jhp) => PENDING.

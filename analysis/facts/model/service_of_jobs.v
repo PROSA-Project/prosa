@@ -473,7 +473,8 @@ Section UnitServiceUniProcessorModelLemmas.
           eapply contra with (b := scheduled_at sched j' t);
             first apply service_at_implies_scheduled_at.
           apply/negP; intros SCHED.
-          specialize (H_uniprocessor_model _ _ _ _ POS SCHED); subst j'.
+          have EQ : j' = j by apply: uniprocessor_scheduled_at_unique.
+          subst j'.
           by move: uniq_js; rewrite cons_uniq => /andP [/negP NIN _].
     Qed.
 

@@ -169,7 +169,7 @@ Section ServiceInversion.
       move=> /andP [NSERV /hasP [s IN LP]]; apply/andP; split.
       { apply/negP => INj; rewrite scheduled_jobs_at_iff in INj => //.
         have EQ : s = j.
-        { apply: H_uniprocessor_proc_model; last exact: INj.
+        { apply: uniprocessor_scheduled_at_unique => //.
           by eapply service_at_implies_scheduled_at, served_at_and_receives_service_consistent. }
         by subst; move: LP => /negP LP; apply: LP; apply H_priority_is_reflexive. }
       { apply/hasP; exists s => //.
@@ -356,7 +356,7 @@ Section ServiceInversionIsBounded.
       have F : forall (b : bool) (n : nat), (b -> 0 < n) -> b <= n by lia.
       apply: F => /andP [ZE /hasP [h IN LPh]].
       have EQ: h = jlp; last by subst; apply: served_at_and_receives_service_consistent.
-      apply: H_uniprocessor_proc_model.
+      apply: uniprocessor_scheduled_at_unique => //.
       { by apply served_at_and_receives_service_consistent in IN; apply: service_at_implies_scheduled_at. }
       { move: SCHED => [t' [/andP [LE' LT'] SCHED]].
         unshelve apply: neg_pt_scheduled_continuous => //.

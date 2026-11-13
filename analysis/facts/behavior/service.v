@@ -743,7 +743,7 @@ Section UniProcessor.
     move => j1 j2 t SERV1 SERV2.
     apply service_at_implies_scheduled_at in SERV1.
     apply service_at_implies_scheduled_at in SERV2.
-    by apply (H_uniprocessor_proc_model j1 j2 sched t).
+    by apply: (uniprocessor_scheduled_at_unique _ j1 j2 sched t).
   Qed.
 
 End UniProcessor.

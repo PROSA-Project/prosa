@@ -225,7 +225,7 @@ Section JitterPropagationFacts.
           /jitter_ready_to_execute.
       - by [].
       - move=> SCHED'.
-        by rewrite (UNI j j' sched t).
+        by rewrite (uniprocessor_scheduled_at_unique UNI j j' sched t).
     }
     { exfalso.
       move: SCHED => /eqP; rewrite scheduled_job_at_scheduled_at; [|exact: SRC| | |] => //.

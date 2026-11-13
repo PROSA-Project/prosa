@@ -17,11 +17,7 @@ Section OverheadsProceProperties.
       a uni-processor model. *)
   Lemma overheads_proc_model_is_a_uniprocessor_model :
     uniprocessor_model (overheads.processor_state Job).
-  Proof.
-    move=> j1 j2 sched t; rewrite /scheduled_at /scheduled_in/ scheduled_on/=.
-    move=> /existsP [[] /eqP H1] /existsP [[] /eqP H2].
-    by apply: Some_inj; rewrite -H1 -H2.
-  Qed.
+  Proof. by rewrite /uniprocessor_model card_unit. Qed.
 
   (** The processor model with overheads is a unit-supply model. *)
   Lemma overheads_proc_model_provides_unit_supply :

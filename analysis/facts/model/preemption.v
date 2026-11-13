@@ -109,7 +109,7 @@ Section PreemptionTimes.
       { instantiate (1 := t) in SCHEDs.
         destruct t as [ | t]; [by done | rewrite -pred_Sn in SCHED].
         move: (SCHEDs) => SCHEDst; eapply neg_pt_scheduled_at in SCHEDs => //.
-        have EQ : s = j by apply: H_uniproc; [apply SCHEDs | apply SCHED].
+        have EQ : s = j by eapply uniprocessor_scheduled_at_unique with (t := t).
         by subst; rewrite SCHEDst in NSCHED. } }
   Qed.
 
@@ -192,13 +192,11 @@ Section PreemptionTimes.
     elim.
     { move=> SCHED' NEQ /[!leqn0]/eqP EQ.
       exfalso; apply/neqP; [exact: NEQ|].
-      apply: H_uniproc.
-      - exact: SCHED.
-      - by rewrite EQ. }
+      by apply: uniprocessor_scheduled_at_unique. }
     { move=> t' IH SCHED' NEQ.
       rewrite leq_eqVlt => /orP [/eqP EQ|LT //].
       - exfalso; apply/neqP; [exact: NEQ|].
-        by rewrite -EQ in SCHED'; exact: (H_uniproc _ _ _ _ SCHED SCHED').
+        by rewrite -EQ in SCHED'; exact: (uniprocessor_scheduled_at_unique H_uniproc _ _ _ _ SCHED SCHED').
       - have [PT|NPT] := boolP (preemption_time arr_seq sched t'.+1);
           first by exists t'.+1 => //; apply/andP; split.
         have [pt PT /andP [tpt ptt']] :
@@ -227,13 +225,11 @@ Section PreemptionTimes.
     elim.
     { move=> SCHED' NEQ /[!leqn0]/eqP EQ.
       exfalso; apply/neqP; [exact: NEQ|].
-      apply: H_uniproc.
-      - exact: SCHED.
-      - by rewrite EQ. }
+      by apply: uniprocessor_scheduled_at_unique. }
     { move=> t' IH SCHED' NEQ.
       rewrite leq_eqVlt => /orP [/eqP EQ|LT //].
       - exfalso; apply/neqP; [exact: NEQ|].
-        by rewrite -EQ in SCHED'; exact: (H_uniproc _ _ _ _ SCHED SCHED').
+        by rewrite -EQ in SCHED'; exact: (uniprocessor_scheduled_at_unique H_uniproc _ _ _ _ SCHED SCHED').
       - have [PT|NPT] := boolP (preemption_time arr_seq sched t'.+1).
         + exists t'.+1 => //.
           split; [done | split; [|done]].
@@ -388,7 +384,7 @@ Section PreemptionFacts.
     move=> t NEQ jhp SCHED.
     move: NEQ => /andP [NEQ1 NEQ2]; move: NEQ1; rewrite leq_eqVlt => /orP [/eqP EQ| NEQ1].
     { subst.
-      have EQ: jhp = j by apply: H_uniproc => //.
+      have EQ: jhp = j by apply: uniprocessor_scheduled_at_unique => //.
       by subst; apply H_priority_is_reflexive.
     }
     have [/eqP EQ|E] := boolP (j == jhp).
@@ -399,7 +395,7 @@ Section PreemptionFacts.
       apply/andP; split.
       { by apply H_j_is_ready; lia. }
       { apply/negP => SCHEDpt2; move: E => /negP; apply.
-        by apply/eqP; apply: H_uniproc => //.
+        by apply/eqP; apply: uniprocessor_scheduled_at_unique => //.
       }
     }
   Qed.
