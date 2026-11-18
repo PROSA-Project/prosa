@@ -47,7 +47,7 @@ Section AbstractRTAforGELwithArrivalCurves.
   (** ... that respects the GEL policy at every preemption point. *)
   Context {JLFP : JLFP_policy Job}.
   Hypothesis H_policy_is_GEL : policy_is_GEL JLFP.
-  Hypothesis H_respects_policy : respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+  Hypothesis H_respects_policy : respects_JLFP_policy arr_seq sched JLFP.
 
   (** We assume that all arrivals have valid job costs. *)
   Hypothesis H_valid_job_cost :

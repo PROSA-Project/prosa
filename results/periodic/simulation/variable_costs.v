@@ -99,10 +99,10 @@ Section PeriodicSimulationSustainability.
   (** Let both schedules follow the same JLFP order, including tie-breaking. *)
   Variable JLFP : JLFP_policy Job.
   Hypothesis H_reference_respects_policy :
-    @respects_JLFP_policy_at_preemption_point _ _ job_cost_reference _
+    @respects_JLFP_policy _ _ job_cost_reference _
       fully_preemptive_job_model job_ready_reference arr_seq sched_reference JLFP.
   Hypothesis H_variable_respects_policy :
-    @respects_JLFP_policy_at_preemption_point _ _ job_cost_variable _
+    @respects_JLFP_policy _ _ job_cost_variable _
       fully_preemptive_job_model job_ready_variable arr_seq sched_variable JLFP.
 
   (** The priority order needs to satisfy two properties for the combined

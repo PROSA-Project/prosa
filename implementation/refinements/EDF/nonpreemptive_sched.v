@@ -116,7 +116,7 @@ Section Schedule.
   (** Finally, we show that the earliest-deadline-first policy is respected
       at each preemption point. *)
   Lemma respects_policy_at_preemption_point_edf_np :
-    respects_JLFP_policy_at_preemption_point arr_seq sched (EDF Job).
+    respects_JLFP_policy arr_seq sched (EDF Job).
   Proof.
     apply schedule_respects_policy => //; auto with basic_rt_facts.
     by apply basic_readiness_nonclairvoyance.

@@ -189,7 +189,7 @@ Section SequentialEDF.
 
   (** Assume an EDF schedule. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+    respects_JLFP_policy arr_seq sched JLFP.
 
   (** To prove sequentiality, we use lemma
       [early_hep_job_is_scheduled]. Clearly, under the EDF priority

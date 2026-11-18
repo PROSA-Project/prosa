@@ -221,14 +221,14 @@ Section CostSustainability.
   Hypothesis H_reference_respects_job_readiness :
     @respects_job_readiness _ _ _ sched_reference job_cost_reference job_ready_reference.
   Hypothesis H_reference_respects_policy :
-    @respects_JLFP_policy_at_preemption_point _ _ job_cost_reference _
+    @respects_JLFP_policy _ _ job_cost_reference _
       fully_preemptive_job_model job_ready_reference arr_seq sched_reference JLFP.
   Hypothesis H_valid_reduced_schedule :
     @valid_schedule_of_arrivals _ _ _ sched_reduced job_cost_reduced arr_seq.
   Hypothesis H_reduced_respects_job_readiness :
     @respects_job_readiness _ _ _ sched_reduced job_cost_reduced job_ready_reduced.
   Hypothesis H_reduced_respects_policy :
-    @respects_JLFP_policy_at_preemption_point _ _ job_cost_reduced _
+    @respects_JLFP_policy _ _ job_cost_reduced _
       fully_preemptive_job_model job_ready_reduced arr_seq sched_reduced JLFP.
 
   (** Additionally, we require the reduced-cost schedule to be

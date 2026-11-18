@@ -105,7 +105,7 @@ Section Optimality.
 
       Given that we're considering the EDF priority policy and a fully
       preemptive job model, satisfying the [EDF_schedule] predicate is
-      equivalent to satisfying the [respects_policy_at_preemption_point]
+      equivalent to satisfying the [respects_JLFP_policy]
       w.r.t. the EDF policy predicate. The optimality of priority-compliant
       schedules that are work-conserving follows hence directly from the above
       [EDF_WC_optimality] theorem. *)
@@ -119,7 +119,7 @@ Section Optimality.
       /\ respects_job_readiness priority_compliant_sched
       /\ all_deadlines_of_arrivals_met arr_seq priority_compliant_sched
       /\ work_conserving arr_seq priority_compliant_sched
-      /\ respects_JLFP_policy_at_preemption_point arr_seq priority_compliant_sched (EDF Job).
+      /\ respects_JLFP_policy arr_seq priority_compliant_sched (EDF Job).
   Proof.
     move /EDF_WC_optimality => [edf_sched [VALID [READY [DL_MET [WC EDF]]]]].
     exists edf_sched.

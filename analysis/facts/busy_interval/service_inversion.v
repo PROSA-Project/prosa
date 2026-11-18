@@ -243,7 +243,7 @@ Section ServiceInversionIsBounded.
     valid_model_with_bounded_nonpreemptive_segments arr_seq sched.
 
   (**  Next, we assume that the schedule respects the scheduling policy. *)
-  Hypothesis H_respects_policy : respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+  Hypothesis H_respects_policy : respects_JLFP_policy arr_seq sched JLFP.
 
   (** In the following section, we prove that cumulative service
       inversion in a busy-interval prefix is necessarily caused by one

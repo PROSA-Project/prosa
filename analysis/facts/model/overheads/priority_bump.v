@@ -69,7 +69,7 @@ Section PriorityBump.
   (** Assume that the schedule is work-conserving and respects the JLFP policy. *)
   Hypothesis H_work_conserving : work_conserving arr_seq sched.
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+    respects_JLFP_policy arr_seq sched JLFP.
 
   (** Consider an arbitrary job [j] with positive cost. *)
   Variable j : Job.

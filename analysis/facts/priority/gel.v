@@ -159,7 +159,7 @@ Section SequentialTasks.
   (** Next, we assume that the schedule respects the scheduling policy at
       every preemption point. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+    respects_JLFP_policy arr_seq sched JLFP.
 
   (** To prove sequentiality, we use the lemma
       [early_hep_job_is_scheduled]. Clearly, under the GEL priority

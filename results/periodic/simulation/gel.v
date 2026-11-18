@@ -78,7 +78,7 @@ Section GELSimulationInterval.
 
   (** ... that follows GEL with identifier-based tie-breaking. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched tiebreaking_gel.
+    respects_JLFP_policy arr_seq sched tiebreaking_gel.
 
   (** Under these assumptions, the generic periodic simulation interval bound
       applies to GEL. *)

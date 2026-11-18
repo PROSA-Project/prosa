@@ -712,7 +712,7 @@ Section SimulationInterval.
     (** ... and assume that the schedule indeed complies with job priorities at
         all times. *)
     Hypothesis H_respects_policy :
-      respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+      respects_JLFP_policy arr_seq sched JLFP.
 
     (** To make the choice of job deterministic, we also ask that the order
         resolve priority ties uniquely among arriving jobs. This is the role of

@@ -78,7 +78,7 @@ Section EDFSimulationInterval.
 
   (** ... that follows EDF with identifier-based tie-breaking. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched tiebreaking_edf.
+    respects_JLFP_policy arr_seq sched tiebreaking_edf.
 
   (** Under these assumptions, the generic periodic simulation interval bound
       applies to EDF. *)

@@ -84,7 +84,7 @@ Section ELFSimulationInterval.
 
   (** ... that follows ELF with identifier-based tie-breaking. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched (tiebreaking_elf FP).
+    respects_JLFP_policy arr_seq sched (tiebreaking_elf FP).
 
   (** Under these assumptions, the generic periodic simulation interval bound
       applies to ELF. *)

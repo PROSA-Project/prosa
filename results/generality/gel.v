@@ -235,8 +235,8 @@ Section GeneralityOfGEL.
     (** Under the four conditions stated above, GEL generalizes the given FP
         policy. *)
     Theorem gel_conditionally_generalizes_fp :
-      respects_JLFP_policy_at_preemption_point arr_seq sched JLFP
-      <-> respects_FP_policy_at_preemption_point arr_seq sched FP.
+      respects_JLFP_policy arr_seq sched JLFP
+      <-> respects_FP_policy arr_seq sched FP.
     Proof.
       split=> RESPECTED j' j t ARR BL SCHED PT; last first.
       { have [SAME|DIFF] := boolP (same_task j' j).

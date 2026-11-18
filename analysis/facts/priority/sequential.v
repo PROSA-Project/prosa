@@ -42,7 +42,7 @@ Section SequentialJLFP.
   Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
 
   (** Next, we assume that the schedule respects the JLFP policy. *)
-  Hypothesis H_respects_policy : respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+  Hypothesis H_respects_policy : respects_JLFP_policy arr_seq sched JLFP.
 
   (** We show that, given two jobs [j1] and [j2], if job [j1] arrives
       no later than job [j2] and [j1] always has higher priority than

@@ -85,7 +85,7 @@ Section PriorityComplianceAtPreemptionTimes.
 
   (** Assume that the schedule respects a JLDP policy. *)
   Context {JLDP : JLDP_policy Job}.
-  Hypothesis H_respects_policy : respects_JLDP_policy_at_preemption_point arr_seq sched JLDP.
+  Hypothesis H_respects_policy : respects_JLDP_policy arr_seq sched JLDP.
 
   (** At a preemption time, the scheduled job is preemptable, so priority
       compliance requires its priority to be at least as high as that of any
@@ -453,7 +453,7 @@ Section PreemptionFacts.
 
   (** Assume that the schedule respects the JLFP policy. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+    respects_JLFP_policy arr_seq sched JLFP.
 
   (** Consider an arbitrary job [j]... *)
   Variable j : Job.

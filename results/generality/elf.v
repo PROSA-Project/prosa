@@ -68,8 +68,8 @@ Section GeneralityOfELF.
         also valid with respect to the underlying task-level FP policy. *)
     Remark ELF_respects_fixed_priority :
       forall sched arr_seq,
-        respects_JLFP_policy_at_preemption_point arr_seq sched JLFP
-        -> respects_FP_policy_at_preemption_point arr_seq sched FP.
+        respects_JLFP_policy arr_seq sched JLFP
+        -> respects_FP_policy arr_seq sched FP.
     Proof.
       move=> sched arr_seq RESPECTED j j' t ARR BL SCHED PT.
       rewrite hep_job_at_fp.
@@ -110,8 +110,8 @@ Section GeneralityOfELF.
 
     (** ... the ELF policy and the underlying FP policy are equivalent. *)
     Remark elf_generalizes_fixed_priority :
-        respects_JLFP_policy_at_preemption_point arr_seq sched JLFP
-        <-> respects_FP_policy_at_preemption_point arr_seq sched FP.
+        respects_JLFP_policy arr_seq sched JLFP
+        <-> respects_FP_policy arr_seq sched FP.
     Proof.
       split; first exact: ELF_respects_fixed_priority.
       move=> RESPECTED j j' t ARR BL SCHED PT.

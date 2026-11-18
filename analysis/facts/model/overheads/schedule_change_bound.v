@@ -53,7 +53,7 @@ Section ScheduleChangesBoundedHelper.
 
   (** Assume that the schedule respects the JLFP policy. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+    respects_JLFP_policy arr_seq sched JLFP.
 
   (** Consider any job [j] that has a positive job cost and is in the
       arrival sequence. *)
@@ -432,7 +432,7 @@ Section JLFP.
 
   (** Assume that the schedule respects the JLFP policy. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+    respects_JLFP_policy arr_seq sched JLFP.
 
   (** Assume that the preemption model is valid. *)
   Hypothesis H_valid_preemption_model :
@@ -534,7 +534,7 @@ Section FP.
 
   (** Assume that the schedule respects the FP policy. *)
   Hypothesis H_respects_policy :
-    respects_FP_policy_at_preemption_point arr_seq sched FP.
+    respects_FP_policy arr_seq sched FP.
 
   (** Assume that the preemption model is valid. *)
   Hypothesis H_valid_preemption_model :
@@ -625,7 +625,7 @@ Section FIFO.
 
   (** Assume that the schedule respects the JLFP (i.e., FIFO) policy. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+    respects_JLFP_policy arr_seq sched JLFP.
 
   (** Assume that the preemption model is valid. *)
   Hypothesis H_valid_preemption_model :

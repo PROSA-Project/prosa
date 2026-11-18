@@ -130,7 +130,7 @@ Section RTAforLimitedPreemptiveFPModelwithArrivalCurves.
 
   (** We assume that the schedule respects the [FP] scheduling policy. *)
   Hypothesis H_respects_policy_at_preemption_point :
-    respects_FP_policy_at_preemption_point arr_seq sched FP.
+    respects_FP_policy arr_seq sched FP.
 
   (** *** Supply-Bound Function *)
 

@@ -57,7 +57,7 @@ Section BoundedBusyIntervals.
     valid_model_with_bounded_nonpreemptive_segments arr_seq sched.
 
   (** Furthermore, assume that the schedule respects the scheduling policy. *)
-  Hypothesis H_respects_policy : respects_FP_policy_at_preemption_point arr_seq sched FP.
+  Hypothesis H_respects_policy : respects_FP_policy arr_seq sched FP.
 
   (** Recall that [busy_intervals_are_bounded_by] is an abstract
       notion. Hence, we need to introduce interference and interfering

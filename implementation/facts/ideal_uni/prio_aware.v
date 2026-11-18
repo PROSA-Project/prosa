@@ -125,7 +125,7 @@ Section PrioAwareUniprocessorScheduler.
   (** From the preceding facts, we conclude that [uni_schedule arr_seq]
       respects the priority policy. *)
   Theorem schedule_respects_policy :
-    respects_JLDP_policy_at_preemption_point arr_seq schedule JLDP.
+    respects_JLDP_policy arr_seq schedule JLDP.
   Proof.
     move=> j1 j2 t ARRIVES BACK_j1 SCHED_j2 PT.
     have PREEMPT : preemption_time arr_seq schedule t

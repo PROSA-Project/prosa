@@ -252,9 +252,9 @@ Section JitterPropagationFacts.
   (** Importantly, the schedule remains FP-policy compliant if it was so to
       begin with, despite the postponed arrival times. *)
   Theorem jitter_FP_compliance `{FP : FP_policy Task} `{JobPreemptable Job} :
-    @respects_FP_policy_at_preemption_point
+    @respects_FP_policy
       _ _ _ original_arrival _ _ _ JitterRM arr_seq sched FP ->
-    @respects_FP_policy_at_preemption_point
+    @respects_FP_policy
       _ _ _ release_as_arrival _ _ _ BasicRM rel_seq sched FP.
   Proof.
     move=> COMP j j_hp t ARR_rel BL SCHED_hp PT.

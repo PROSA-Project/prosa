@@ -163,7 +163,7 @@ Section ELFBasicFacts.
 
     (** Assume that the schedule respects the ELF policy. *)
     Hypothesis H_respects_policy :
-      respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+      respects_JLFP_policy arr_seq sched JLFP.
 
     (** ELF implies the [sequential_tasks] property since earlier jobs of the
         same task have higher priority than later jobs. *)

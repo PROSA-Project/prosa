@@ -46,7 +46,7 @@ Section ProcessorBusyWithHEPJobAtPreemptionPoints.
 
   (** ... and the schedule respects the scheduling policy at every preemption point. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+    respects_JLFP_policy arr_seq sched JLFP.
 
   (** Consider any job [j] with positive job cost. *)
   Variable j : Job.
@@ -263,7 +263,7 @@ Section ProcessorBusyWithHEPJobAfterPreemptionPoints.
 
   (** ... and the schedule respects the scheduling policy at every preemption point. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+    respects_JLFP_policy arr_seq sched JLFP.
 
   (** Consider any job [j] with positive job cost. *)
   Variable j : Job.

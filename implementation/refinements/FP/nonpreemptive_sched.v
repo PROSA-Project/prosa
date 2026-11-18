@@ -118,7 +118,7 @@ Section Schedule.
 
   (** Finally, we show that the fixed-priority policy is respected at each preemption point. *)
   Lemma respects_policy_at_preemption_point_np :
-    respects_FP_policy_at_preemption_point arr_seq sched (numeric_fp_ascending Task).
+    respects_FP_policy arr_seq sched (numeric_fp_ascending Task).
   Proof.
     apply schedule_respects_policy => //.
     by apply: sequential_readiness_nonclairvoyance.

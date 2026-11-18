@@ -59,11 +59,11 @@ Section Equivalence.
 
   (** We first show that a schedule that satisfies the standalone
       [EDF_schedule] predicate is also compliant with the generic notion of EDF
-      policy defined in Prosa, namely the [respects_policy_at_preemption_point]
+      policy defined in Prosa, namely the [respects_JLFP_policy]
       predicate. *)
   Lemma EDF_schedule_implies_respects_policy_at_preemption_point :
     EDF_schedule sched ->
-    respects_JLFP_policy_at_preemption_point arr_seq sched (EDF Job).
+    respects_JLFP_policy arr_seq sched (EDF Job).
   Proof.
     move=> EDF j' j t ARR BL SCHED PT.
     have suff: exists t' : nat, t <= t' < job_deadline j' /\ scheduled_at sched j' t'.
@@ -76,10 +76,10 @@ Section Equivalence.
   Qed.
 
   (** Conversely, the reverse direction also holds: a schedule that satisfies
-      the [respects_policy_at_preemption_point] predicate is also an EDF
+      the [respects_JLFP_policy] predicate is also an EDF
       schedule in the sense of [EDF_schedule]. *)
   Lemma respects_policy_at_preemption_point_implies_EDF_schedule :
-    respects_JLFP_policy_at_preemption_point arr_seq sched (EDF Job) ->
+    respects_JLFP_policy arr_seq sched (EDF Job) ->
     EDF_schedule sched.
   Proof.
     move=> H_priority_driven t j_hp SCHED t' j LEQ SCHED' EARLIER_ARR.
@@ -99,7 +99,7 @@ Section Equivalence.
       definitions are indeed equivalent, which we note with the following
       corollary. *)
   Corollary EDF_schedule_equiv :
-    EDF_schedule sched <-> respects_JLFP_policy_at_preemption_point arr_seq sched (EDF Job).
+    EDF_schedule sched <-> respects_JLFP_policy arr_seq sched (EDF Job).
   Proof.
     split.
     - exact: EDF_schedule_implies_respects_policy_at_preemption_point.

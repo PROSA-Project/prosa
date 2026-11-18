@@ -78,7 +78,7 @@ Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
   Hypothesis H_priority_is_reflexive : reflexive_task_priorities FP.
   Hypothesis H_priority_is_transitive : transitive_task_priorities FP.
   Hypothesis H_respects_policy :
-    respects_FP_policy_at_preemption_point arr_seq sched FP.
+    respects_FP_policy arr_seq sched FP.
 
   (** ** Computation of the Fixpoints *)
 

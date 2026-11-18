@@ -124,7 +124,7 @@ Section AbstractRTAforELFwithArrivalCurves.
   (** ... and finally, that it respects the [ELF] scheduling policy. *)
   Context {JLFP : JLFP_policy Job}.
   Hypothesis H_policy_is_ELF : policy_is_ELF FP JLFP.
-  Hypothesis H_respects_policy : respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+  Hypothesis H_respects_policy : respects_JLFP_policy arr_seq sched JLFP.
 
   (** ** B. Interference and Interfering Workload *)
 

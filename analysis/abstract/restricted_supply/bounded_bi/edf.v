@@ -61,7 +61,7 @@ Section BoundedBusyIntervals.
 
   (** Furthermore, assume that the schedule respects the scheduling policy. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+    respects_JLFP_policy arr_seq sched JLFP.
 
   (** Recall that [busy_intervals_are_bounded_by] is an abstract
       notion. Hence, we need to introduce interference and interfering

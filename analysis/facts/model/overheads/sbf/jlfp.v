@@ -97,7 +97,7 @@ Section OverheadResourceModelValidSBF.
 
   (** Assume that the schedule respects the JLFP policy. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+    respects_JLFP_policy arr_seq sched JLFP.
 
   (** Assume that the preemption model is valid. *)
   Hypothesis H_valid_preemption_model :

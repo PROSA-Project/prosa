@@ -134,7 +134,7 @@ Section Schedulability.
   Hypothesis H_work_conserving : work_conserving arr_seq sched.
   #[local] Existing Instance fully_preemptive_job_model.
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched policy.
+    respects_JLFP_policy arr_seq sched policy.
 
   (** Under these assumptions, the extended simulation result for variable job
       costs [jlfp_finite_deadline_check_with_variable_costs] applies if the

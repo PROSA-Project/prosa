@@ -46,7 +46,7 @@ Section PriorityInversionIsBounded.
 
   (** The schedule respects the scheduling policy at every preemption point, ... *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+    respects_JLFP_policy arr_seq sched JLFP.
 
   (** ... and complies with the preemption model. *)
   Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.

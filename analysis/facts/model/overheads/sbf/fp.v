@@ -102,7 +102,7 @@ Section OverheadResourceModelValidSBF.
 
   (** Assume that the schedule respects the FP policy. *)
   Hypothesis H_respects_policy :
-    respects_FP_policy_at_preemption_point arr_seq sched FP.
+    respects_FP_policy arr_seq sched FP.
 
   (** Assume that the preemption model is valid. *)
   Hypothesis H_valid_preemption_model :

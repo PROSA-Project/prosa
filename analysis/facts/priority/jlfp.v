@@ -35,7 +35,7 @@ Section JLFPSelection.
 
   (** ... and the schedule respects this priority policy. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
+    respects_JLFP_policy arr_seq sched JLFP.
 
   (** Resolving ties uniquely makes the choice among eligible jobs deterministic. *)
   Hypothesis H_priority_antisymmetric :

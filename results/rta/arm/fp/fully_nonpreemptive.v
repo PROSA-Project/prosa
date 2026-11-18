@@ -105,7 +105,7 @@ Section RTAforFullyNonPreemptiveFPModelwithArrivalCurves.
 
   (** We assume that the schedule respects the given [FP] scheduling policy. *)
   Hypothesis H_respects_policy :
-    respects_FP_policy_at_preemption_point arr_seq sched FP.
+    respects_FP_policy arr_seq sched FP.
 
   (** Furthermore, we require that the schedule ensures that jobs of the same
       task are executed in the order of their arrival. *)

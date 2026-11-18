@@ -83,7 +83,7 @@ Section RTAforFixedPreemptionPointsModelwithArrivalCurves.
   Hypothesis H_work_conserving : work_conserving arr_seq sched.
 
   (** ... and the schedule respects the scheduling policy. *)
-  Hypothesis H_respects_policy : respects_FP_policy_at_preemption_point arr_seq sched FP.
+  Hypothesis H_respects_policy : respects_FP_policy arr_seq sched FP.
 
   (** ** Total Workload and Length of Busy Interval *)
 

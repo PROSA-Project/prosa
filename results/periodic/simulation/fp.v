@@ -86,7 +86,7 @@ Section FPSimulationInterval.
   (** ... that follows the supplied FP policy with identifier-based
       tie-breaking. *)
   Hypothesis H_respects_policy :
-    respects_JLFP_policy_at_preemption_point arr_seq sched (tiebreaking_fp FP).
+    respects_JLFP_policy arr_seq sched (tiebreaking_fp FP).
 
   (** Under these assumptions, the generic periodic simulation interval bound
       applies to the supplied FP policy. *)

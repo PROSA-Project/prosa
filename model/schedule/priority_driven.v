@@ -40,13 +40,13 @@ Section Priority.
   (** ...and any schedule of these jobs, *)
   Variable sched : schedule PState.
 
-  (** we say that a JLDP policy is respected if every scheduled job that
+  (** We say that a JLDP policy is respected if every scheduled job that
       is preemptable has priority at least as high as that of every backlogged
       job from the arrival sequence. We check whether the scheduled job
       can be preempted using its service before time [t].
       We define three separate notions of priority policy compliance
       based on the three types of scheduling policies : [JLDP]... *)
-  Definition respects_JLDP_policy_at_preemption_point (policy : JLDP_policy Job) :=
+  Definition respects_JLDP_policy (policy : JLDP_policy Job) :=
     forall j j_hp t,
       arrives_in arr_seq j ->
       backlogged sched j t ->
@@ -55,11 +55,11 @@ Section Priority.
       hep_job_at t j_hp j.
 
   (** ... [JLFP], and... *)
-  Definition respects_JLFP_policy_at_preemption_point (policy : JLFP_policy Job) :=
-    respects_JLDP_policy_at_preemption_point policy.
+  Definition respects_JLFP_policy (policy : JLFP_policy Job) :=
+    respects_JLDP_policy policy.
 
   (** ... [FP]. *)
-  Definition respects_FP_policy_at_preemption_point (policy : FP_policy Task) :=
-    respects_JLDP_policy_at_preemption_point (fp_to_jlfp policy).
+  Definition respects_FP_policy (policy : FP_policy Task) :=
+    respects_JLDP_policy (fp_to_jlfp policy).
 
 End Priority.
