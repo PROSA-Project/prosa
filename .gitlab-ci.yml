@@ -130,6 +130,26 @@ compile-and-doc-and-validate:
       - "with-proofs/"
       - "without-proofs/"
       - "pretty/"
+      - "_CoqProject"
+      - "**/*.vo"
+      - "**/*.glob"
+    expire_in: 1 week
+
+section-usage:
+  stage: build
+  extends:
+    - .not_in_wip_branches
+    - .preferred-stable-version
+  needs:
+    - job: compile-and-doc-and-validate
+      artifacts: true
+  script:
+    - !reference [.env-setup, script]
+    - python3 scripts/check-section-usage.py --jobs "${MAXPAR}" --json section-usage.json
+  artifacts:
+    when: always
+    paths:
+      - "section-usage.json"
     expire_in: 1 week
 
 mangle-names:

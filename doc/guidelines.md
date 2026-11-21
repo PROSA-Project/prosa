@@ -88,6 +88,7 @@ A brief explanation of implicit arguments can be found when discussing
 - As a rule of thumb, use one file/module per concept.
 - As stated above, use `Section`s liberally within each file.
 - However, avoid needless sections, i.e., a section without a single variable, context declaration, or hypothesis serves no purpose and can and should be removed.
+- Every section parameter must be used by at least one definition, lemma, instance, or other declaration in that section or a nested section. CI checks this with `scripts/check-section-usage.py`; after `make all`, run it locally with `python3 scripts/check-section-usage.py --jobs 4`.
 
 ## Stating Dependencies with `Require Import` and `Require Export`
 
