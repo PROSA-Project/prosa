@@ -12,8 +12,6 @@ Section ScheduleClass.
 
   (** Consider any job type and the ideal processor model. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** We note that the restricted-supply processor model is indeed a
       uni-processor model. *)

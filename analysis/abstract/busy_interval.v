@@ -8,13 +8,8 @@ Require Export prosa.analysis.abstract.definitions.
     an abstract busy interval. *)
 Section LemmasAboutAbstractBusyInterval.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-  Context `{TaskCost Task}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
@@ -28,9 +23,6 @@ Section LemmasAboutAbstractBusyInterval.
 
   (** Consider any arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-
-  (** Consider an arbitrary task [tsk]. *)
-  Variable tsk : Task.
 
   (** Next, consider any work-conserving schedule of this arrival sequence
       ... *)
@@ -212,7 +204,6 @@ Section AbstractBusyIntervalExists.
 
   (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
 
   (**  ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType}.

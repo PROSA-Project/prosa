@@ -166,12 +166,11 @@ Section PeriodicLemmas.
       by feed_n 1 EQ_S => //; lia.
   Qed.
 
-  (** Consider any two jobs [j1] and [j2] that stem from the arrival sequence
-      [arr_seq] such that [j1] is of task [tsk]. *)
+  (** Consider a job [j1] of task [tsk] in the arrival sequence [arr_seq], and
+      any job [j2]. *)
   Variable j1 : Job.
   Variable j2 : Job.
   Hypothesis H_j1_from_arr_seq : arrives_in arr_seq j1.
-  Hypothesis H_j2_from_arr_seq : arrives_in arr_seq j2.
   Hypothesis H_j1_task : job_task j1 = tsk.
 
   (** Assume that both [j1] and [j2] arrive after [O_max]. *)

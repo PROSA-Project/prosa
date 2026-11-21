@@ -8,7 +8,6 @@ Section WorkloadFacts.
 
   (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
 
   (**  ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType}.
@@ -323,20 +322,19 @@ Section WorkloadFacts.
 
     (** Consider a time interval <<[t1, t2)>> and a time instant [t]. *)
     Variable t1 t2 t : instant.
-    Hypothesis H_t1_le_t2 : t1 <= t2.
 
     (** Let [P] be an arbitrary predicate on jobs. *)
     Variable P : pred Job.
 
-    (** Consider the window <<[t1,t2)>>. We prove that the total workload of the jobs
-        arriving in this window before some [t] is the same as the workload of the jobs
-        arriving in <<[t1,t)>>. Note that we only require [t1] to be less-or-equal
-        than [t2]. Consequently, the interval <<[t1,t)>> may be empty. *)
+    (** We prove that the workload of jobs satisfying [P] that arrive in
+        <<[t1,t2)>> at or before [t] is at most the workload of jobs
+        satisfying [P] that arrive in <<[t1,t + ε)>>. Both intervals may be
+        empty. *)
     Lemma workload_equal_subset :
       workload_of_jobs (fun j => (job_arrival j <= t) && P j) (arrivals_between arr_seq t1 t2)
       <= workload_of_jobs (fun j => P j) (arrivals_between arr_seq t1 (t + ε)).
     Proof.
-      clear H_jobs_uniq H_j_in_jobs H_t1_le_t2.
+      clear H_jobs_uniq H_j_in_jobs.
       rewrite /workload_of_jobs big_seq_cond.
       rewrite -[in X in X <= _]big_filter -[in X in _ <= X]big_filter.
       apply leq_sum_sub_uniq; first by apply filter_uniq, arrivals_uniq.

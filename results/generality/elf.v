@@ -17,7 +17,7 @@ Section GeneralityOfELF.
   Context {Task : TaskType} `{PriorityPoint Task}.
 
   (** ...jobs of these tasks, and ... *)
-  Context {Job : JobType} `{JobArrival Job} `{JobTask Job Task}.
+  Context {Job : JobType} `{JobTask Job Task}.
 
   (** ... any processor model. *)
   Context {PState : ProcessorState Job}.
@@ -98,9 +98,8 @@ Section GeneralityOfELF.
     Hypothesis H_distinct_fixed_priorities :
       forall tsk1 tsk2, tsk1 != tsk2 -> ~~ ep_task tsk1 tsk2.
 
-    (** Third, consider any given valid arrival sequence. *)
+    (** Third, consider any arrival sequence. *)
     Variable arr_seq : arrival_sequence Job.
-    Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
     (** Then in any given valid schedule ... *)
     Variable sched : schedule PState.

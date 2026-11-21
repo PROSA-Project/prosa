@@ -16,7 +16,6 @@ Section IWInstantiation.
 
   (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
 
   (** ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType}.
@@ -231,10 +230,8 @@ Section IWInstantiation.
     (** Let <<[t1, t2)>> be any time interval. *)
     Variables t1 t2 : instant.
 
-    (** Consider any job [j] of [tsk] in the given arrival sequence. *)
+    (** Consider any job [j]. *)
     Variable j : Job.
-    Hypothesis H_j_arrives : arrives_in arr_seq j.
-    Hypothesis H_job_of_tsk : job_of_task tsk j.
 
     (** The cumulative interfering workload (w.r.t. [j]) due to other
         higher-or-equal priority jobs is equal to the conventional workload from
@@ -453,9 +450,8 @@ Section IWInstantiation.
       Variable t1 t2 : instant.
       Hypothesis H_busy_interval_prefix : busy_interval_prefix_ab j t1 t2.
 
-      (** Consider a time [t] inside the busy-interval prefix of the job. *)
+      (** Consider any time [t]. *)
       Variable t : instant.
-      Hypothesis H_t_in_busy_interval : t1 <= t < t2.
 
       (** We prove that, if [interference] is [false] at a time [t], then the
           job is scheduled at time [t]. *)

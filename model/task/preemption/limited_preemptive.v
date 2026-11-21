@@ -21,9 +21,7 @@ Section ValidModelWithFixedPreemptionPoints.
   (**  ... and any type of jobs associated with these tasks, ... *)
   Context {Job : JobType}.
   Context `{JobTask Job Task}.
-  (** ... where each job has an arrival time, an execution cost, and some
-      preemption points. *)
-  Context `{JobArrival Job}.
+  (** ... where each job has an execution cost and preemption points. *)
   Context `{JobCost Job}.
   Context `{JobPreemptionPoints Job}.
 

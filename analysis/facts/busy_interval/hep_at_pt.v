@@ -229,13 +229,8 @@ End ProcessorBusyWithHEPJobAtPreemptionPoints.
     preemption point (inside the busy interval), the processor is
     always busy scheduling a job with higher or equal priority. *)
 Section ProcessorBusyWithHEPJobAfterPreemptionPoints.
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-  Context `{TaskCost Task}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
@@ -255,9 +250,8 @@ Section ProcessorBusyWithHEPJobAfterPreemptionPoints.
   Hypothesis H_priority_is_reflexive : reflexive_job_priorities JLFP.
   Hypothesis H_priority_is_transitive : transitive_job_priorities JLFP.
 
-  (** Consider a valid preemption model with known maximum non-preemptive
-      segment lengths. *)
-  Context `{TaskMaxNonpreemptiveSegment Task} `{JobPreemptable Job}.
+  (** Consider a valid preemption model. *)
+  Context `{JobPreemptable Job}.
   Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
 
   (** Further, allow for any work-bearing notion of job readiness. *)

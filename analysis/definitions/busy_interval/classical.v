@@ -28,7 +28,6 @@ Section BusyIntervalJLFP.
 
     (** Consider any job j. *)
     Variable j : Job.
-    Hypothesis H_from_arrival_sequence : arrives_in arr_seq j.
 
     (** We say that [t] is a quiet time for [j] iff every higher-priority job from
          the arrival sequence that arrived before [t] has completed by that time. *)

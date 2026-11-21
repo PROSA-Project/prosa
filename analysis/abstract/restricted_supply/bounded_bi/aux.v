@@ -8,13 +8,8 @@ Require Export prosa.analysis.abstract.restricted_supply.iw_instantiation.
     model. *)
 Section BoundedBusyIntervalsAux.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-  Context `{TaskCost Task}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
 

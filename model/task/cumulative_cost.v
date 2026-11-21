@@ -65,7 +65,6 @@ Section RespectsTaskCumulativeCost.
   (** ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType} `{JobTask Job Task}.
   Context `{JobCost Job}.
-  Context `{JobArrival Job}.
 
   (** Consider a given arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.

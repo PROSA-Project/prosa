@@ -11,14 +11,9 @@ Require Export prosa.analysis.facts.model.uniprocessor.
     of a set of jobs in case of a generic scheduling model. *)
 Section GenericModelLemmas.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** Consider any kind of processor state model, ... *)
   Context {PState : ProcessorState Job}.
@@ -30,9 +25,8 @@ Section GenericModelLemmas.
   (** ... and any schedule of this arrival sequence ... *)
   Variable sched : schedule PState.
 
-  (** ... where jobs do not execute before their arrival or after completion. *)
+  (** ... where jobs do not execute before their arrival. *)
   Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
-  Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
 
   (** Let P be any predicate over jobs. *)
   Variable P : pred Job.
@@ -230,7 +224,6 @@ Section HEPService.
   (**  Consider any type of jobs. *)
   Context {Job : JobType}.
   Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** Consider any kind of processor state model, ... *)
   Context {PState : ProcessorState Job}.
@@ -292,12 +285,8 @@ End HEPService.
     of sets of jobs for unit-service processor models. *)
 Section UnitServiceModelLemmas.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
@@ -309,10 +298,8 @@ Section UnitServiceModelLemmas.
   Variable arr_seq : arrival_sequence Job.
   Hypothesis H_arrival_times_are_consistent : consistent_arrival_times arr_seq.
 
-  (** Next, consider any unit-service schedule of this arrival sequence ... *)
+  (** Next, consider any unit-service schedule ... *)
   Variable sched : schedule PState.
-  Hypothesis H_jobs_come_from_arrival_sequence :
-    jobs_come_from_arrival_sequence sched arr_seq.
 
   (** ... where jobs do not execute before their arrival or after completion. *)
   Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
@@ -433,12 +420,8 @@ End UnitServiceModelLemmas.
     of sets of jobs for unit-service uniprocessor models. *)
 Section UnitServiceUniProcessorModelLemmas.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
@@ -451,10 +434,8 @@ Section UnitServiceUniProcessorModelLemmas.
   Variable arr_seq : arrival_sequence Job.
   Hypothesis H_arrival_times_are_consistent : consistent_arrival_times arr_seq.
 
-  (** Next, consider any unit-service uni-processor schedule of this arrival sequence ... *)
+  (** Next, consider any unit-service uniprocessor schedule ... *)
   Variable sched : schedule PState.
-  Hypothesis H_jobs_come_from_arrival_sequence :
-    jobs_come_from_arrival_sequence sched arr_seq.
 
   (** ... where jobs do not execute before their arrival or after completion. *)
   Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
@@ -609,7 +590,6 @@ Section UnitServiceUniProcessorModelLemmas.
 
     (** Consider a job [j]. *)
     Variable j : Job.
-    Hypothesis H_j_arrives : arrives_in arr_seq j.
 
     (** We consider an arbitrary time interval <<[t1, t)>> that starts
         with a quiet time. *)

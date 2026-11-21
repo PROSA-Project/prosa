@@ -21,13 +21,11 @@ Section UniprocessorScheduler.
   Let PState := ideal.processor_state Job.
   Let idle_state : PState := None.
 
-  (** Suppose we are given a consistent arrival sequence of such jobs ... *)
+  (** Suppose we are given an arrival sequence of such jobs ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_consistent_arrival_times : consistent_arrival_times arr_seq.
 
-  (** ... and a non-clairvoyant readiness model. *)
+  (** ... and any readiness model. *)
   Context {RM : JobReady Job (ideal.processor_state Job)}.
-  Hypothesis H_nonclairvoyant_job_readiness : nonclairvoyant_readiness RM.
 
   (** ** Preemption-Aware Scheduler *)
 

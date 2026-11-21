@@ -12,8 +12,6 @@ Section OverheadsProceProperties.
 
   (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** First, we prove that the processor model with overheads is
       a uni-processor model. *)
@@ -71,8 +69,6 @@ Section OverheadScheduleProperties.
 
   (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** Consider any schedule with explicit overheads. *)
   Variable sched : schedule (overheads.processor_state Job).

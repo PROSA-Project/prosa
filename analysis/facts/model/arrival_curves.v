@@ -63,13 +63,9 @@ Section JLFPArrivalBounds.
   (** ... and the corresponding type of jobs. *)
   Context {Job : JobType}.
   Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
   Context `{JLFP_policy Job}.
 
-  (** Consider any kind of processor state model... *)
-  Context {PState : ProcessorState Job}.
-
-  (** ... and arrival sequence. *)
+  (** Consider any arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
 
   (** We consider an arbitrary task set [ts] ... *)
@@ -118,15 +114,11 @@ Section FPArrivalBounds.
   (** ... and their associated jobs. *)
   Context {Job : JobType}.
   Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
 
   (** Allow for any fixed-priority policy. *)
   Context `{FP_policy Task}.
 
-  (** Consider any kind of processor state model... *)
-  Context {PState : ProcessorState Job}.
-
-  (** ... and arrival sequence. *)
+  (** Consider any arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
 
   (** We consider an arbitrary task set [ts] ... *)

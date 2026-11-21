@@ -7,9 +7,8 @@ Require Export prosa.analysis.facts.behavior.service.
 
 Section Progress.
 
-  (** Consider any type of jobs with a known cost... *)
+  (** Consider any type of jobs ... *)
   Context {Job : JobType}.
-  Context `{JobCost Job}.
 
   (** ... and any kind of schedule. *)
   Context {PState : ProcessorState Job}.

@@ -15,7 +15,6 @@ Section LimitedPreemptionsModel.
   (**  ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType}.
   Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
   (** We assume that jobs are preemptable only at specific points during their
@@ -28,15 +27,11 @@ Section LimitedPreemptionsModel.
   (** Consider any arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
 
-  (** Next, consider any preemption-aware schedule of this arrival sequence... *)
+  (** Next, consider any preemption-aware schedule of this arrival sequence. *)
   Context {PState : ProcessorState Job}.
   Variable sched : schedule PState.
   Hypothesis H_schedule_respects_preemption_model :
     schedule_respects_preemption_model arr_seq sched.
-
-  (** ... where jobs do not execute before their arrival or after completion. *)
-  Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
-  Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
 
   (** Consider an arbitrary task set ts. *)
   Variable ts : list Task.

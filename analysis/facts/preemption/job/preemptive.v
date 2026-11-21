@@ -12,7 +12,6 @@ Section FullyPreemptiveModel.
 
   (**  Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
   (** Consider any kind of processor state model, ... *)

@@ -57,11 +57,8 @@ Section DeadlineFacts.
     (** Consider a given reference schedule... *)
     Variable sched : schedule PState.
 
-    (** ...in which complete jobs don't execute... *)
+    (** ...in which complete jobs don't execute. *)
     Hypothesis H_completed_jobs : completed_jobs_dont_execute sched.
-
-    (** ...and scheduled jobs always receive service. *)
-    Hypothesis H_scheduled_implies_serviced : ideal_progress_proc_model PState.
 
     (** We observe that if a job meets its deadline and is scheduled at time
         [t], then its deadline is at a time later than t. *)

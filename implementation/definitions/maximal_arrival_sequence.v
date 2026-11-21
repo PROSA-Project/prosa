@@ -12,13 +12,9 @@ Section MaximalArrivalSequence.
 
   (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
 
-  (** ... and any type of jobs associated with these tasks. *)
+  (** ... and any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** Let [max_arrivals] denote any function that takes a task and an interval length
       and returns the associated number of job arrivals of the task. *)

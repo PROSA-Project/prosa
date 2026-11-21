@@ -260,9 +260,6 @@ Section ServiceAndCompletionFacts.
 
   Section GuaranteedService.
 
-    (** Assume a scheduled job always receives some positive service. *)
-    Hypothesis H_scheduled_implies_serviced : ideal_progress_proc_model PState.
-
     (** Assume that jobs are not released early. *)
     Context `{JobArrival Job}.
     Hypothesis H_jobs_must_arrive : jobs_must_arrive_to_execute sched.

@@ -42,12 +42,12 @@ Section AbstractRTAforELFwithArrivalCurves.
 
   (** *** Tasks and Jobs  *)
 
-  (** Consider any type of tasks, each characterized by a WCET [task_cost],
-      a run-to-completion threshold [task_rtct], a maximum non-preemptive segment
-      length [task_max_nonpreemptive_segment], an arrival curve [max_arrivals], and
-      a relative priority point [task_priority_point] ... *)
+  (** Consider any type of tasks, each characterized by a WCET [task_cost], a
+      run-to-completion threshold [task_rtct], an arrival curve
+      [max_arrivals], and a relative priority point [task_priority_point] ...
+      *)
   Context  {Task : TaskType} `{TaskCost Task} `{TaskRunToCompletionThreshold Task}
-    `{TaskMaxNonpreemptiveSegment Task} `{MaxArrivals Task} `{PriorityPoint Task}.
+    `{MaxArrivals Task} `{PriorityPoint Task}.
 
   (** ... and any type of jobs associated with these tasks, where each job has
       an arrival time [job_arrival], a cost [job_cost], and an arbitrary
@@ -403,11 +403,8 @@ Section AbstractRTAforELFwithArrivalCurves.
     (** First, consider the case where [ep_task_intf_interval ≤ Δ]. *)
     Section ShortenRange.
 
-      (** Consider any equal-priority task [tsk_o] distinct from [tsk].  Assume
-          that [tsk_o] is in [ts]. *)
+      (** Consider any task [tsk_o] with the same priority as [tsk]. *)
       Variable tsk_o : Task.
-      Hypothesis H_tsko_in_ts : tsk_o \in ts.
-      Hypothesis H_neq : tsk_o != tsk.
       Hypothesis H_task_priority : ep_task tsk tsk_o.
 
       (** We define a predicate to identify higher-or-equal-priority jobs coming

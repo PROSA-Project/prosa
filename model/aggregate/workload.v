@@ -8,7 +8,6 @@ Section WorkloadOfJobs.
 
   (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
 
   (** ... and any type of jobs with execution costs that are
       associated with these tasks. *)

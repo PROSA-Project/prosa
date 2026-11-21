@@ -148,16 +148,9 @@ Require Export prosa.analysis.facts.model.sequential.
     are executed sequentially. *)
 Section SequentialEDF.
 
-  (** Consider any type of tasks ... *)
+  (** Consider any type of tasks. *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
   Context `{TaskDeadline Task}.
-
-  (** ... with a bound on the maximum non-preemptive segment length.
-      The bound is needed to ensure that, at any instant, it always
-      exists a subsequent preemption time in which the scheduler can,
-      if needed, switch to another higher-priority job. *)
-  Context `{TaskMaxNonpreemptiveSegment Task}.
 
   (** Further, consider any type of jobs associated with these tasks. *)
   Context {Job : JobType}.

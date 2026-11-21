@@ -32,9 +32,6 @@ Section TaskIntraInterferenceIsBounded.
   Context {JLFP : JLFP_policy Job}.
   Hypothesis H_priority_is_reflexive : reflexive_job_priorities JLFP.
 
-  (** We also assume that the policy respects sequential tasks. *)
-  Hypothesis H_respects_sequential_tasks : policy_respects_sequential_tasks JLFP.
-
   (** Consider any valid arrival sequence ... *)
   Variable arr_seq : arrival_sequence Job.
   Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.

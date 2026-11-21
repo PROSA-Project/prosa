@@ -22,11 +22,10 @@ Section RBFSpec.
 
   (**  ... and their associated jobs. *)
   Context {Job : JobType} `{JobTask Job Task}
-          `{JobArrival Job} `{JobCost Job}.
+          `{JobCost Job}.
 
-  (** Consider any valid arrival sequence. *)
+  (** Consider any arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
   (** Consider a given task [tsk] ... *)
   Variable tsk : Task.
@@ -91,9 +90,8 @@ Section SumsOfRBFs.
   (** Now, consider a task set [ts] ... *)
   Variable ts : seq Task.
 
-  (** ... and a valid arrival sequence of this task set ... *)
+  (** ... and an arrival sequence of this task set ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
   Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
 
   (** ... that respects the RBFs. *)
@@ -171,7 +169,6 @@ Section SumsOfRBFs.
     (** ... and any schedule of the arriving jobs. *)
     Context {PState : ProcessorState Job}.
     Variable sched : schedule PState.
-    Hypothesis H_jobs_come_from_arrival_sequence : jobs_come_from_arrival_sequence sched arr_seq.
 
     (** The [athep_workload_is_bounded] predicate used below allows the workload
         bound to depend on two arguments: the relative offset [A] (w.r.t. the
@@ -331,10 +328,9 @@ Section DegenerateTotalRBFs.
   (** Suppose the RBFs are correct. *)
   Hypothesis H_sound_rbf : taskset_respects_max_request_bound arr_seq ts.
 
-  (** Consider any valid schedule corresponding to this arrival sequence. *)
+  (** Consider any processor model and schedule. *)
   Context {PState : ProcessorState Job}.
   Variable sched : schedule PState.
-  Hypothesis H_jobs_from_arr_seq : jobs_come_from_arrival_sequence sched arr_seq.
 
   (** First, we observe that, if a task's RBF is zero for a duration [ε], then it
       trivially has a response-time bound of zero. *)
@@ -586,30 +582,16 @@ End LinearRBF.
     from scalar WCETs. *)
 Section ScalarRequestBoundFunctions.
 
-  (** Consider any type of tasks ... *)
+  (** Consider any type of tasks. *)
   Context {Task : TaskType}.
   Context `{TaskCost Task}.
-
-  (** ... and any type of jobs associated with these tasks. *)
-  Context {Job : JobType}.
-  Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
-
-  (** Consider any arrival sequence. *)
-  Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_arrival_times_are_consistent :
-    consistent_arrival_times arr_seq.
 
   (** Let [tsk] be any task. *)
   Variable tsk : Task.
 
-  (** Let [max_arrivals] be a family of valid arrival curves, i.e.,
-      for any task [tsk] in [ts], [max_arrivals tsk] is (1) an arrival
-      bound of [tsk], and (2) it is a monotonic function that equals 0
-      for the empty interval [Δ = 0]. *)
+  (** Assume that [max_arrivals tsk] is a valid arrival curve. *)
   Context `{MaxArrivals Task}.
   Hypothesis H_valid_arrival_curve : valid_arrival_curve (max_arrivals tsk).
-  Hypothesis H_is_arrival_curve : respects_max_arrivals arr_seq tsk (max_arrivals tsk).
 
   (** In the following, we assume that [tsk] has a positive cost ... *)
   Hypothesis H_positive_cost : 0 < task_cost tsk.
@@ -709,9 +691,8 @@ Section TaskWorkload.
   (** Let [tsk] be any task ... *)
   Variable tsk : Task.
 
-  (** ... characterized by a valid arrival curve. *)
+  (** ... whose arrivals respect [max_arrivals tsk]. *)
   Context `{MaxArrivals Task}.
-  Hypothesis H_valid_arrival_curve : valid_arrival_curve (max_arrivals tsk).
   Hypothesis H_is_arrival_curve : respects_max_arrivals arr_seq tsk (max_arrivals tsk).
 
   (** First, as a stepping stone, we observe that any sequence of jobs of the

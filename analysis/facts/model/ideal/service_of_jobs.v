@@ -9,14 +9,9 @@ Require Export prosa.analysis.facts.behavior.service.
     uniprocessor model. *)
 Section FullyConsumingModelLemmas.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** Allow for any fully-consuming uniprocessor model. *)
   Context {PState : ProcessorState Job}.
@@ -32,12 +27,8 @@ Section FullyConsumingModelLemmas.
   Hypothesis H_jobs_come_from_arrival_sequence :
     jobs_come_from_arrival_sequence sched arr_seq.
 
-  (** ... where jobs do not execute before their arrival or after completion. *)
+  (** ... where jobs do not execute before their arrival. *)
   Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
-  Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
-
-  (** Let [P] be any predicate over jobs. *)
-  Variable P : pred Job.
 
   (** We prove that, if the sum of the total blackout and the total
       service within some time interval <<[t1,t2)>> is smaller than
@@ -84,14 +75,9 @@ End FullyConsumingModelLemmas.
     receives nonzero service).  *)
 Section IdealModelLemmas.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** Consider any arrival sequence with consistent arrivals. *)
   Variable arr_seq : arrival_sequence Job.
@@ -107,12 +93,8 @@ Section IdealModelLemmas.
   Hypothesis H_jobs_come_from_arrival_sequence :
     jobs_come_from_arrival_sequence sched arr_seq.
 
-  (** ... where jobs do not execute before their arrival or after completion. *)
+  (** ... where jobs do not execute before their arrival. *)
   Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
-  Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
-
-  (** Let [P] be any predicate over jobs. *)
-  Variable P : pred Job.
 
   (** We prove that if the total service within some time interval <<[t1,t2)>>
       is smaller than <<[t2 - t1]>>, then there is an idle time instant <<t ∈ [t1,t2)>>. *)

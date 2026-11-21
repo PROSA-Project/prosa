@@ -107,9 +107,8 @@ Section GeneralityOfGEL.
     Context {JLFP : JLFP_policy Job}.
     Hypothesis H_policy_is_GEL : policy_is_GEL JLFP.
 
-    (** ... and an arbitrary valid arrival sequence. *)
+    (** ... and an arbitrary arrival sequence. *)
     Variable arr_seq : arrival_sequence Job.
-    Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
     (** For ease of reference, we refer to the difference between the relative
         priority points of two given tasks as [pp_delta]. *)

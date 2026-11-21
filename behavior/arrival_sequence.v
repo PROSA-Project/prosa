@@ -97,9 +97,8 @@ End ArrivalTimeProperties.
     define (computable) properties over sets of jobs in the schedule. *)
 Section ArrivalSequencePrefix.
 
-  (** Assume that job arrival times are known. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
 
   (** Consider any job arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.

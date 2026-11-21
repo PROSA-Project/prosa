@@ -7,19 +7,9 @@ Section TotalBlackoutDueToOverheadsBounded.
 
   (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
-  (** Consider any valid arrival sequence, ... *)
-  Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
-
-  (** ... and any schedule of this arrival sequence... *)
+  (** Consider any schedule. *)
   Variable sched : schedule (overheads.processor_state Job).
-
-  (** ... where jobs do not execute before their arrival nor after completion. *)
-  Hypothesis H_jobs_come_from_arrival_sequence : jobs_come_from_arrival_sequence sched arr_seq.
-  Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
 
   (** Finally, we assume that the schedule respects a valid overhead
       resource model with dispatch overhead [DB], context switch

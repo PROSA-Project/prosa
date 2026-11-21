@@ -10,16 +10,13 @@ Require Export prosa.analysis.abstract.restricted_supply.search_space.fifo.
     abstract fixpoint equation required by aRSA. *)
 Section ConcreteToAbstractFixpointReduction.
 
-  (** Consider any type of tasks, each characterized by a WCET
-      [task_cost], an arrival curve [max_arrivals], a
-      run-to-completion threshold [task_rtct], and a bound on the
-      task's maximum non-preemptive segment
-      [task_max_nonpreemptive_segment] ... *)
+  (** Consider any type of tasks, each characterized by a WCET [task_cost], an
+      arrival curve [max_arrivals], and a run-to-completion threshold
+      [task_rtct] ... *)
   Context {Task : TaskType}.
   Context `{TaskCost Task}.
   Context `{MaxArrivals Task}.
   Context `{TaskRunToCompletionThreshold Task}.
-  Context `{TaskMaxNonpreemptiveSegment Task}.
 
   (** ... and any type of jobs associated with these tasks, where each
       job has a task [job_task], a cost [job_cost], an arrival time

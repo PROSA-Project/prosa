@@ -6,11 +6,8 @@ Section ScheduleChanges.
 
   (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
-  (** Consider any arrival sequence and any schedule. *)
-  Variable arr_seq : arrival_sequence Job.
+  (** Consider any schedule. *)
   Variable sched : schedule (overheads.processor_state Job).
 
   (** A schedule change occurs at time [t] if the processor state

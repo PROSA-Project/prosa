@@ -5,21 +5,15 @@ Require Export prosa.model.task.concept.
 (** In this section, we prove some useful facts about SBF. *)
 Section SupplyBoundFunctionLemmas.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-
-  (** ... and any type of jobs. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** Consider any kind of unit-supply processor state model, ... *)
   Context `{PState : ProcessorState Job}.
   Hypothesis H_unit_supply_proc_model : unit_supply_proc_model PState.
 
-  (** ... any valid arrival sequence, ... *)
+  (** ... any arrival sequence, ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrivals : valid_arrival_sequence arr_seq.
 
   (** ... and any schedule. *)
   Variable sched : schedule PState.

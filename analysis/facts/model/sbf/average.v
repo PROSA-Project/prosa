@@ -11,22 +11,13 @@ Require Export prosa.analysis.definitions.sbf.average.
     average resource model. *)
 Section AverageResourceModelValidSBF.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-
-  (** ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** Consider any kind of processor state. *)
   Context {PState : ProcessorState Job}.
 
-  (** Consider a JLFP policy, ... *)
-  Context `{JLFP_policy Job}.
-
-  (** ... any arrival sequence, ... *)
+  (** Consider any arrival sequence ... *)
   Variable arr_seq : arrival_sequence Job.
 
   (** ... and any schedule. *)

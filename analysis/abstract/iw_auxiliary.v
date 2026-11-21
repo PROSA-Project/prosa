@@ -11,43 +11,11 @@ Require Export prosa.analysis.facts.model.service_of_jobs.
     properties of Interference and Interfering Workload. *)
 Section InterferenceAndInterferingWorkloadAuxiliary.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-  Context `{TaskCost Task}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
-  (** Assume we are provided with abstract functions for interference
-      and interfering workload. *)
+  (** Assume an abstract interference function. *)
   Context `{Interference Job}.
-  Context `{InterferingWorkload Job}.
-
-  (** Consider any kind of fully supply-consuming uniprocessor model. *)
-  Context `{PState : ProcessorState Job}.
-  Hypothesis H_uniprocessor_proc_model : uniprocessor_model PState.
-  Hypothesis H_consumed_supply_proc_model : fully_consuming_proc_model PState.
-
-  (** Consider any valid arrival sequence with consistent arrivals ... *)
-  Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
-
-  (** ... and any uni-processor schedule of this arrival
-      sequence ... *)
-  Variable sched : schedule PState.
-  Hypothesis H_jobs_come_from_arrival_sequence :
-    jobs_come_from_arrival_sequence sched arr_seq.
-
-  (** ... where jobs do not execute before their arrival or after
-      completion. *)
-  Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
-  Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
-
-  (** Let [tsk] be any task. *)
-  Variable tsk : Task.
 
   (** For convenience, we define a function that "folds" cumulative
       conditional interference with a predicate [fun _ _ => true] to

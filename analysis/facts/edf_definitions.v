@@ -45,7 +45,6 @@ Section Equivalence.
   (** ...consider a given valid job arrival sequence ... *)
   Variable arr_seq : arrival_sequence Job.
   Hypothesis H_arr_seq_valid : valid_arrival_sequence arr_seq.
-  Hypothesis H_arrival_times_are_consistent : consistent_arrival_times arr_seq.
 
   (** ...and a corresponding ideal uniprocessor schedule. *)
   Variable sched : schedule (ideal.processor_state Job).

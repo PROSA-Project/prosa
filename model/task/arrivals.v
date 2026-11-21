@@ -9,7 +9,6 @@ Section TaskArrivals.
   Context {Job : JobType}.
   Context {Task : TaskType}.
   Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
   (** Consider any job arrival sequence ...  *)

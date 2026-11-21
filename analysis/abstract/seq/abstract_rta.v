@@ -32,7 +32,6 @@ Section AbstractRTASequential.
   Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
-  Context `{JobPreemptable Job}.
 
   (** Consider any kind of uniprocessor state model with unit service. Note that
       unlike the ideal version of this theorem, we do _not_ require
@@ -64,22 +63,8 @@ Section AbstractRTASequential.
   Variable tsk : Task.
   Hypothesis H_tsk_in_ts : tsk \in ts.
 
-  (** Consider a valid preemption model ... *)
-  Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
-
-  (** ... and a valid task run-to-completion threshold function.
-      That is, [task_rtct tsk] is (1) no bigger than [tsk]'s cost and
-      (2) for any job [j] of task [tsk] [job_rtct j] is bounded by
-      [task_rtct tsk]. *)
-  Hypothesis H_valid_run_to_completion_threshold :
-    valid_task_run_to_completion_threshold arr_seq tsk.
-
-  (** Let [max_arrivals] be a family of valid arrival curves, i.e.,
-      for any task [tsk] in [ts], [max_arrivals tsk] is (1) an arrival
-      bound of [tsk] and (2) a monotonic function that equals [0] for
-      the empty interval [delta = 0]. *)
+  (** Let [max_arrivals] bound the arrivals of each task in [ts]. *)
   Context `{MaxArrivals Task}.
-  Hypothesis H_valid_arrival_curve : valid_taskset_arrival_curve ts max_arrivals.
   Hypothesis H_is_arrival_curve : taskset_respects_max_arrivals arr_seq ts.
 
   (** Assume we are provided with abstract functions for interference

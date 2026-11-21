@@ -73,13 +73,11 @@ Section ATHEPWorkloadBoundIsValidForELF.
 
     (** Consider an arbitrary job [j] of [tsk]. *)
     Variable j : Job.
-    Hypothesis H_j_arrives : arrives_in arr_seq j.
     Hypothesis H_job_of_tsk : job_of_task tsk j.
     Hypothesis H_job_cost_positive : job_cost_positive j.
 
-    (** Consider the busy interval <<[t1, t2)>> of job [j]. *)
+    (** Consider any interval <<[t1,t2)>>. *)
     Variable t1 t2 : duration.
-    Hypothesis H_busy_interval : busy_interval arr_seq sched j t1 t2.
 
     (** Let's define [A] as a relative arrival time of job [j] (with
         respect to time [t1]). *)
@@ -98,10 +96,8 @@ Section ATHEPWorkloadBoundIsValidForELF.
 
     Section ShortenRange.
 
-      (** Consider an arbitrary task [tsk_o ≠ tsk] from [ts]. *)
+      (** Consider any task [tsk_o]. *)
       Variable tsk_o : Task.
-      Hypothesis H_tsko_in_ts : tsk_o \in ts.
-      Hypothesis H_neq : tsk_o != tsk.
 
       (** And assume that [ep_task_interfering_interval_length tsk tsk_o A] is bounded by delta. *)
       Hypothesis H_delta_ge : ((ep_task_interfering_interval_length tsk tsk_o A) <= delta%:R)%R.

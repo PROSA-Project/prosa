@@ -11,7 +11,6 @@ Section LowerBoundOnService.
 
   (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
 
   (**  ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType}.
@@ -19,22 +18,14 @@ Section LowerBoundOnService.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
-  (** In addition, we assume existence of a function mapping jobs to
-      their preemption points. *)
-  Context `{JobPreemptable Job}.
-
   (** Consider _any_ kind of processor state model. *)
   Context {PState : ProcessorState Job}.
 
-  (** Consider any arrival sequence with consistent arrivals ... *)
+  (** Consider any arrival sequence ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_arrival_times_are_consistent : consistent_arrival_times arr_seq.
 
   (** ... and any schedule of this arrival sequence. *)
   Variable sched : schedule PState.
-
-  (** Assume that the job costs are no larger than the task costs. *)
-  Hypothesis H_jobs_respect_taskset_costs : arrivals_have_valid_job_costs arr_seq.
 
   (** Let [tsk] be any task that is to be analyzed. *)
   Variable tsk : Task.

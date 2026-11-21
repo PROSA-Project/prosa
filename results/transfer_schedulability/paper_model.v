@@ -203,18 +203,11 @@ Section EMSOFTModel.
   Variable omega_0 : Omega.
 
   (** ... that is, the job costs in [omega_0] upper-bound the costs in any other
-      evolution, ... *)
+      evolution. *)
 
   Hypothesis H_max_cost :
     forall omega j,
       job_cost omega j <= job_cost omega_0 j.
-
-  (** ... and the delays in [omega_0] similarly upper-bound the delays in any
-      other evolution. *)
-
-  Hypothesis H_max_delay :
-    forall omega j j',
-      job_delay omega j j'  <= job_delay omega_0 j j'.
 
   (** ** The Schedulers *)
 
@@ -222,15 +215,13 @@ Section EMSOFTModel.
 
   Variable algA algB : Scheduler Omega Job.
 
-  (** As discussed in the paper, we restrict our attention to schedulers that
-      always produce valid schedules in which jobs execute only if they are ready. *)
+  (** The reference schedule must be valid. Both the reference schedule and
+      the online schedules must respect job readiness. *)
 
   Hypothesis H_well_formed_A :
     @valid_schedule_of_arrivals _ _ _ (algA omega_0) (evo_costs omega_0) arr_seq.
   Hypothesis H_A_respects_job_readiness :
     @respects_job_readiness _ _ _ (algA omega_0) (evo_costs omega_0) (job_ready omega_0).
-  Hypothesis H_well_formed_B :
-    forall omega, @valid_schedule_of_arrivals _ _ _ (algB omega) (evo_costs omega) arr_seq.
   Hypothesis H_B_respects_job_readiness :
     forall omega, @respects_job_readiness _ _ _ (algB omega) (evo_costs omega) (job_ready omega).
 

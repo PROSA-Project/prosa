@@ -8,7 +8,6 @@ Section ServiceInversion.
   (** Consider any type of jobs. *)
   Context {Job : JobType}.
   Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** Consider any kind of fully supply-consuming uniprocessor state model. *)
   Context `{PState : ProcessorState Job}.
@@ -24,10 +23,8 @@ Section ServiceInversion.
   Hypothesis H_jobs_come_from_arrival_sequence :
     jobs_come_from_arrival_sequence sched arr_seq.
 
-  (** ... where jobs do not execute before their arrival or after
-      completion. *)
+  (** ... where jobs do not execute before their arrival. *)
   Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
-  Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
 
   (** In this section, we prove a few basic lemmas about priority inversion. *)
   Section BasicLemmas.
@@ -203,7 +200,6 @@ Section ServiceInversionIsBounded.
 
   (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
   Context `{TaskMaxNonpreemptiveSegment Task}.
 
   (**  ... and any type of jobs associated with these tasks. *)
@@ -212,12 +208,10 @@ Section ServiceInversionIsBounded.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
-  (** Consider any kind of fully supply-consuming unit-supply
-      uniprocessor state model. *)
+  (** Consider any unit-supply uniprocessor state model. *)
   Context `{PState : ProcessorState Job}.
   Hypothesis H_uniprocessor_proc_model : uniprocessor_model PState.
   Hypothesis H_unit_supply_proc_model : unit_supply_proc_model PState.
-  Hypothesis H_consumed_supply_proc_model : fully_consuming_proc_model PState.
 
   (** Consider an JLFP policy that indicates a higher-or-equal priority
       relation, and assume that the relation is reflexive and

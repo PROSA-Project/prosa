@@ -11,23 +11,14 @@ Require Export prosa.analysis.definitions.sbf.periodic.
     valid under the periodic resource model. *)
 Section PeriodicResourceModelValidSBF.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-
-  (** ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** Consider any kind of unit-supply processor state model. *)
   Context {PState : ProcessorState Job}.
   Hypothesis H_unit_supply_proc_model : unit_supply_proc_model PState.
 
-  (** Consider a JLFP policy, ... *)
-  Context `{JLFP_policy Job}.
-
-  (** ... any arrival sequence, ... *)
+  (** Consider any arrival sequence ... *)
   Variable arr_seq : arrival_sequence Job.
 
   (** ... and any schedule. *)

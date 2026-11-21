@@ -5,13 +5,8 @@ Require Export prosa.analysis.facts.busy_interval.pi.
 
 Section CondPI.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-  Context `{TaskCost Task}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
   Context `{Arrival : JobArrival Job}.
   Context `{Cost : JobCost Job}.
 
@@ -31,19 +26,15 @@ Section CondPI.
   Hypothesis H_priority_is_reflexive : reflexive_job_priorities JLFP.
   Hypothesis H_priority_is_transitive : transitive_job_priorities JLFP.
 
-  (** Consider a valid preemption model with known maximum non-preemptive
-      segment lengths. *)
-  Context `{TaskMaxNonpreemptiveSegment Task} `{JobPreemptable Job}.
+  (** Consider a valid preemption model. *)
+  Context `{JobPreemptable Job}.
   Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
 
   (** Further, allow for any work-bearing notion of job readiness. *)
   Context {RM : JobReady Job PState}.
   Hypothesis H_job_ready : work_bearing_readiness RM arr_seq sched.
 
-  (** Next, we assume that the schedule is a work-conserving schedule... *)
-  Hypothesis H_work_conserving : work_conserving arr_seq sched.
-
-  (** ... and the schedule respects the scheduling policy at every preemption point. *)
+  (** Assume that the schedule respects the scheduling policy at every preemption point. *)
   Hypothesis H_respects_policy :
     respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
 

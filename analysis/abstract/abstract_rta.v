@@ -246,17 +246,14 @@ Section Abstract_RTA.
     Hypothesis H_equivalent :
       are_equivalent_at_values_less_than (IBF_P A) (IBF_P A_sp) L.
 
-    (** (c) [A_sp] is in the search space. *)
-    Hypothesis H_Asp_is_in_search_space : is_in_search_space A_sp.
-
-    (** (d) [F] such that ...  *)
+    (** (c) [F] such that ... *)
     Variable F : duration.
 
     (** ... [F] is a solution of the response-time recurrence. *)
     Hypothesis H_F_fixpoint : task_rtct tsk + IBF_P A_sp F <= F.
 
-    (** And finally, (e) [task_cost tsk + IBF_NP F (A_sp + R)] is
-        no greater than [A_sp + R]. *)
+    (** And finally, (d) [task_cost tsk + IBF_NP F (A_sp + R)] is no greater
+        than [A_sp + R]. *)
     Hypothesis H_Asp_R_fixpoint :
       task_cost tsk + IBF_NP F (A_sp + R) <= A_sp + R.
 
@@ -299,18 +296,13 @@ Section Abstract_RTA.
     End FixpointOutsideBusyInterval1.
 
     (** ** Case 2 *)
-    (** Next, we consider the case where the solution of the first
-        recurrence is small ([t1 + F < t2]), but the solution of the
-        second fixpoint goes beyond the busy interval. Although this
-        case may be (also) impossible, the response-time bound can be
-        easily proven, since any job that completes by the end of the
-        busy interval remains completed. *)
+    (** Next, consider the case where the solution of the second recurrence
+        goes beyond the busy interval. The response-time bound follows because
+        any job that completes by the end of the busy interval remains
+        completed. *)
     Section FixpointOutsideBusyInterval2.
 
-      (** Assume that [t1 + F] is less than [t2], ... *)
-      Hypothesis H_small_fixpoint_solution : t1 + F < t2.
-
-      (** ... but [t1 + (A_sp + R)] is at least [t2]. *)
+      (** Assume that [t1 + (A_sp + R)] is at least [t2]. *)
       Hypothesis H_big_fixpoint_solution : t2 <= t1 + (A_sp + R).
 
       (** Then we prove that [job_arrival j + R] is no less than [t2]. *)

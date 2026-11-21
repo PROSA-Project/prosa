@@ -115,11 +115,6 @@ Section NPUniprocessorScheduler.
         to choose from. *)
     Hypothesis H_chooses_from_set : forall t s j, choose_job t s = Some j -> j \in s.
 
-    (** Second, for the schedule to be valid, we require the notion of readiness
-        to be consistent with the preemption model: a non-preemptive job remains
-        ready until (at least) the end of its current non-preemptive section. *)
-    Hypothesis H_valid_preemption_behavior : valid_nonpreemptive_readiness RM schedule.
-
     (** Finally, we assume the readiness model to be non-clairvoyant. *)
     Hypothesis H_nonclairvoyant_readiness : nonclairvoyant_readiness RM.
 

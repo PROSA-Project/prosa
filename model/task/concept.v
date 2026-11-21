@@ -131,16 +131,12 @@ Definition TaskSet := seq.
 
 Section ValidTaskSet.
 
-  (** Consider any type of tasks with WCETs ... *)
+  (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
 
-  (**  ... and any type of jobs associated with these tasks ... *)
+  (**  ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType}.
   Context `{JobTask Job Task}.
-  (** ... as well as their individual execution costs. *)
-  Context `{JobCost Job}.
-
   (** Further, consider an arrival sequence of these jobs... *)
   Variable arr_seq : arrival_sequence Job.
 

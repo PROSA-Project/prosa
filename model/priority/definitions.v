@@ -38,15 +38,13 @@ Section Priorities.
 
   (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
 
   (**  ... and any type of jobs associated with these tasks, ... *)
   Context {Job : JobType}.
   Context `{JobTask Job Task}.
 
-  (** ... and assume that jobs have a cost and an arrival time. *)
+  (** ... and assume that jobs have arrival times. *)
   Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** In the following section, we define properties of JLDP policies, and by
       extension also properties of FP and JLFP policies. *)

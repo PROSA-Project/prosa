@@ -17,15 +17,13 @@ Section FindSwapCandidateFacts.
 
 
   (** For any given type of jobs... *)
-  Context {Job : JobType} `{JobCost Job} `{JobDeadline Job} `{JobArrival Job}.
+  Context {Job : JobType} `{JobDeadline Job} `{JobArrival Job}.
 
   (** ...consider an ideal uniprocessor schedule... *)
   Variable sched : schedule (ideal.processor_state Job).
 
-  (** ...that is well-behaved (i.e., in which jobs execute only after
-      having arrived and only if they are not yet complete). *)
+  (** ... where jobs execute only after they have arrived. *)
   Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
-  Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
 
   (** Suppose we are given a job [j1]... *)
   Variable j1 : Job.
@@ -847,9 +845,8 @@ Section Optimality.
   Context {RM : JobReady Job (ideal.processor_state Job)}.
   Hypothesis H_basic_readiness : basic_readiness RM.
 
-  (** ... consider an arbitrary valid job arrival sequence ... *)
+  (** ... consider an arbitrary job arrival sequence ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_arr_seq_valid : valid_arrival_sequence arr_seq.
 
   (** ... and an ideal uniprocessor schedule... *)
   Variable sched : schedule (ideal.processor_state Job).

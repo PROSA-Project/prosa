@@ -128,10 +128,9 @@ Section RTAforFullyNonPreemptiveEDFModelwithArrivalCurves.
 
   (** *** Supply-Bound Function *)
 
-  (** Assume the minimum amount of supply that any job of task [tsk]
-      receives is defined by a monotone unit-supply-bound function [SBF]. *)
+  (** Assume the minimum amount of supply that any job of task [tsk] receives
+      is defined by a unit-supply-bound function [SBF]. *)
   Context {SBF : SupplyBoundFunction}.
-  Hypothesis H_SBF_monotone : sbf_is_monotone SBF.
   Hypothesis H_unit_SBF : unit_supply_bound_function SBF.
 
   (** We assume that [SBF] properly characterizes all busy intervals

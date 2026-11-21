@@ -13,7 +13,6 @@ Section JLFPInstantiation.
 
   (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
 
   (** ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType}.
@@ -219,10 +218,8 @@ Section JLFPInstantiation.
     (** Let <<[t1, t2)>> be any time interval. *)
     Variables t1 t2 : instant.
 
-    (** Consider any job [j] of [tsk]. *)
+    (** Consider any job [j]. *)
     Variable j : Job.
-    Hypothesis H_j_arrives : arrives_in arr_seq j.
-    Hypothesis H_job_of_tsk : job_of_task tsk j.
 
     (** The cumulative interfering workload (w.r.t. [j]) due to
         other higher-or-equal priority jobs is equal to the

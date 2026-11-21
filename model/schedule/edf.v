@@ -26,8 +26,8 @@ Require Export prosa.behavior.all.
 
 Section AlternativeDefinitionOfEDF.
 
-  (** Consider any type of jobs with arrival times, costs, and deadlines ... *)
-  Context {Job : JobType} `{JobCost Job} `{JobDeadline Job} `{JobArrival Job}.
+  (** Consider any type of jobs with arrival times and deadlines ... *)
+  Context {Job : JobType} `{JobDeadline Job} `{JobArrival Job}.
 
   (** ... and any processor model. *)
   Context {PState : ProcessorState Job}.

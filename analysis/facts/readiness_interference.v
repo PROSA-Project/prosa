@@ -17,9 +17,8 @@ Section ReadinessInterference.
   (** Consider any notion of job readiness. *)
   Context `{!JobReady Job PState}.
 
-  (** Consider any valid arrival sequence of jobs ... *)
+  (** Consider any arrival sequence of jobs ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
   (** ... and any schedule that respects job readiness. *)
   Variable sched : schedule PState.

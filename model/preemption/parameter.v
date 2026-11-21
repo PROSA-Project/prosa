@@ -17,9 +17,8 @@ Class JobPreemptable (Job : JobType) :=
     non-preemptive segments. *)
 Section MaxAndLastNonpreemptiveSegment.
 
-  (**  Consider any type of jobs with arrival times and execution costs... *)
+  (** Consider any type of jobs with execution costs ... *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
   (** ... and consider any given preemption model. *)
@@ -70,9 +69,8 @@ End MaxAndLastNonpreemptiveSegment.
     model must satisfy. *)
 Section PreemptionModel.
 
-  (** Consider any type of jobs with arrival times and execution costs... *)
+  (** Consider any type of jobs with execution costs ... *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
   (** ... and any preemption model. *)

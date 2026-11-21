@@ -10,7 +10,6 @@ Section SearchSpaceSubset.
   (** Consider any type of tasks with relative priority points. *)
   Context {Task : TaskType}.
   Context `{TaskCost Task}.
-  Context `{TaskDeadline Task}.
   Context `{TaskMaxNonpreemptiveSegment Task}.
   Context `{PriorityPoint Task}.
 

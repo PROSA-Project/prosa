@@ -20,24 +20,21 @@ Require Export prosa.analysis.facts.readiness.backlogged.
 Section NonIdleSwapWorkConservationLemmas.
 
   (** For any given type of jobs... *)
-  Context {Job : JobType} `{JobCost Job} `{JobDeadline Job} `{JobArrival Job}.
+  Context {Job : JobType} `{JobCost Job} `{JobArrival Job}.
 
   (** ... following the classic (i.e., Liu & Layland) model of readiness without
       jitter or self-suspensions, wherein pending jobs are always ready, ... *)
   Context {RM : JobReady Job (ideal.processor_state Job)}.
   Hypothesis H_basic_readiness : basic_readiness RM.
 
-  (** ... and any valid job arrival sequence, ... *)
+  (** ... and any job arrival sequence, ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_arr_seq_valid : valid_arrival_sequence arr_seq.
 
   (** ...consider an ideal uniprocessor schedule... *)
   Variable sched : schedule (ideal.processor_state Job).
 
-  (** ...that is well-behaved (i.e., in which jobs execute only after having
-      arrived and only if they are not yet complete, and in which all jobs come
-      from the arrival sequence). *)
-  Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
+  (** ... where jobs come from the arrival sequence and completed jobs do not
+      execute. *)
   Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
   Hypothesis H_from_arr_seq : jobs_come_from_arrival_sequence sched arr_seq.
 
@@ -175,9 +172,8 @@ Section FSCWorkConservationLemmas.
   Context {RM : JobReady Job (ideal.processor_state Job)}.
   Hypothesis H_basic_readiness : basic_readiness RM.
 
-  (** ...and any valid job arrival sequence,... *)
+  (** ... and any job arrival sequence, ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_arr_seq_valid : valid_arrival_sequence arr_seq.
 
   (** ...consider an ideal uniprocessor schedule... *)
   Variable sched : schedule (ideal.processor_state Job).
@@ -243,9 +239,8 @@ Section MakeEDFWorkConservationLemmas.
   Context {RM : JobReady Job (ideal.processor_state Job)}.
   Hypothesis H_basic_readiness : basic_readiness RM.
 
-  (** ... and any valid job arrival sequence, ... *)
+  (** ... and any job arrival sequence, ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_arr_seq_valid : valid_arrival_sequence arr_seq.
 
   (** ... consider an ideal uniprocessor schedule ... *)
   Variable sched : schedule (ideal.processor_state Job).
@@ -300,9 +295,8 @@ Section EDFPrefixWorkConservationLemmas.
   Context {RM : JobReady Job (ideal.processor_state Job)}.
   Hypothesis H_basic_readiness : basic_readiness RM.
 
-  (** ... and any valid job arrival sequence, ... *)
+  (** ... and any job arrival sequence, ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_arr_seq_valid : valid_arrival_sequence arr_seq.
 
   (** ... consider an ideal uniprocessor schedule,... *)
   Variable sched : schedule (ideal.processor_state Job).
@@ -362,9 +356,8 @@ Section EDFTransformWorkConservationLemmas.
   Context {RM : JobReady Job (ideal.processor_state Job)}.
   Hypothesis H_basic_readiness : basic_readiness RM.
 
-  (** ... and any valid job arrival sequence, ... *)
+  (** ... and any job arrival sequence, ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_arr_seq_valid : valid_arrival_sequence arr_seq.
 
   (** ... consider a valid ideal uniprocessor schedule ... *)
   Variable sched : schedule (ideal.processor_state Job).

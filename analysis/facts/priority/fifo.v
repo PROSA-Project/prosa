@@ -169,12 +169,6 @@ Section BasicLemmas.
     (** Consider a task [tsk]. *)
     Variable tsk : Task.
 
-    (** Assume the arrival times are consistent. *)
-    Hypothesis H_consistent_arrival_times : consistent_arrival_times arr_seq.
-
-    (** Assume there are no duplicates in the arrival sequence. *)
-    Hypothesis H_arrival_sequence_is_a_set : arrival_sequence_uniq arr_seq.
-
     (** Then we prove that the amount of priority inversion is bounded by 0. *)
     Lemma FIFO_implies_no_pi :
       priority_inversion_is_bounded_by arr_seq sched tsk (constant 0).

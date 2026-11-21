@@ -45,13 +45,6 @@ Section BoundedBusyIntervals.
   Variable sched : schedule PState.
   Hypothesis H_valid_schedule_of_arrivals : valid_schedule_of_arrivals sched arr_seq.
 
-  (** Assume that jobs have bounded non-preemptive segments. *)
-  Context `{JobPreemptable Job}.
-  Context `{TaskMaxNonpreemptiveSegment Task}.
-  Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
-  Hypothesis H_valid_model_with_bounded_nonpreemptive_segments :
-    valid_model_with_bounded_nonpreemptive_segments arr_seq sched.
-
   (** Recall that [busy_intervals_are_bounded_by] is an abstract
       notion. Hence, we need to introduce interference and interfering
       workload. We will use the restricted-supply instantiations. *)

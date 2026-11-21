@@ -152,14 +152,8 @@ Section ValidTaskRunToCompletionThreshold.
   (** ...and the run-to-completion threshold for each task. *)
   Context `{TaskRunToCompletionThreshold Task}.
 
-  (** Further, consider any kind of processor model, ... *)
-  Context {PState : ProcessorState Job}.
-
-  (** ... any job arrival sequence, ... *)
+  (** Consider any job arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-
-  (** ... and any given schedule. *)
-  Variable sched : schedule PState.
 
   (** A task's run-to-completion threshold must not exceed the WCET of the
       task. *)

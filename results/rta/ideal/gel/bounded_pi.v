@@ -24,7 +24,7 @@ Section AbstractRTAforGELwithArrivalCurves.
 
   (** We consider tasks and jobs with the given parameters. *)
   Context  {Task : TaskType} `{TaskCost Task} `{TaskRunToCompletionThreshold Task}
-    `{TaskMaxNonpreemptiveSegment Task} `{MaxArrivals Task}.
+    `{MaxArrivals Task}.
   Context  {Job : JobType} `{JobTask Job Task} {Arrival : JobArrival Job}
     {Cost : JobCost Job} `{JobPreemptable Job} `{PriorityPoint Task}.
 
@@ -139,24 +139,18 @@ Section AbstractRTAforGELwithArrivalCurves.
       by establishing a bound on the HEP workload.*)
   Section HepWorkloadBound.
 
-    (** Consider any job [j] of task [tsk] that
-        has a positive job cost and is in the arrival
-        sequence. *)
+    (** Consider any job [j] of task [tsk]. *)
     Variable j : Job.
-    Hypothesis H_j_arrives : arrives_in arr_seq j.
     Hypothesis H_job_of_tsk : job_of_task tsk j.
-    Hypothesis H_job_cost_positive : job_cost_positive j.
 
-    (** Assume the busy interval of [j] is given by <<[t1,t2)>>. *)
-    Variable t1 t2 : duration.
-    Hypothesis H_busy_interval : definitions.busy_interval sched j t1 t2.
+    (** Consider any starting time [t1]. *)
+    Variable t1 : duration.
 
     (** Assume the relative arrival time of [j] is given by [A]. *)
     Let A := job_arrival j - t1.
 
-    (** Consider any arbitrary interval [Δ] within the busy window. *)
+    (** Consider any interval length [Δ]. *)
     Variable Δ : duration.
-    Hypothesis H_Δ_in_busy : t1 + Δ < t2.
 
     (** Consider the set of jobs arriving in <<[t1, t1 + Δ)>>. *)
     Let jobs := arrivals_between arr_seq t1 (t1 + Δ).
@@ -168,11 +162,8 @@ Section AbstractRTAforGELwithArrivalCurves.
     Section ShortenRange.
 
 
-      (** Consider any task [tsk_o] distinct from [tsk].
-          Assume [tsk_o] is in [ts]. *)
+      (** Consider any task [tsk_o]. *)
       Variable tsk_o : Task.
-      Hypothesis H_tsko_in_ts : tsk_o \in ts.
-      Hypothesis H_neq : tsk_o != tsk.
 
       (** If [Δ] is greater than [interval] for [tsk_o] and [A], ... *)
       Hypothesis H_Δ_ge : (interval tsk_o A <= Δ%:R)%R.

@@ -22,11 +22,6 @@ Section BusyIntervalInequalities.
   Variable sched : schedule (ideal.processor_state Job).
   Hypothesis H_valid_schedule_of_arrivals : valid_schedule_of_arrivals sched arr_seq.
 
-  (** Consider a set of tasks [ts] that contains all the jobs in the
-      arrival sequence. *)
-  Variable ts : list Task.
-  Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
-
   (** Consider a task [tsk]. *)
   Variable tsk : Task.
 

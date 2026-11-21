@@ -13,11 +13,7 @@ Section Suspensions.
   (** Suppose that the jobs can exhibit self-suspensions. *)
   Context `{JobSuspension Job}.
 
-  (** Consider any valid arrival sequence of jobs ... *)
-  Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
-
-  (** ... and any kind of processor model. *)
+  (** Consider any kind of processor model. *)
   Context `{PState : ProcessorState Job}.
 
   (** Assume self-suspending jobs. *)

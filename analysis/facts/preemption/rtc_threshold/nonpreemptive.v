@@ -14,7 +14,6 @@ Section TaskRTCThresholdFullyNonPreemptive.
   (**  ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType}.
   Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
   (** We assume a fully non-preemptive task model. *)
@@ -22,19 +21,8 @@ Section TaskRTCThresholdFullyNonPreemptive.
   #[local] Existing Instance fully_nonpreemptive_task_model.
   #[local] Existing Instance fully_nonpreemptive_rtc_threshold.
 
-  (** Consider any arrival sequence with consistent arrivals. *)
+  (** Consider any arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_arrival_times_are_consistent : consistent_arrival_times arr_seq.
-
-  (** Next, consider any non-preemptive unit-service schedule of the arrival sequence ... *)
-  Context {PState : ProcessorState Job}.
-  Hypothesis H_unit_service : unit_service_proc_model PState.
-  Variable sched : schedule PState.
-  Hypothesis H_nonpreemptive_sched : nonpreemptive_schedule  sched.
-
-  (** ... where jobs do not execute before their arrival or after completion. *)
-  Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
-  Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
 
   (** First we prove that if the cost of a job j is equal to 0, then [job_rtct j = 0] ...  *)
   Fact job_rtc_threshold_is_0 :

@@ -34,16 +34,13 @@ Section RTAforFullyPreemptiveFIFOModelwithArrivalCurves.
 
   (** *** Tasks and Jobs  *)
 
-  (** Consider any type of tasks, each characterized by a WCET
-      [task_cost], an arrival curve [max_arrivals], a
-      run-to-completion threshold [task_rtct], and a bound on the
-      task's longest non-preemptive segment
-      [task_max_nonpreemptive_segment] ... *)
+  (** Consider any type of tasks, each characterized by a WCET [task_cost], an
+      arrival curve [max_arrivals], and a run-to-completion threshold
+      [task_rtct] ... *)
   Context {Task : TaskType}.
   Context `{TaskCost Task}.
   Context `{MaxArrivals Task}.
   Context `{TaskRunToCompletionThreshold Task}.
-  Context `{TaskMaxNonpreemptiveSegment Task}.
 
   (** ... and any type of jobs associated with these tasks, where each
       job has a task [job_task], a cost [job_cost], an arrival time
@@ -114,11 +111,8 @@ Section RTAforFullyPreemptiveFIFOModelwithArrivalCurves.
   Hypothesis H_respects_policy :
     respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
 
-  (** We assume a valid preemption model with bounded non-preemptive
-      segments. *)
+  (** Assume a valid preemption model. *)
   Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
-  Hypothesis H_valid_model_with_bounded_nonpreemptive_segments :
-    valid_model_with_bounded_nonpreemptive_segments arr_seq sched.
 
   (** *** The Task Under Analysis *)
 

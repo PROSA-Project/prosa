@@ -6,12 +6,11 @@ Require Export prosa.implementation.definitions.arrival_bound.
     definition. *)
 Section Definitions.
 
-  (** Consider a generic type [T], for which all the basic arithmetical
-      operations, ordering, and equality are defined. *)
+  (** Consider a generic type [T] with the following arithmetic operations and
+      comparisons. *)
   Context {T : Type}.
-  Context `{!zero_of T, !one_of T, !sub_of T, !add_of T, !mul_of T,
+  Context `{!zero_of T, !one_of T, !add_of T, !mul_of T,
             !div_of T, !mod_of T, !eq_of T, !leq_of T, !lt_of T}.
-  Context `{!eq_of (seq T)}.
   Context `{!eq_of (T * seq (T * T))}.
 
   (** As in the natural-numbers-based definition, an arrival curve prefix

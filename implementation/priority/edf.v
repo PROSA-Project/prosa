@@ -20,9 +20,6 @@ Section PropertiesOfEDF.
   Context {Job : JobType}.
   Context `{JobDeadline Job}.
 
-  (** Consider any arrival sequence. *)
-  Variable arr_seq : arrival_sequence Job.
-
   (** Under the concrete [EDF] implementation, [hep_job] is exactly deadline
       order. *)
   Fact EDF_hep_job :

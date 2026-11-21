@@ -228,23 +228,14 @@ End UnitService.
     job in a fully supply-consuming processor schedule. *)
 Section FullyConsumingProcessor.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-
-  (** ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
-  Context `{JobTask Job Task}.
 
   (** Consider any kind of fully supply-consuming processor state model. *)
   Context `{PState : ProcessorState Job}.
   Hypothesis H_consumed_supply_proc_model : fully_consuming_proc_model PState.
 
-  (** Consider any arrival sequence ... *)
-  Variable arr_seq : arrival_sequence Job.
-
-  (** ... and any schedule of this arrival sequence. *)
+  (** Consider any schedule. *)
   Variable sched : schedule PState.
 
   (** We show that, given that the processor provides supply at a time
@@ -642,7 +633,6 @@ Section GenericProcessor.
   (** Consider any type of jobs. *)
   Context {Job : JobType}.
   Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** Consider any kind of processor state model. *)
   Context `{PState : ProcessorState Job}.
@@ -656,10 +646,8 @@ Section GenericProcessor.
   Hypothesis H_jobs_come_from_arrival_sequence :
     jobs_come_from_arrival_sequence sched arr_seq.
 
-  (** ... where jobs do not execute before their arrival or after
-      completion. *)
+  (** ... where jobs do not execute before their arrival. *)
   Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
-  Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
 
   (** If a job [j] receives service at time [t], then [j] is in the
       set of served jobs at time [t] ... *)
@@ -768,13 +756,8 @@ Section IncrementalService.
 
   (** Consider any job type, ... *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
-  (** ... any arrival sequence, ... *)
-  Variable arr_seq : arrival_sequence Job.
-
-  (** ... and any unit-service schedule of this arrival sequence. *)
+  (** ... and any unit-service schedule. *)
   Context {PState : ProcessorState Job}.
   Variable sched : schedule PState.
   Hypothesis H_unit_service : unit_service_proc_model PState.

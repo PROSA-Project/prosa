@@ -54,13 +54,8 @@ End NoCarryInFacts.
     any carry-in workload, from which it follows that a busy interval has ended. *)
 Section BusyIntervalExistence.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-  Context `{TaskCost Task}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
 

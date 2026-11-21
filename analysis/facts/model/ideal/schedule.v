@@ -16,8 +16,6 @@ Section ScheduleClass.
   Local Transparent job_on service_on.
   (** Consider any job type and the ideal processor model. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** We note that the ideal processor model is indeed a uni-processor
       model. *)

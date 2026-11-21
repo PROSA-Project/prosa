@@ -11,7 +11,6 @@ Section Definitions.
   Context {T : Type}.
   Context `{!zero_of T, !one_of T, !sub_of T, !add_of T, !mul_of T,
             !div_of T, !mod_of T, !eq_of T, !leq_of T, !lt_of T}.
-  Context `{!eq_of (seq T)}.
   Context {eq_of2 : eq_of (@task_T T)}.
 
   (** We define a generic version of the total request-bound function of a

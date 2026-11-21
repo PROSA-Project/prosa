@@ -14,18 +14,16 @@ Section WCTransformation.
   (** We assume ideal uni-processor schedules. *)
   #[local] Existing Instance ideal.processor_state.
 
-  (** Consider any type of jobs with arrival times, costs, and deadlines... *)
+  (** Consider any type of jobs with arrival times and deadlines ... *)
   Context {Job : JobType}.
   Context `{JobArrival Job}.
-  Context `{JobCost Job}.
   Context `{JobDeadline Job}.
 
   (** ...an ideal uniprocessor schedule... *)
   Let PState := ideal.processor_state Job.
 
-  (** ...and any valid job arrival sequence. *)
+  (** ... and any job arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_arr_seq_valid : valid_arrival_sequence arr_seq.
 
   (** We say that a state is relevant (for the purpose of the
       transformation) if it is not idle and if the job scheduled in it

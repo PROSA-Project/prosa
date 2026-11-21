@@ -82,9 +82,6 @@ Section Schedulability.
   (** ...and any schedule of these jobs. *)
   Variable sched : schedule PState.
 
-  (** Assume that jobs don't execute after completion. *)
-  Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
-
   (** Let [tsk] be any task that is to be analyzed. *)
   Variable tsk : Task.
 
@@ -119,7 +116,6 @@ Section AllDeadlinesMet.
 
   (** Consider any given type of jobs... *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
   Context `{JobCost Job}.
   Context `{JobDeadline Job}.
 

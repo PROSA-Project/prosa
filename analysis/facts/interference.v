@@ -96,7 +96,6 @@ Section InterferencePropertiesJLFP.
 
   (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
 
   (**  ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType}.
@@ -390,10 +389,8 @@ Section InterferencePropertiesJLFP.
           unit-service. *)
     Hypothesis H_unit_service : unit_service_proc_model PState.
 
-    (** Consider any job [j] of [tsk]. *)
+    (** Consider any job [j]. *)
     Variable j : Job.
-    Hypothesis H_j_arrives : arrives_in arr_seq j.
-    Hypothesis H_job_of_tsk : job_of_task tsk j.
 
     (** We consider an arbitrary time interval <<[t1, t)>> that starts
         with a (classic) quiet time. *)

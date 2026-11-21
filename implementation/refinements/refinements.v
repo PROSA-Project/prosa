@@ -57,8 +57,8 @@ Section Definitions.
     (** Consider a generic type T supporting basic arithmetic operations,
         neutral elements, and comparisons. *)
   Context {T : Type}.
-  Context `{!zero_of T, !one_of T, !sub_of T, !add_of T, !mul_of T,
-      !div_of T, !mod_of T, !eq_of T, !leq_of T, !lt_of T}.
+  Context `{!zero_of T, !one_of T, !sub_of T, !add_of T,
+      !div_of T, !mod_of T, !eq_of T, !lt_of T}.
 
     (** We redefine the predecessor function. Note that, although this
         definition uses common notation, the [%C] indicates that we
@@ -226,8 +226,7 @@ Section Definitions.
   (** Consider a generic type T supporting basic arithmetic operations
         and comparisons *)
   Context {T : Type}.
-  Context `{!zero_of T, !one_of T, !sub_of T, !add_of T, !mul_of T,
-      !div_of T, !mod_of T, !eq_of T, !leq_of T, !lt_of T}.
+  Context `{!zero_of T, !one_of T, !sub_of T, !add_of T, !leq_of T}.
 
   (** We redefine the [iota] function, ... *)
   Fixpoint iota_T (a : T) (b : nat) : seq T :=

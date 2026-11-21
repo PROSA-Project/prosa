@@ -6,12 +6,10 @@ Require Export prosa.analysis.facts.model.arrival_curves.
 
 Section TotalSuspensionBounded.
 
-  (** Consider any type of tasks each characterized by a WCET [task_cost],
-      an arrival curve [max_arrivals], and a bound on the maximum total
-      self-suspension duration exhibited by any job of the task
-      [task_total_suspension]. *)
+  (** Consider any type of tasks with an arrival curve [max_arrivals] and a
+      bound [task_total_suspension] on each job's total self-suspension
+      duration. *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
   Context `{MaxArrivals Task}.
   Context `{TaskTotalSuspension Task}.
 
@@ -27,16 +25,11 @@ Section TotalSuspensionBounded.
   (** Assume that all jobs respect the bound on the maximum total self-suspension duration. *)
   Hypothesis H_valid_dynamic_suspensions : valid_dynamic_suspensions.
 
-  (** Consider any valid arrival sequence of jobs ... *)
+  (** Consider any arrival sequence of jobs ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
   (** ... and any kind of processor model. *)
   Context `{PState : ProcessorState Job}.
-
-  (** Assume self-suspending jobs. *)
-  Context {RM : JobReady Job PState}.
-  Hypothesis H_self_suspension_readiness : self_suspension_readiness RM.
 
   (** Consider any schedule. *)
   Variable sched : schedule PState.

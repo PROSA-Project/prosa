@@ -9,7 +9,7 @@ Require Import prosa.model.priority.elf.
 Section MaxNPSegmentBlockingBound.
 
   (** Consider any type of tasks ... *)
-  Context {Job : JobType}{Task : TaskType}.
+  Context {Task : TaskType}.
   Context `{TaskCost Task}.
   Context `{TaskMaxNonpreemptiveSegment Task}.
 

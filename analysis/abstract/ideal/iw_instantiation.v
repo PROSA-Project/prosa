@@ -305,10 +305,8 @@ Section JLFPInstantiation.
     (** Let <<[t1,t2)>> be any time interval. *)
     Variables t1 t2 : instant.
 
-    (** Consider any job [j] of [tsk]. *)
+    (** Consider any job [j]. *)
     Variable j : Job.
-    Hypothesis H_j_arrives : arrives_in arr_seq j.
-    Hypothesis H_job_of_tsk : job_of_task tsk j.
 
     (** Then for any job [j], the cumulative interfering workload is
         equal to the conventional workload. *)

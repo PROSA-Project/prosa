@@ -11,7 +11,6 @@ Section  MaxNPSegmentIsBounded.
 
   (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
   Context `{TaskMaxNonpreemptiveSegment Task}.
 
   (**  ... and any type of jobs associated with these tasks. *)
@@ -46,9 +45,8 @@ Section  MaxNPSegmentIsBounded.
   (** ... assume that all jobs come from the task set, ... *)
   Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
 
-  (** ... and let [tsk] be any task in [ts] that is to be analyzed. *)
+  (** ... and let [tsk] be any task to be analyzed. *)
   Variable tsk : Task.
-  Hypothesis H_tsk_in_ts : tsk \in ts.
 
   (** Consider any job [j] of [tsk]. *)
   Variable j : Job.

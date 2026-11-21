@@ -23,14 +23,10 @@ Require Export prosa.analysis.abstract.definitions.
     higher-or-equal-priority ready job. *)
 
 Section ReadinessInterference.
-  (** Consider any tasks. *)
-  Context {Task : TaskType}.
-
   (** Consider any kind of jobs. *)
   Context {Job : JobType}.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
-  Context `{JobTask Job Task}.
 
   (** Consider any kind of processor model. *)
   Context `{PState : ProcessorState Job}.

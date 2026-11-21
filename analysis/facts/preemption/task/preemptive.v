@@ -11,12 +11,10 @@ Section FullyPreemptiveModel.
 
   (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
 
   (**  ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType}.
   Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
   (** Assume that jobs and tasks are fully preemptive. *)

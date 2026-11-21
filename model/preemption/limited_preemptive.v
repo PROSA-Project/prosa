@@ -24,9 +24,8 @@ Class JobPreemptionPoints (Job : JobType) :=
     coherent with the limited-preemptive preemption model. *)
 Section LimitedPreemptions.
 
-  (**  Consider any type of jobs with arrival times and execution costs. *)
+  (** Consider any type of jobs with execution costs. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
   (** Given each job's preemption points, as determined by

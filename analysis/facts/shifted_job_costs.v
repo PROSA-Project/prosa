@@ -18,7 +18,6 @@ Section ValidJobCostsShifted.
   Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
-  Context `{JobDeadline Job}.
 
   (** Consider a consistent arrival sequence with non-duplicate arrivals. *)
   Variable arr_seq : arrival_sequence Job.
@@ -34,9 +33,8 @@ Section ValidJobCostsShifted.
   Hypothesis H_valid_periods_in_taskset : valid_periods ts.
   Hypothesis H_valid_offsets_in_taskset : valid_offsets arr_seq ts.
 
-  (** Consider a job [j] that stems from the arrival sequence. *)
+  (** Consider any job [j]. *)
   Variable j : Job.
-  Hypothesis H_j_from_arrival_sequence : arrives_in arr_seq j.
 
   (** Let [O_max] denote the maximum task offset of all tasks in [ts] ... *)
   Let O_max := max_task_offset ts.

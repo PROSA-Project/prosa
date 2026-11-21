@@ -8,7 +8,7 @@ Require Export prosa.analysis.facts.model.ideal.schedule.
 
 Section EDFTransformation.
   (** Consider any given type of jobs... *)
-  Context {Job : JobType} `{JobCost Job} `{JobDeadline Job} `{JobArrival Job}.
+  Context {Job : JobType} `{JobDeadline Job} `{JobArrival Job}.
 
   (** ... and ideal uni-processor schedules. *)
   Let PState := ideal.processor_state Job.

@@ -11,9 +11,8 @@ Section ServiceInversion.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
-  (** Next, consider any kind of uniprocessor model. *)
+  (** Next, consider any processor state model. *)
   Context {PState : ProcessorState Job}.
-  Hypothesis H_uni : uniprocessor_model PState.
 
   (** Consider any notion of readiness. *)
   Context `{!JobReady Job PState}.

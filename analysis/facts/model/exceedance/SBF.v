@@ -19,8 +19,8 @@ End SBFDefinition.
 (** Next, we establish some facts about the above-defined [SBF]. *)
 Section SBFFacts.
 
-  (** Consider tasks characterized by _nominal_ execution times ... *)
-  Context {Task : TaskType} `{TaskCost Task}.
+  (** Consider any type of tasks ... *)
+  Context {Task : TaskType} .
 
   (** ... and their associated jobs with costs and arrival times. *)
   Context {Job : JobType} `{JobTask Job Task}

@@ -25,13 +25,11 @@ Section SporadicArrivals.
   Hypothesis H_sporadic_model : respects_sporadic_task_model arr_seq tsk.
   Hypothesis H_valid_inter_min_arrival : valid_task_min_inter_arrival_time tsk.
 
-  (** Consider any two jobs from the arrival sequence that stem
-      from task [tsk]. *)
-  Variable j1 j2 : Job.
+  (** Consider any job from the arrival sequence that stems from task [tsk].
+      *)
+  Variable j1 : Job.
   Hypothesis H_j1_from_arrival_sequence : arrives_in arr_seq j1.
-  Hypothesis H_j2_from_arrival_sequence : arrives_in arr_seq j2.
   Hypothesis H_j1_task : job_task j1 = tsk.
-  Hypothesis H_j2_task : job_task j2 = tsk.
 
   (** We show that a sporadic task with valid min inter-arrival time cannot
       have more than one job arriving at any time. *)

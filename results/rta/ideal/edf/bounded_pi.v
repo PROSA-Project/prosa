@@ -33,7 +33,6 @@ Section AbstractRTAforEDFwithArrivalCurves.
   Context `{TaskCost Task}.
   Context `{TaskDeadline Task}.
   Context `{TaskRunToCompletionThreshold Task}.
-  Context `{TaskMaxNonpreemptiveSegment Task}.
 
   (**  ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType}.

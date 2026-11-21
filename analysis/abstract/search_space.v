@@ -14,8 +14,6 @@ Section AbstractRTAReduction.
       constrain the search space of values of [A]. In this section, we define an approach to
       reduce the search space. *)
 
-  Context {Task : TaskType}.
-
   (** First, we provide a constructive notion of equivalent functions. *)
   Section EquivalentFunctions.
 
@@ -40,9 +38,6 @@ Section AbstractRTAReduction.
       exists x, x < B /\ f1 x <> f2 x.
 
   End EquivalentFunctions.
-
-  (** Let [tsk] be any task that is to be analyzed *)
-  Variable tsk : Task.
 
   (** To ensure that the analysis procedure terminates, we assume an upper bound [B] on
       the values of [A] that must be checked. The existence of [B] follows from the assumption
@@ -166,12 +161,6 @@ End AbstractRTAReduction.
 (** In this section, we prove a simple lemma that allows one to switch
     IBFs inside of the [is_in_search_space] predicate. *)
 Section SearchSpaceSwitch.
-
-  (** Consider any type of tasks. *)
-  Context {Task : TaskType}.
-
-  (** Let [tsk] be any task that is to be analyzed. *)
-  Variable tsk : Task.
 
   (** Similarly to the previous section, to ensure that the analysis
       procedure terminates, we assume an upper bound [B] on the values

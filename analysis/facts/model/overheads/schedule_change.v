@@ -83,18 +83,9 @@ Section ScheduleInterruptions.
 
   (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
-  (** Consider any valid arrival sequence *)
-  Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrivals : valid_arrival_sequence arr_seq.
-
-  (** Next, consider any schedule of the arrival sequence where jobs don't
-      execute before their arrival time. *)
+  (** Next, consider any schedule. *)
   Variable sched : schedule (overheads.processor_state Job).
-  Hypothesis H_jobs_come_from_arrival_sequence : jobs_come_from_arrival_sequence sched arr_seq.
-  Hypothesis H_must_arrive : jobs_must_arrive_to_execute sched.
 
   (** If the processor has the same scheduled state [oj1] in <<[t1, t)>>
       and the same state [oj2] in <<[t, t2)>>, and there is no

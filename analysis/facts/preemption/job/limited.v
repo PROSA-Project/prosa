@@ -10,14 +10,8 @@ Require Export prosa.model.preemption.limited_preemptive.
     indeed defines a valid preemption model. *)
 Section ModelWithLimitedPreemptions.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-  Context `{TaskCost Task}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
   (** In addition, assume the existence of a function that maps a job
@@ -30,14 +24,11 @@ Section ModelWithLimitedPreemptions.
   (** Consider any arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
 
-  (** Next, consider any limited-preemptive schedule of this arrival sequence ... *)
+  (** Next, consider any limited-preemptive schedule of this arrival sequence. *)
   Context {PState : ProcessorState Job}.
   Variable sched : schedule PState.
   Hypothesis H_schedule_respects_preemption_model :
     schedule_respects_preemption_model arr_seq sched.
-
-  (** ...where jobs do not execute after their completion. *)
-  Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
 
   (** Next, we assume that preemption points are defined by the
       job-level model with limited preemptions. *)

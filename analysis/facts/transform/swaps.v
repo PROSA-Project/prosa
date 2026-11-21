@@ -269,7 +269,7 @@ End SwappedFacts.
     [t2]. *)
 Section SwappedScheduleProperties.
   (** For any given type of jobs... *)
-  Context {Job : JobType} `{JobCost Job} `{JobDeadline Job} `{JobArrival Job}.
+  Context {Job : JobType} `{JobCost Job} .
   (** ... any given type of processor states, ... *)
   Context {PState : ProcessorState Job}.
 
@@ -357,12 +357,9 @@ Section EDFSwap.
   (** ...consider a given reference schedule... *)
   Variable sched : schedule PState.
 
-  (** ...in which complete jobs don't execute... *)
+  (** ...in which complete jobs don't execute. *)
   Hypothesis H_completed_jobs :
     completed_jobs_dont_execute sched.
-
-  (** ...and scheduled jobs always receive service. *)
-  Hypothesis H_scheduled_implies_serviced : ideal_progress_proc_model PState.
 
   (** Suppose we are given two specific times [t1] and [t2]... *)
   Variable t1 t2 : instant.

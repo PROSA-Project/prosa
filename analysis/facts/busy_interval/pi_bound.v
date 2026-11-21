@@ -9,7 +9,6 @@ Section PriorityInversionIsBounded.
 
   (** Consider any type of tasks ... *)
   Context {Task : TaskType}.
-  Context `{TaskCost Task}.
 
   (** ... where each task has a maximal non-preemptive
       segment ... *)
@@ -45,25 +44,15 @@ Section PriorityInversionIsBounded.
   Context {RM : JobReady Job PState}.
   Hypothesis H_job_ready : work_bearing_readiness RM arr_seq sched.
 
-  (** Next, we assume that the schedule is a work-conserving schedule... *)
-  Hypothesis H_work_conserving : work_conserving arr_seq sched.
-
-  (** ..., it respects the scheduling policy at every preemption point,... *)
+  (** The schedule respects the scheduling policy at every preemption point, ... *)
   Hypothesis H_respects_policy :
     respects_JLFP_policy_at_preemption_point arr_seq sched JLFP.
 
   (** ... and complies with the preemption model. *)
   Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
 
-  (** Now, we consider an arbitrary task set [ts]... *)
-  Variable ts : seq Task.
-
-  (** ... and assume that all jobs stem from tasks in this task set. *)
-  Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
-
-  (** Let [tsk] be any task in [ts] that is to be analyzed. *)
+  (** Let [tsk] be any task to be analyzed. *)
   Variable tsk : Task.
-  Hypothesis H_tsk_in_ts : tsk \in ts.
 
   (** Let [blocking_bound] be a bound on the priority inversion caused by jobs
       with lower priority. *)

@@ -9,7 +9,6 @@ Section RunToCompletionThreshold.
 
   (**  Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
   (** In addition, we assume existence of a function

@@ -9,15 +9,9 @@ Require Export prosa.analysis.facts.model.ideal.schedule.
     of priority inversion for ideal uni-processors. *)
 Section PIIdealProcessorModelLemmas.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-  Context `{TaskCost Task}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
   (** Consider any valid arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
@@ -28,23 +22,17 @@ Section PIIdealProcessorModelLemmas.
   Hypothesis H_jobs_come_from_arrival_sequence :
     jobs_come_from_arrival_sequence sched arr_seq.
 
-  (** ... where jobs do not execute before their arrival or after completion. *)
+  (** ... where jobs do not execute before their arrival. *)
   Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
-  Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
 
   (** Consider a JLFP-policy that indicates a higher-or-equal priority relation,
       and assume that this relation is reflexive. *)
   Context {JLFP : JLFP_policy Job}.
   Hypothesis H_priority_is_reflexive : reflexive_job_priorities JLFP.
 
-  (** Let [tsk] be any task to be analyzed. *)
-  Variable tsk : Task.
-
-  (** Consider a job [j] of task [tsk]. In this subsection, job [j] is
-      deemed to be the main job with respect to which the priority
-      inversion is computed. *)
+  (** Consider a job [j]. In this subsection, job [j] is deemed to be the main
+      job with respect to which the priority inversion is computed. *)
   Variable j : Job.
-  Hypothesis H_j_tsk : job_of_task tsk j.
 
   (** Consider a time instant [t]. *)
   Variable t : instant.

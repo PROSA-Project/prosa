@@ -5,13 +5,8 @@ Require Export prosa.analysis.facts.behavior.arrivals.
 (** In this module, we characterize work remaining from earlier releases. *)
 Section NoCarryIn.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-  Context `{TaskCost Task}.
-
-  (** ... and any type of jobs associated with these tasks, where each
-      job has an arrival time and a cost. *)
-  Context {Job : JobType} `{JobTask Job Task} `{JobArrival Job} `{JobCost Job}.
+  (** Consider any type of jobs with arrival times and costs. *)
+  Context {Job : JobType} `{JobArrival Job} `{JobCost Job}.
 
   (** Consider any arrival sequence of such jobs with consistent arrivals ... *)
   Variable arr_seq : arrival_sequence Job.

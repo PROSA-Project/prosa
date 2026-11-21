@@ -17,7 +17,6 @@ Section TaskRTCThresholdLimitedPreemptions.
   (**  ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType}.
   Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
   Context `{JobCost Job}.
   Context `{JobPreemptionPoints Job}.
 
@@ -25,26 +24,17 @@ Section TaskRTCThresholdLimitedPreemptions.
   #[local] Existing Instance limited_preemptive_job_model.
   #[local] Existing Instance limited_preemptions_rtc_threshold.
 
-  (** Consider any arrival sequence with consistent arrivals. *)
+  (** Consider any arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_arrival_times_are_consistent : consistent_arrival_times arr_seq.
 
-  (** Next, consider any preemption-aware schedule of this arrival sequence... *)
+  (** Next, consider any preemption-aware schedule of this arrival sequence. *)
   Context {PState : ProcessorState Job}.
   Variable sched : schedule PState.
   Hypothesis H_schedule_respects_preemption_model :
     schedule_respects_preemption_model arr_seq sched.
 
-  (** ... where jobs do not execute before their arrival or after completion. *)
-  Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
-  Hypothesis H_completed_jobs_dont_execute : completed_jobs_dont_execute sched.
-
   (** Consider an arbitrary task set ts. *)
   Variable ts : seq Task.
-
-  (** Assume that a job cost cannot be larger than a task cost. *)
-  Hypothesis H_valid_job_cost :
-    arrivals_have_valid_job_costs arr_seq.
 
   (** Consider the model with fixed preemption points. I.e., each task
       is divided into a number of non-preemptive segments by inserting

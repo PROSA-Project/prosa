@@ -38,14 +38,11 @@ Section AbstractRTARestrictedSupply.
   Hypothesis H_unit_supply_proc_model : unit_supply_proc_model PState.
   Hypothesis H_consumed_supply_proc_model : fully_consuming_proc_model PState.
 
-  (** Consider any valid arrival sequence. *)
+  (** Consider any arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrivals : valid_arrival_sequence arr_seq.
 
-  (** Consider any restricted supply uniprocessor schedule of this
-      arrival sequence ...*)
+  (** Consider any schedule ... *)
   Variable sched : schedule PState.
-  Hypothesis H_jobs_come_from_arrival_sequence : jobs_come_from_arrival_sequence sched arr_seq.
 
   (** ... where jobs do not execute before their arrival nor after completion. *)
   Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.

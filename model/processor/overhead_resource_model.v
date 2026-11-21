@@ -8,13 +8,10 @@ Require Export prosa.analysis.facts.model.overheads.schedule_change.
     duration, and the constraints governing their behavior. *)
 Section OverheadResourceModel.
 
-  (** Consider any type of jobs with arrival times and costs. *)
+  (** Consider any type of jobs. *)
   Context {Job : JobType}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
 
-  (** Consider an arrival sequence and a corresponding schedule. *)
-  Variable arr_seq : arrival_sequence Job.
+  (** Consider any schedule. *)
   Variable sched : schedule (processor_state Job).
 
   (** We define functions that quantify the cumulative time that a

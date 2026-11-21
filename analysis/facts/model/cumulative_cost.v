@@ -138,7 +138,7 @@ Section TrivialCumulativeCostValidity.
   Qed.
   (** Next, consider an arrival sequence of the jobs associated with these
       tasks. *)
-  Context {Job : JobType} `{JobTask Job Task} `{JobCost Job} `{JobArrival Job}.
+  Context {Job : JobType} `{JobTask Job Task} `{JobCost Job} .
   Variable arr_seq : arrival_sequence Job.
 
   (** Ordinary scalar job-cost validity implies that the induced trivial WCET(n)

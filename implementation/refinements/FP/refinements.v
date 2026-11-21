@@ -13,8 +13,7 @@ Section Definitions.
         neutral elements, and comparisons. *)
   Context `{T : Type}.
   Context `{!zero_of T, !one_of T, !sub_of T, !add_of T, !mul_of T,
-            !div_of T, !mod_of T, !eq_of T, !leq_of T, !lt_of T}.
-  Context `{!eq_of (seq T)}.
+            !div_of T, !mod_of T, !leq_of T, !lt_of T}.
   Context {eq_of2 : eq_of (@task_T T)}.
 
   (** We define a generic version of higher-or-equal priority task, ... *)

@@ -10,8 +10,8 @@ Require Export prosa.analysis.facts.model.workload.
     for reasoning about the interference bound function for the ELF scheduling policy. *)
 Section WorkloadTaskSum.
 
-  (** Consider any type of tasks with relative priority points...*)
-  Context {Task : TaskType} `{PriorityPoint Task}.
+  (** Consider any type of tasks ... *)
+  Context {Task : TaskType} .
 
   (** ...and jobs of these tasks. *)
   Context {Job : JobType} `{JobArrival Job} `{JobTask Job Task} `{JobCost Job} .
@@ -32,9 +32,8 @@ Section WorkloadTaskSum.
   (** ... and assume that all jobs stem from tasks in this task set. *)
   Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
 
-  (** Let [tsk] be any task in [ts] that is to be analyzed. *)
+  (** Let [tsk] be any task to be analyzed. *)
   Variable tsk : Task.
-  Hypothesis H_tsk_in_ts : tsk \in ts.
 
   (** We define a predicate to identify other tasks which have equal priority to [tsk]. *)
   Definition other_ep_task := fun tsk_o => (ep_task tsk tsk_o) && (tsk_o != tsk).

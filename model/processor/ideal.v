@@ -58,7 +58,6 @@ Section IsIdle.
 
   (** Consider any type of jobs... *)
   Context {Job : JobType}.
-  Variable arr_seq : arrival_sequence Job.
 
   (** ... and any ideal uniprocessor schedule of such jobs. *)
   Variable sched : schedule (processor_state Job).
