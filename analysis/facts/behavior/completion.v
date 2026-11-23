@@ -111,11 +111,17 @@ Section CompletionFacts.
     exact/service_lt_cost/service_at_implies_scheduled_at.
   Qed.
 
-  (** Consequently, if we have a processor model where scheduled jobs
-      necessarily receive service, we can conclude that scheduled jobs have
-      remaining positive cost. *)
+  (** More generally, a scheduled job has positive remaining cost. *)
+  Corollary scheduled_implies_positive_remaining_cost :
+    forall t,
+      scheduled_at sched j t ->
+      remaining_cost sched j t > 0.
+  Proof.
+    by move=> t; rewrite /remaining_cost subn_gt0; apply: service_lt_cost.
+  Qed.
 
-  (** Assume a scheduled job always receives some positive service. *)
+  (** For the next corollary, assume that a scheduled job always receives
+      some positive service. *)
   Hypothesis H_scheduled_implies_serviced : ideal_progress_proc_model PState.
 
   (** To simplify subsequent proofs, we restate the assumption
@@ -125,17 +131,8 @@ Section CompletionFacts.
       scheduled_in j s -> 0 < service_in j s.
   Proof. exact: H_scheduled_implies_serviced. Qed.
 
-  (** Then a scheduled job has positive remaining cost. *)
-  Corollary scheduled_implies_positive_remaining_cost :
-    forall t,
-      scheduled_at sched j t ->
-      remaining_cost sched j t > 0.
-  Proof.
-    move=> t sch.
-    exact/serviced_implies_positive_remaining_cost/scheduled_implies_serviced.
-  Qed.
-
-  (** We also prove that a scheduled job cannot be completed, ... *)
+  (** Returning to completion, we also prove that a scheduled job cannot
+      be completed, ... *)
   Lemma scheduled_implies_not_completed :
     forall t,
       scheduled_at sched j t -> ~~ completed_by sched j t.
