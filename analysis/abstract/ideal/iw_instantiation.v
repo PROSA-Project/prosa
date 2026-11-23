@@ -254,21 +254,18 @@ Section JLFPInstantiation.
                /cumulative_other_hep_jobs_interfering_workload -big_split.
   Qed.
 
-  (** Let [j] be any job of task [tsk]. Then the cumulative task
+  (** Let [j] be any job. Then the cumulative task
       interference received by job [j] is bounded by the sum of the
       cumulative priority inversion of job [j] and the cumulative
       interference incurred by job [j] due to higher-or-equal
       priority jobs from other tasks. *)
   Lemma cumulative_task_interference_split :
     forall j t1 t2,
-      arrives_in arr_seq j ->
-      job_of_task tsk j ->
-      ~~ completed_by sched j t2 ->
       cumul_task_interference arr_seq sched j t1 t2
       <= cumulative_priority_inversion arr_seq sched j t1 t2
         + cumulative_another_task_hep_job_interference arr_seq sched j t1 t2.
   Proof.
-    move=> j t1 R ARR TSK NCOMPL.
+    move=> j t1 R.
     rewrite /cumul_task_interference /cumul_cond_interference cumulative_priority_inversion_def.
     rewrite -big_split //= big_seq_cond [leqRHS]big_seq_cond.
     apply leq_sum => t /andP [IN _].

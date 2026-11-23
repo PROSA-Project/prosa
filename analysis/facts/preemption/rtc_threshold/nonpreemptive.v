@@ -39,10 +39,9 @@ Section TaskRTCThresholdFullyNonPreemptive.
   Fact job_rtc_threshold_is_ε :
     forall j,
       job_cost j > 0 ->
-      arrives_in arr_seq j ->
       job_rtct j = ε.
   Proof.
-    move=> j ARRj POSj.
+    move=> j POSj.
     unfold job_rtct.
     rewrite job_last_nps_is_job_cost.
       by rewrite subKn.

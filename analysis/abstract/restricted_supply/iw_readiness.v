@@ -152,20 +152,17 @@ Section IWInstantiation.
   (** Now, let [tsk] be any given task. *)
   Variable tsk : Task.
 
-  (** Let <<[t1, t2)>> be a time interval and let [j] be any job of task [tsk]
-      that is not completed by time [t2]. Then we prove a bound on the
-      cumulative interference received due to jobs of other tasks executing. *)
+  (** Let <<[t1, t2)>> be a time interval and let [j] be any job.
+      Then we prove a bound on the cumulative interference received
+      due to jobs of other tasks executing. *)
   Lemma cumulative_task_interference_split :
     forall j t1 t2,
-      arrives_in arr_seq j ->
-      job_of_task tsk j ->
-      ~~ completed_by sched j t2 ->
       cumul_cond_interference (nonself_intra arr_seq sched) j t1 t2
       <= cumulative_another_task_hep_job_interference arr_seq sched j t1 t2
          + cumulative_service_inversion arr_seq sched j t1 t2
          + readiness_interference_during j t1 t2.
   Proof.
-    move=> j t1 R ARR TSK NCOMPL.
+    move=> j t1 R.
     rewrite /cumul_task_interference /cumul_cond_interference.
     rewrite -big_split -big_split //= big_seq_cond [leqRHS]big_seq_cond.
     apply leq_sum => t /andP [IN _].

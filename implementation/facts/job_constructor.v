@@ -14,9 +14,9 @@ Section JobConstructor.
   (** First, we show that [generate_jobs_at tsk n t] generates n jobs ... *)
   Lemma job_generation_valid_number :
     forall tsk n t,
-      tsk \in ts -> size (generate_jobs_at tsk n t) = n.
+      size (generate_jobs_at tsk n t) = n.
   Proof.
-    move=> tsk n t IN.
+    move=> tsk n t.
     by rewrite size_map size_iota.
   Qed.
 

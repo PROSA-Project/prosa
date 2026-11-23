@@ -116,17 +116,16 @@ Section JobIndexLemmas.
     lia.
   Qed.
 
-  (** Given jobs [j1] and [j2] in [arrivals_between_P arr_seq P t1 t2], the fact that
+  (** Given a job [j2] in [arrivals_between_P arr_seq P t1 t2], the fact that
       [j2] arrives strictly before [j1] implies that [j2] also belongs in the sequence
       [arrivals_between_P arr_seq P t1 (job_arrival j1)]. *)
   Lemma arrival_lt_implies_job_in_arrivals_between_P :
     forall (P : Job -> bool) (t1 t2 : instant),
-      (j1 \in arrivals_between_P arr_seq P t1 t2) ->
       (j2 \in arrivals_between_P arr_seq P t1 t2) ->
       job_arrival j2 < job_arrival j1 ->
       j2 \in arrivals_between_P arr_seq P t1 (job_arrival j1).
   Proof.
-    intros * J1_IN J2_IN ARR_LT.
+    move=> P t1 t2 J2_IN ARR_LT.
     rewrite mem_filter in J2_IN; move : J2_IN => /andP [PJ2 J2ARR] => //.
     rewrite mem_filter; apply /andP; split => //.
     apply mem_bigcat_nat_exists in J2ARR; move : J2ARR => [i [J2_IN INEQ]].

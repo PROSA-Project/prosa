@@ -48,12 +48,10 @@ Section RunToCompletionThreshold.
       by rewrite A1.
   Qed.
 
-  (** For a positive-cost job, 0 ... *)
+  (** Zero ... *)
   Lemma zero_in_preemption_points :
-    0 < job_cost j ->
     0 \in job_preemption_points j.
   Proof.
-    intros POS.
     unfold job_preemption_points, range.
     destruct (H_valid_preemption_model j) as [A1 [A2 [A3 A4]]]; auto.
     unfold job_cannot_become_nonpreemptive_before_execution in *.
@@ -62,10 +60,8 @@ Section RunToCompletionThreshold.
 
   (** ... and [job_cost] are in preemption points. *)
   Lemma job_cost_in_preemption_points :
-    0 < job_cost j ->
     job_cost j \in job_preemption_points j.
   Proof.
-    intros POS.
     unfold job_preemption_points, range, index_iota; rewrite subn0 -addn1.
     rewrite iotaD add0n filter_cat mem_cat.
     apply/orP; right; simpl.

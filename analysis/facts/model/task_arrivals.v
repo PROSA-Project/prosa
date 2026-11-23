@@ -106,12 +106,11 @@ Section TaskArrivals.
       at [job_arrival j]. *)
   Lemma task_arrivals_up_to_cat :
     forall j,
-      arrives_in arr_seq j ->
       task_arrivals_up_to_job_arrival arr_seq j
       = task_arrivals_before_job_arrival arr_seq j
         ++ task_arrivals_at_job_arrival arr_seq j.
   Proof.
-    intros j ARR.
+    move=> j.
     rewrite /task_arrivals_up_to_job_arrival /task_arrivals_up_to
             /task_arrivals_before /task_arrivals_between.
     rewrite -filter_cat (arrivals_between_cat _ 0 (job_arrival j) (job_arrival j).+1) //.
@@ -220,11 +219,10 @@ Section TaskArrivals.
   (** A job cannot arrive before its arrival time. *)
   Lemma job_notin_task_arrivals_before :
     forall j t,
-      arrives_in arr_seq j ->
       job_arrival j > t ->
       j \notin task_arrivals_up_to arr_seq (job_task j) t.
   Proof.
-    intros j t ARR INEQ.
+    move=> j t INEQ.
     apply /negP; rewrite mem_filter => /andP [_ IN].
     apply mem_bigcat_nat_exists in IN; move : IN => [t' [IN NEQt']].
     rewrite -(H_consistent_arrivals j t') in NEQt' => //.

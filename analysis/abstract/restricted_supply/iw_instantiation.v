@@ -143,22 +143,18 @@ Section JLFPInstantiation.
     by move=> j t1 t2; rewrite -big_split //= -big_split //=.
   Qed.
 
-  (** Let <<[t1, t2)>> be a time interval and let [j] be any job of
-      task [tsk] that is not completed by time [t2]. Then cumulative
+  (** Let <<[t1, t2)>> be a time interval and let [j] be any job. Then cumulative
       interference received due to jobs of other tasks executing can be
       bounded by the sum of the cumulative service inversion of job
-      [j] and the cumulative interference incurred by task [tsk] due
+      [j] and the cumulative interference incurred by its task due
       to other tasks. *)
   Lemma cumulative_task_interference_split :
     forall j t1 t2,
-      arrives_in arr_seq j ->
-      job_of_task tsk j ->
-      ~~ completed_by sched j t2 ->
       cumul_cond_interference (nonself_intra arr_seq sched) j t1 t2
       <= cumulative_service_inversion arr_seq sched j t1 t2
         + cumulative_another_task_hep_job_interference arr_seq sched j t1 t2.
   Proof.
-    move=> j t1 R ARR TSK NCOMPL.
+    move=> j t1 R.
     rewrite /cumul_task_interference /cumul_cond_interference.
     rewrite -big_split //= big_seq_cond [leqRHS]big_seq_cond.
     apply leq_sum => t /andP [IN _].
@@ -172,18 +168,18 @@ Section JLFPInstantiation.
                    idle_implies_no_service_inversion //;
            rewrite_neg no_hep_job_interference_when_idle;
            rewrite_neg no_hep_task_interference_when_idle; rewrite andbF. }
-      { rewrite /nonself; move: (TSK) => /eqP ->.
+      { rewrite /nonself.
         erewrite task_served_at_eq_job_of_task => //; erewrite service_inversion_supply_sched => //.
         erewrite interference_ahep_def => //.
         erewrite interference_athep_def => //.
         rewrite /another_hep_job /another_task_hep_job.
         have [EQj|NEQj] := eqVneq s j.
-        { by subst; rewrite /job_of_task; move: TSK => /eqP => ->; rewrite H_priority_is_reflexive eq_refl. }
+        { by subst; rewrite /job_of_task H_priority_is_reflexive eq_refl. }
         have [/eqP EQt|NEQt] := eqVneq (job_task s) (job_task j).
-        { rewrite /job_of_task; move: TSK => /eqP <-; rewrite EQt.
+        { rewrite /job_of_task EQt.
           by apply/eqP; rewrite andbF andFb addn0 //=. }
         { unfold hep_job_at, jlfp_to_jldp.
-          by rewrite /job_of_task; move: TSK => /eqP <-; rewrite NEQt //= andbT; case: (hep_job s j). }
+          by rewrite /job_of_task NEQt //= andbT; case: (hep_job s j). }
       }
     }
   Qed.

@@ -361,18 +361,17 @@ Section ArrivalSequencePrefix.
         j \in arrivals_between arr_seq t1 t2 -> t1 < t2.
     Proof. by move=> j1 j2 t; apply: contraPltn=> LEQ; rewrite arrivals_between_geq. Qed.
 
-    (** Given jobs [j1] and [j2] in [arrivals_between_P arr_seq P t1 t2], the fact that
+    (** Given a job [j2] in [arrivals_between_P arr_seq P t1 t2], the fact that
         [j2] arrives strictly before [j1] implies that [j2] also belongs in the sequence
         [arrivals_between_P arr_seq P t1 (job_arrival j1)]. *)
     Lemma arrival_lt_implies_job_in_arrivals_between_P :
       forall (j1 j2 : Job) (P : Job -> bool) (t1 t2 : instant),
-        j1 \in arrivals_between_P arr_seq P t1 t2 ->
         j2 \in arrivals_between_P arr_seq P t1 t2 ->
         job_arrival j2 < job_arrival j1 ->
         j2 \in arrivals_between_P arr_seq P t1 (job_arrival j1).
     Proof.
       move=> j1 j2 P t1 t2.
-      rewrite !mem_filter => /andP[_ j1arr] /andP[Pj2 j2arr] arr_lt.
+      rewrite !mem_filter => /andP[Pj2 j2arr] arr_lt.
       rewrite Pj2/=; apply: job_in_arrivals_between => //=.
       - exact: in_arrivals_implies_arrived j2arr.
       - by rewrite (job_arrival_between_ge j2arr).
