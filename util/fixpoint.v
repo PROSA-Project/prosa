@@ -141,10 +141,30 @@ Section FixpointSearch.
           by apply /andP; split. }}
     Qed.
 
+    (** If [find_fixpoint] finds no positive fixpoint less than [h], there
+        is none. *)
+    Lemma ffp_finds_none :
+      find_fixpoint f h = None ->
+        forall x,
+          0 < x < h ->
+          x != f x.
+    Proof.
+      move=> FFP x /andP [POS LT].
+      case F1: (f 1) => [|v].
+      - move: (H_f_mono 0 1 (leq0n 1)); rewrite F1 leqn0 => /eqP F0.
+        move: FFP LT; case: h => [|[|k]] FFP LT; try by lia.
+        by move: FFP; rewrite /find_fixpoint /find_fixpoint_from F1 F0 /=.
+      - apply: (ffpf_finds_none 1 h).
+        + by rewrite F1.
+        + by rewrite subn1; exact: leq_pred.
+        + exact: FFP.
+        + by apply/andP; split.
+    Qed.
+
     (** For results about positive fixpoints, assume that [f] is not zero at 1. *)
     Hypothesis H_F1 : f 1 > 0.
 
-    (** We observe that [find_fixpoint_from] finds positive fixpoints
+    (** Under this assumption, [find_fixpoint_from] finds positive fixpoints
         when provided with a positive starting point [s]. *)
     Lemma ffpf_finds_positive_fixpoint :
       forall s fuel x,
@@ -171,22 +191,6 @@ Section FixpointSearch.
       move=> x.
       rewrite /find_fixpoint => FIX.
       by apply: ffpf_finds_positive_fixpoint; first apply FIX.
-    Qed.
-
-    (** If [find_fixpoint] finds no positive fixpoint less than h, there
-        is none. *)
-    Lemma ffp_finds_none :
-      find_fixpoint f h = None ->
-        forall x,
-          0 < x < h ->
-          x != f x.
-    Proof.
-      move=> FFP x /andP [POS LT].
-      apply: (ffpf_finds_none 1 h).
-      - by move: H_F1; case (f 1) => //.
-      - by rewrite subn1; exact /leq_pred.
-      - by exact: FFP.
-      - by apply /andP; split.
     Qed.
 
   End MonotonicFunction.
