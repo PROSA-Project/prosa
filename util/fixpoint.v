@@ -63,11 +63,8 @@ Section FixpointSearch.
       function. *)
   Section MonotonicFunction.
 
-    (** Suppose [f] is monotonically increasing ... *)
+    (** Suppose [f] is monotonically increasing. *)
     Hypothesis H_f_mono : monotone leq f.
-
-    (** ... and not zero at 1. *)
-    Hypothesis H_F1 : f 1 > 0.
 
     (** Assuming the function is monotonic, there is no fixpoint between [a] and
         [c], if [f a = c]. *)
@@ -107,42 +104,13 @@ Section FixpointSearch.
         by apply /andP; split. }
     Qed.
 
-    (** Hence [find_fixpoint] finds the least positive fixpoint of [f]. *)
+    (** Hence, no positive fixpoint is smaller than the result of [find_fixpoint]. *)
     Corollary ffp_finds_least_fixpoint :
       forall x y,
         0 < x < y ->
         find_fixpoint f h = Some y ->
         x != f x.
     Proof. by move=> x y LT FFP; apply: ffpf_finds_least_fixpoint; eauto. Qed.
-
-  (** Furthermore, we observe that [find_fixpoint_from] finds positive fixpoints
-      when provided with a positive starting point [s]. *)
-    Lemma ffpf_finds_positive_fixpoint :
-      forall s fuel x,
-        Some x = find_fixpoint_from f s h fuel ->
-        0 < s ->
-        0 < x.
-    Proof.
-      move=> s fuel x.
-      rewrite /find_fixpoint_from.
-      elim: fuel s => // fuel' IH s.
-      case: (eqVneq (f s) s) => [_ SOME | NEQ].
-      - by move: SOME => []; lia.
-      - case (f s <= h) => // SOME GT.
-        have: 0 < f s. { by move: (H_f_mono 1 s GT) => MONO; lia. }
-        by apply (IH (f s)).
-    Qed.
-
-    (** Hence [finds_fixpoint] finds only positive fixpoints. *)
-    Lemma ffp_finds_positive_fixpoint :
-      forall x,
-        Some x = find_fixpoint f h ->
-        0 < x.
-    Proof.
-      move=> x.
-      rewrite /find_fixpoint => FIX.
-      by apply: ffpf_finds_positive_fixpoint; first apply FIX.
-    Qed.
 
     (** If [find_fixpoint_from] finds no fixpoint between s and h,
         there is none. *)
@@ -173,7 +141,39 @@ Section FixpointSearch.
           by apply /andP; split. }}
     Qed.
 
-    (** Hence, if [find_fixpoint] finds no positive fixpoint less than h, there
+    (** For results about positive fixpoints, assume that [f] is not zero at 1. *)
+    Hypothesis H_F1 : f 1 > 0.
+
+    (** We observe that [find_fixpoint_from] finds positive fixpoints
+        when provided with a positive starting point [s]. *)
+    Lemma ffpf_finds_positive_fixpoint :
+      forall s fuel x,
+        Some x = find_fixpoint_from f s h fuel ->
+        0 < s ->
+        0 < x.
+    Proof.
+      move=> s fuel x.
+      rewrite /find_fixpoint_from.
+      elim: fuel s => // fuel' IH s.
+      case: (eqVneq (f s) s) => [_ SOME | NEQ].
+      - by move: SOME => []; lia.
+      - case (f s <= h) => // SOME GT.
+        have: 0 < f s. { by move: (H_f_mono 1 s GT) => MONO; lia. }
+        by apply (IH (f s)).
+    Qed.
+
+    (** Hence [finds_fixpoint] finds only positive fixpoints. *)
+    Lemma ffp_finds_positive_fixpoint :
+      forall x,
+        Some x = find_fixpoint f h ->
+        0 < x.
+    Proof.
+      move=> x.
+      rewrite /find_fixpoint => FIX.
+      by apply: ffpf_finds_positive_fixpoint; first apply FIX.
+    Qed.
+
+    (** If [find_fixpoint] finds no positive fixpoint less than h, there
         is none. *)
     Lemma ffp_finds_none :
       find_fixpoint f h = None ->

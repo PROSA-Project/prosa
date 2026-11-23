@@ -9,12 +9,8 @@ Require Export prosa.analysis.abstract.busy_interval.
     executes long enough to reach a specified amount of service. *)
 Section LowerBoundOnService.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-
-  (**  ... and any type of jobs associated with these tasks. *)
+  (** Consider any type of jobs with arrival times and execution costs. *)
   Context {Job : JobType}.
-  Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
@@ -27,9 +23,6 @@ Section LowerBoundOnService.
   (** ... and any schedule of this arrival sequence. *)
   Variable sched : schedule PState.
 
-  (** Let [tsk] be any task that is to be analyzed. *)
-  Variable tsk : Task.
-
   (** Assume we are provided with abstract functions for interference
       and interfering workload. *)
   Context `{Interference Job}.
@@ -38,10 +31,9 @@ Section LowerBoundOnService.
   (** We assume that the schedule is work-conserving. *)
   Hypothesis H_work_conserving : work_conserving arr_seq sched.
 
-  (** Let [j] be any job of task [tsk] with positive cost. *)
+  (** Let [j] be any arriving job with positive cost. *)
   Variable j : Job.
   Hypothesis H_j_arrives : arrives_in arr_seq j.
-  Hypothesis H_job_of_tsk : job_of_task tsk j.
   Hypothesis H_job_cost_positive : job_cost_positive j.
 
   (** In this section, we show that the cumulative interference is a

@@ -50,7 +50,6 @@ Section ExistsBusyIntervalJLFP.
   Variable j : Job.
   Hypothesis H_from_arrival_sequence : arrives_in arr_seq j.
   Hypothesis H_job_task : job_of_task tsk j.
-  Hypothesis H_job_cost_positive : job_cost_positive j.
 
   (** Recall the list of jobs that arrive in any interval. *)
   Let quiet_time t1 := quiet_time arr_seq sched j t1.
@@ -126,7 +125,10 @@ Section ExistsBusyIntervalJLFP.
       processor is never idle. *)
   Section ProcessorAlwaysBusy.
 
-    (** Assume that the schedule is work-conserving ... *)
+    (** Assume that [j] has positive cost, ... *)
+    Hypothesis H_job_cost_positive : job_cost_positive j.
+
+    (** ... the schedule is work-conserving, ... *)
     Hypothesis H_work_conserving : work_conserving arr_seq sched.
 
     (** ... and the priority relation is reflexive. *)
@@ -612,7 +614,10 @@ Section ExistsBusyIntervalJLFP.
       Hypothesis H_workload_is_bounded :
         forall t, priority_inversion_bound (job_arrival j - t) + hp_workload t (t + delta) <= delta.
 
-      (** Therefore there must exist a busy interval <<[t1, t2)>> that contains the arrival time of [j]. *)
+      (** Assume that [j] has positive cost. *)
+      Hypothesis H_job_cost_positive : job_cost_positive j.
+
+      (** Then there must exist a busy interval <<[t1, t2)>> that contains the arrival time of [j]. *)
       Corollary exists_busy_interval :
         exists t1 t2,
           t1 <= job_arrival j < t2
@@ -670,7 +675,7 @@ Section ExistsBusyIntervalJLFP.
         have BUSY := exists_busy_interval priority_inversion_bound _ delta.
         move: (posnP (@job_cost _ Cost j)) => [ZERO|POS].
         { by rewrite /job_completed_by /completed_by ZERO. }
-        feed_n 3 BUSY => //.
+        feed_n 4 BUSY => //.
         move: BUSY => [t1 [t2 [/andP [GE1 LT2] [GE2 BUSY]]]].
         apply completion_monotonic with (t := t2) => //.
           - by apply leq_trans with (n := t1 + delta); [| rewrite leq_add2r].

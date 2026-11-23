@@ -243,10 +243,9 @@ Section PreviousJob.
   Variable arr_seq : arrival_sequence Job.
   Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
-  (** ... and an arbitrary job with a positive [job_index]. *)
+  (** ... and an arbitrary job from the arrival sequence. *)
   Variable j : Job.
   Hypothesis H_arrives_in_arr_seq : arrives_in arr_seq j.
-  Hypothesis H_positive_job_index : job_index arr_seq j > 0.
 
   (** We observe that the fact that job [j] is in the arrival sequence
       implies that job [prev_job j] is in the arrival sequence. *)
@@ -286,8 +285,7 @@ Section PreviousJob.
     by apply uniq_task_arrivals.
   Qed.
 
-  (** We observe that for any job [j] the arrival time of [prev_job j] is
-      strictly less than the arrival time of [j] in the context of periodic tasks. *)
+  (** The previous job arrives no later than [j]. *)
   Lemma prev_job_arr_lte :
     job_arrival (prev_job arr_seq j) <= job_arrival j.
   Proof.
@@ -345,7 +343,6 @@ Section PreviousJob.
         /\ arrives_in arr_seq j'
         /\ job_index arr_seq j' = k.
   Proof.
-    clear H_positive_job_index.
     intros k K_LT.
     exists (nth j (task_arrivals_up_to_job_arrival arr_seq j) k).
     set (jk := nth j (task_arrivals_up_to_job_arrival arr_seq j) k).
