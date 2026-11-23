@@ -32,9 +32,9 @@ Section PeriodicTasksAsSporadicTasks.
     forall tsk, valid_period tsk -> valid_task_min_inter_arrival_time tsk.
   Proof. trivial. Qed.
 
-  (** ... and, in a given valid arrival sequence, ... *)
+  (** ... and, in an arrival sequence with consistent arrival times, ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
+  Hypothesis H_consistent_arrival_times : consistent_arrival_times arr_seq.
 
    (** ... w.r.t. the separation of job arrivals. *)
   Remark periodic_task_respects_sporadic_task_model :

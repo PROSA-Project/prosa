@@ -13,9 +13,18 @@ Section ArrivalTimes.
   (** ... and any type of jobs associated with these tasks. *)
   Context {Job : JobType} `{JobTask Job Task} `{JobArrival Job}.
 
-  (** Consider any unique arrival sequence with consistent arrivals, ... *)
+  (** Every task in a task set that respects the sporadic task model
+      also respects that model individually. *)
+  Lemma sporadic_taskset_member :
+    forall ts arr_seq tsk,
+      taskset_respects_sporadic_task_model ts arr_seq ->
+      tsk \in ts ->
+      respects_sporadic_task_model arr_seq tsk.
+  Proof. by move=> ts arr_seq tsk MODEL IN; apply: MODEL. Qed.
+
+  (** Consider any arrival sequence with consistent arrival times, ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
+  Hypothesis H_consistent_arrival_times : consistent_arrival_times arr_seq.
 
   (** ... and any sporadic task [tsk] that is to be analyzed. *)
   Variable tsk : Task.
@@ -80,3 +89,5 @@ Section ArrivalTimes.
 
 End ArrivalTimes.
 
+(** Make task-set membership available to proof automation. *)
+Global Hint Resolve sporadic_taskset_member : basic_rt_facts.

@@ -13,9 +13,9 @@ Section OffsetLemmas.
   Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
 
-  (** Consider any arrival sequence with consistent and non-duplicate arrivals ... *)
+  (** Consider any arrival sequence with consistent arrival times ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
+  Hypothesis H_consistent_arrival_times : consistent_arrival_times arr_seq.
 
   (** ... and any job [j] (that stems from the arrival sequence) of any
       task [tsk] with a valid offset. *)

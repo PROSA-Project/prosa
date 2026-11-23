@@ -106,7 +106,7 @@ Section HyperperiodPriorities.
     case IDS: (task_id (job_task j1) == task_id (job_task j2)); last by [].
     case: (ltngtP (job_arrival j1) (job_arrival j2)) => [LT|LT|EQ] //=.
     have -> : j1 = j2.
-    { apply/(same_jobs_iff_same_arr arr_seq H_valid_arrival_sequence (job_task j1)) => //.
+    { apply/(same_jobs_iff_same_arr arr_seq _ (job_task j1)) => //.
       - exact: periodic_task_respects_sporadic_task_model.
       - by apply: H_valid_task_ids => //; exact: eqP. }
     by rewrite !leqnn !orbT.

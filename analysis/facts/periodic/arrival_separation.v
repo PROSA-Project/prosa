@@ -40,7 +40,7 @@ Section JobArrivalSeparation.
     clear H_valid_period.
     elim=> [|k IH] j1 j2 H_arr1 H_arr2 H_task1 H_task2 H_index.
     - have -> : j2 = j1.
-      { apply: (equal_index_implies_equal_jobs arr_seq H_valid_arrival_sequence)
+      { apply: (equal_index_implies_equal_jobs arr_seq _)
           => //; by rewrite ?H_task1 ?H_task2 ?H_index ?addn0. }
       by rewrite mul0n addn0.
     - have H_positive : job_index arr_seq j2 > 0 by rewrite H_index; lia.
@@ -105,9 +105,10 @@ Section JobArrivalSeparation.
       move: k => s.
       elim: s => [|s IHs].
       { intros j1 j2 TSKj1 TSKj2 STEP LT ARRj1 ARRj2; exfalso.
-        specialize (earlier_arrival_implies_lower_index arr_seq H_valid_arrival_sequence j1 j2) => LT_IND.
-        feed_n 3 LT_IND => //; first by rewrite TSKj2.
-        by lia.
+        apply/negP: LT; rewrite -leqNgt.
+        apply: index_lte_implies_arrival_lte => //.
+        - by rewrite TSKj2.
+        - by rewrite -STEP addn0.
       }
       { intros j1 j2 TSKj1 TSKj2 STEP LT ARRj2 ARRj1.
         specialize (exists_jobs_before_j
@@ -118,7 +119,7 @@ Section JobArrivalSeparation.
         - feed BEFORE; first by lia.
           move : BEFORE => [nj [NEQNJ [TSKNJ [ARRNJ INDNJ]]]]; rewrite TSKj2 in TSKNJ.
           specialize (IHs nj j2); feed_n 6 IHs => //; first by lia.
-          { by apply (lower_index_implies_earlier_arrival _ H_valid_arrival_sequence tsk) => //; lia.
+          { by apply: (lower_index_implies_earlier_arrival _ _ tsk) => //; lia.
           }
           move : IHs => [n [NZN ARRJ'NJ]].
           move: (H_periodic_model nj) => PERIODIC; feed_n 3 PERIODIC => //; first by lia.

@@ -110,7 +110,7 @@ Section HyperperiodPriorities.
     case: (ltrgtP (job_priority_point j1) (job_priority_point j2)) => [LT|LT|EQ] //=.
     have TSK : job_task j1 = job_task j2 by apply: H_valid_task_ids => //; exact: eqP.
     have -> : j1 = j2.
-    { apply/(same_jobs_iff_same_arr arr_seq H_valid_arrival_sequence (job_task j1)) => //.
+    { apply/(same_jobs_iff_same_arr arr_seq _ (job_task j1)) => //.
       - exact: periodic_task_respects_sporadic_task_model.
       - by move: EQ; rewrite /job_priority_point /jpp_from_tpp -TSK; lia. }
     by rewrite !leqnn !orbT.

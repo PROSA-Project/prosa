@@ -11,9 +11,9 @@ Section JobIndexLemmas.
   Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
 
-  (** Consider any arrival sequence with consistent and non-duplicate arrivals, ... *)
+  (** Consider any arrival sequence with consistent arrival times, ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
+  Hypothesis H_consistent_arrival_times : consistent_arrival_times arr_seq.
 
   (** ... and any two jobs [j1] and [j2] from this arrival sequence
       that stem from the same task. *)
@@ -271,9 +271,10 @@ Section PreviousJob.
   Lemma prev_job_task :
     job_task (prev_job arr_seq j) = job_task j.
   Proof.
-    specialize (job_index_minus_one_lt_size_task_arrivals_up_to arr_seq H_valid_arrival_sequence j H_arrives_in_arr_seq) => SIZEL.
-    rewrite -prev_job_index index_mem mem_filter in SIZEL.
-    by move : SIZEL => /andP [/eqP TSK PREV_IN].
+    apply: (in_task_arrivals_between_implies_job_of_task
+              arr_seq (job_task j) 0 (job_arrival j).+1).
+    rewrite /prev_job; apply: mem_nth.
+    by apply: job_index_minus_one_lt_size_task_arrivals_up_to.
   Qed.
 
   (** We show that [prev_job arr_seq j] belongs in [task_arrivals_up_to_job_arrival arr_seq j]. *)
@@ -325,9 +326,9 @@ Section PreviousJob.
       have J3_ARR : (arrives_in arr_seq j3) by apply in_arrseq_implies_arrives with (t := i).
       apply job_arrival_at in J3_IN => //; rewrite -J3_IN in ARR_INEQ.
       move : ARR_INEQ => /andP [PJ_L_J3 J3_L_J].
-      apply (earlier_arrival_implies_lower_index arr_seq H_valid_arrival_sequence _ _) in PJ_L_J3 => //; try by
+      apply (earlier_arrival_implies_lower_index arr_seq) in PJ_L_J3 => //; try by
           rewrite prev_job_task.
-      + apply (earlier_arrival_implies_lower_index arr_seq H_valid_arrival_sequence _ _) in J3_L_J => //.
+      + apply (earlier_arrival_implies_lower_index arr_seq) in J3_L_J => //.
         by rewrite prev_job_index_j in PJ_L_J3; try lia.
       + by apply prev_job_arr.
   Qed.

@@ -127,7 +127,7 @@ Section HyperperiodPriorities.
     - by rewrite (ltnW (H_monotonic_job_ids j1 j2 ARR1 ARR2 IDS LT)).
     - by rewrite leqNgt (H_monotonic_job_ids j2 j1 ARR2 ARR1 (esym IDS) LT).
     - suff -> : j1 = j2 by rewrite !leqnn.
-      apply/(same_jobs_iff_same_arr arr_seq H_valid_arrival_sequence (job_task j1)) => //.
+      apply/(same_jobs_iff_same_arr arr_seq _ (job_task j1)) => //.
       exact: periodic_task_respects_sporadic_task_model.
   Qed.
 

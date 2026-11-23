@@ -61,6 +61,13 @@ Section AutoArrivalModelConversion.
         cases: tasks with (1) traditional scalar WCETs and (2) cumulative WCET(n)
         bounds. *)
 
+  (** NB: Ideally, [by done] would solve both arrival-bound goals below, but
+      Prosa's [done] tactic calls [eauto] with a search depth of 4, which is
+      not enough here.
+      However, bumping the search depth of the default [done] to 5 causes massive
+      compilation slowdowns elsewhere, so we have to call [eauto] explicitly
+      in these two proofs. *)
+
   Section ScalarWCET.
 
     (** Assuming that each task has a WCET... *)
@@ -77,12 +84,7 @@ Section AutoArrivalModelConversion.
     (** ... and the arrival sequence is legal under the RBF model. *)
     Goal taskset_respects_max_request_bound arr_seq ts.
     Proof.
-      (* NB: Ideally, we would like this to be solved via [by done], too, but
-         Prosa's [done] tactic calls [eauto] with a search depth of 4, which is
-         not enough here. However, bumping the search depth of the default
-         [done] to 5 causes massive compilation slowdowns elsewhere, so we have
-         to call [eauto] explicitly here. *)
-      by eauto 5 with basic_rt_facts.
+      by eauto 6 with basic_rt_facts.
     Qed.
 
   End ScalarWCET.
@@ -106,7 +108,7 @@ Section AutoArrivalModelConversion.
 
     (** And the arrival sequence is legal under the RBF model. *)
     Goal taskset_respects_max_request_bound arr_seq ts.
-    Proof. by []. Qed.
+    Proof. by eauto 5 with basic_rt_facts. Qed.
 
   End CumulativeWCET.
 

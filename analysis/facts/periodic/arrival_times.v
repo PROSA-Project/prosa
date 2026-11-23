@@ -16,9 +16,9 @@ Section PeriodicArrivalTimes.
   Context `{JobTask Job Task}.
   Context `{JobArrival Job}.
 
-  (** Consider any unique arrival sequence with consistent arrivals ... *)
+  (** Consider any arrival sequence with consistent arrival times ... *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
+  Hypothesis H_consistent_arrival_times : consistent_arrival_times arr_seq.
 
   (** ... and any periodic task [tsk] with a valid offset and period. *)
   Variable tsk : Task.
@@ -80,7 +80,7 @@ Section PeriodicArrivalTimes.
     + move=> j ARR_J TSK ARR.
       specialize (H_task_respects_periodic_model j); feed_n 3 H_task_respects_periodic_model => //.
       { rewrite lt0n; apply /eqP; intro EQ.
-        apply (first_job_arrival _ H_valid_arrival_sequence tsk) in EQ => //.
+        apply (first_job_arrival _ H_consistent_arrival_times tsk) in EQ => //.
         by rewrite EQ in ARR; lia.
       }
       move : H_task_respects_periodic_model => [j' [ARR' [IND' [TSK' ARRIVAL']]]].
