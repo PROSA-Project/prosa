@@ -27,16 +27,27 @@ function check_one_file {
 }
 
 
-while [ -n "$1" ]
+# Let xargs use all available workers when MAXPAR is unset.
+MAXPAR=${MAXPAR-0}
+if ! [[ $MAXPAR =~ ^(0|[1-9][0-9]*)$ ]]; then
+    echo "MAXPAR must be a non-negative integer" >&2
+    exit 1
+fi
+
+export -f check_one_file
+set -o pipefail
+
+# Process all found .v files in parallel, including those in any
+# subdirectories.
+for path in "$@"
 do
-    if [ -d "$1" ]
+    if [ -d "$path" ]
     then
-        for F in $(find "$1" -iname '*.v')
-        do
-            check_one_file "$F" || exit 1
-        done
+        find "$path" -iname '*.v' -print0 || exit 1
     else
-        check_one_file "$1" || exit 1
+        printf '%s\0' "$path"
     fi
-    shift
-done
+done | xargs -0 -r -n 1 -P "$MAXPAR" /bin/bash -c '
+    # Tell xargs to stop starting new checks after a failure.
+    (check_one_file "$1") || exit 255
+' _ || exit 1
