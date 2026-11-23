@@ -547,7 +547,7 @@ Section SimulationInterval.
     - rewrite -{2}[t](subnKC (leq_trans LOW (ltnW BEFORE))).
       apply: leq_ltn_trans;
         last apply: (busy_interval_too_much_workload arr_seq _ sched _ _
-          (JLFP := all_equal) j _ t) => //.
+          (JLFP := all_equal) j t) => //.
       + rewrite (hep_jobs_receive_no_service_before_quiet_time arr_seq _ sched _
           (JLFP := all_equal) j) //; first by case: PREFIX => _ [].
         apply/eq_leq/esym.

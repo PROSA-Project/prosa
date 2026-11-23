@@ -351,10 +351,9 @@ Section AuxiliaryLemmasWorkConservingTransformation.
           at the given time. Using the above case analysis, we can conclude that the presence of a
           ready job always leads to a valid swap. *)
       Lemma mwa_finds_ready_jobs :
-        all_deadlines_of_arrivals_met arr_seq sched ->
         is_work_conserving_at sched' t.
       Proof.
-        move=> ALL_DL_MET P_PREFIX.
+        move=> P_PREFIX.
         destruct (sched t) as [j'|] eqn:SCHED_WC_t;
           first by rewrite /sched' /make_wc_at SCHED_WC_t; exists j'.
         move: P_PREFIX => [j [ARR_IN READY]].

@@ -230,12 +230,8 @@ Section ExistsBusyIntervalJLFP.
   (** In section we prove a few auxiliary lemmas about quiet time and service.  *)
   Section QuietTimeAndServiceOfJobs.
 
-    (** Assume that the schedule is work-conserving ... *)
+    (** Assume that the schedule is work-conserving. *)
     Hypothesis H_work_conserving : work_conserving arr_seq sched.
-
-    (** ... and there are no duplicate job arrivals. *)
-    Hypothesis H_arrival_sequence_is_a_set :
-      arrival_sequence_uniq arr_seq.
 
     (** Let [t1] be a quiet time. *)
     Variable t1 : instant.
@@ -332,12 +328,8 @@ Section ExistsBusyIntervalJLFP.
       the workload of tasks with higher or equal priority. *)
   Section BoundingBusyInterval.
 
-    (** Assume that the schedule is work-conserving, ... *)
+    (** Assume that the schedule is work-conserving ... *)
     Hypothesis H_work_conserving : work_conserving arr_seq sched.
-
-    (** ... and there are no duplicate job arrivals, ... *)
-    Hypothesis H_arrival_sequence_is_a_set :
-      arrival_sequence_uniq arr_seq.
 
     (** ... and the priority relation is reflexive. *)
     Hypothesis H_priority_is_reflexive : reflexive_job_priorities JLFP.
@@ -620,10 +612,6 @@ Section ExistsBusyIntervalJLFP.
       Hypothesis H_workload_is_bounded :
         forall t, priority_inversion_bound (job_arrival j - t) + hp_workload t (t + delta) <= delta.
 
-      (** Next, we assume that job j has positive cost, from which we
-          can infer that there is a time in which j is pending. *)
-      Hypothesis H_positive_cost : job_cost j > 0.
-
       (** Therefore there must exist a busy interval <<[t1, t2)>> that contains the arrival time of [j]. *)
       Corollary exists_busy_interval :
         exists t1 t2,
@@ -682,7 +670,7 @@ Section ExistsBusyIntervalJLFP.
         have BUSY := exists_busy_interval priority_inversion_bound _ delta.
         move: (posnP (@job_cost _ Cost j)) => [ZERO|POS].
         { by rewrite /job_completed_by /completed_by ZERO. }
-        feed_n 4 BUSY => //.
+        feed_n 3 BUSY => //.
         move: BUSY => [t1 [t2 [/andP [GE1 LT2] [GE2 BUSY]]]].
         apply completion_monotonic with (t := t2) => //.
           - by apply leq_trans with (n := t1 + delta); [| rewrite leq_add2r].

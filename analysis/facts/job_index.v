@@ -302,10 +302,8 @@ Section PreviousJob.
   (** We show that for any job [j] the job index of [prev_job j] is one less
       than the job index of [j]. *)
   Lemma prev_job_index_j :
-    job_index arr_seq j > 0 ->
     job_index arr_seq (prev_job arr_seq j) = job_index arr_seq j - 1.
   Proof.
-    intros NZ_IND.
     rewrite -prev_job_index.
     apply: job_index_same_in_task_arrivals => //.
     - exact: prev_job_arr.
@@ -316,11 +314,9 @@ Section PreviousJob.
   (** We also show that for any job [j] there are no task arrivals
       between [prev_job j] and [j].*)
   Lemma no_jobs_between_consecutive_jobs :
-    job_index arr_seq j > 0 ->
     task_arrivals_between arr_seq (job_task j)
                           (job_arrival (prev_job arr_seq j)).+1 (job_arrival j) = [::].
   Proof.
-    move => POS_IND.
     move : (prev_job_arr_lte); rewrite leq_eqVlt => /orP [/eqP EQ | LT].
     - rewrite EQ.
       apply/eqP/negPn/negP; rewrite -has_filter => /hasP [j' IN /eqP TASK].
