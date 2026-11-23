@@ -92,31 +92,30 @@ Section SporadicArrivalBound.
   End NthJob.
 
   (** As a second auxiliary lemma, we establish a minimum length on
-      the interval for a given number of arrivals by applying the
-      previous lemma to the last job in the interval. We consider only
+      an interval containing at least [n] arrivals by applying the
+      previous lemma to the <<n-th>> job in the interval. We consider only
       the case of "many" jobs, i.e., [n >= 2], which ensures that the
       interval <<[t1, t2)>> spans at least one inter-arrival time. *)
   Lemma minimum_distance_for_n_sporadic_arrivals :
     forall t1 t2 n,
-      number_of_task_arrivals arr_seq tsk t1 t2 = n ->
+      n <= number_of_task_arrivals arr_seq tsk t1 t2 ->
       n >= 2 ->
       t2 > t1 + (task_min_inter_arrival_time tsk) * n.-1.
   Proof.
     move=> t1 t2 n H_num_arrivals H_many_jobs.
     (* First, let us get ourselves a job so we can discharge the dummy job parameter. *)
     destruct (task_arrivals_between arr_seq tsk t1 t2) as [|j js] eqn:ARR;
-      first by move: ARR H_num_arrivals H_many_jobs; rewrite /number_of_task_arrivals => -> //= ->; lia.
+      first by move: H_num_arrivals H_many_jobs; rewrite /number_of_task_arrivals ARR /=; lia.
     (* Now that we can use [nth], let's proceed with the actual proof. *)
     set j_last := (nth j (task_arrivals_between arr_seq tsk t1 t2) n.-1).
     have LAST : job_arrival j_last  < t2.
     { apply: job_arrival_between_lt => //.
       apply: task_arrivals_between_subset.
       apply mem_nth.
-      by move: H_num_arrivals; rewrite /number_of_task_arrivals => ->; lia. }
+      by move: H_num_arrivals; rewrite /number_of_task_arrivals; lia. }
     have DIST :  t1 + task_min_inter_arrival_time tsk * n.-1 <= job_arrival j_last.
-    { apply: arrival_of_nth_job; auto;
-        first by rewrite [number_of_task_arrivals arr_seq tsk t1 _]H_num_arrivals; lia.
-      by []. }
+    { apply: (arrival_of_nth_job j t1 t2 (number_of_task_arrivals arr_seq tsk t1 t2)) => //.
+      by lia. }
     lia.
   Qed.
 
@@ -137,7 +136,7 @@ Section SporadicArrivalBound.
       clear n' COUNT.
       move: NARR. set n' := n.+2 => NARR.
       have SEP: t2 >  t1 + (task_min_inter_arrival_time tsk) * n'.-1
-        by apply: minimum_distance_for_n_sporadic_arrivals.
+        by apply: minimum_distance_for_n_sporadic_arrivals => //; rewrite NARR.
       move: SEP. rewrite -ltn_subRL => SEP.
       by apply: div_ceil_multiple. }
   Qed.
