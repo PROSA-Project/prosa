@@ -234,7 +234,6 @@ Section BoundedBusyIntervals.
       + move=> jo IN.
         have ARRjo : t1 <= job_arrival jo by apply: job_arrival_between_ge.
         by rewrite /job_deadline /job_deadline_from_task_deadline /D; lia.
-      + by apply arrivals_uniq.
       + by apply undup_uniq.
     Qed.
 

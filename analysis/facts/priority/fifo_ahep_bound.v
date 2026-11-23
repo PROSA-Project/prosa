@@ -102,7 +102,7 @@ Section RTAforFullyPreemptiveFIFOModelwithArrivalCurves.
                                  && (jo != j))
                       ) => jo /andP [HEP NEQ]
       ; apply/andP; split => //; apply: FIFO_policy_arrival_order.
-    rewrite (leqRW (workload_equal_subset _ _ _ _ _ _  _)) => //.
+    rewrite (leqRW (workload_equal_subset arr_seq _ _ _ _ _)) => //.
     rewrite (workload_minus_job_cost j)//;
             first by apply job_in_arrivals_between => //; last by rewrite addn1.
     rewrite /workload_of_jobs (big_rem tsk) //=

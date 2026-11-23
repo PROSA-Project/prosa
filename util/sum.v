@@ -298,10 +298,7 @@ Section SumOverPartitions.
       the sum over all items and the sum over all partitions of those items. *)
   Section Equality.
 
-    (** In order to prove the stronger result of equality, we additionally
-        assume that the sequences [xs] and [ys] are sets, i.e., that each
-        element is contained at most once. *)
-    Hypothesis H_xs_unique : uniq xs.
+    (** For equality, assume that each partition occurs at most once in [ys]. *)
     Hypothesis H_ys_unique : uniq ys.
 
     (** We prove that summation of [f x] over all [x] is equal to the summation of
@@ -315,9 +312,8 @@ Section SumOverPartitions.
     Proof.
       rewrite /sum_of_partition.
       induction xs as [|x' xs' LE_TAIL]; first by rewrite big_nil big1_seq //= => ??; rewrite big_nil.
-      rewrite //= in LE_TAIL; feed_n 2 LE_TAIL.
+      rewrite //= in LE_TAIL; feed LE_TAIL.
       { by move => ??; apply H_no_partition_missing; rewrite in_cons; apply /orP; right. }
-      { by move: H_xs_unique; rewrite cons_uniq => /andP [??]. }
       have EXCHANGE_VALID: forall y x, true -> P x && (x_to_y x == y) -> P x
         by move=> y x _ /andP [Px _].
       rewrite (exchange_big_dep P EXCHANGE_VALID) //=.

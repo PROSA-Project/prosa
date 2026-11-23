@@ -14,16 +14,15 @@ Section WorkloadTaskSum.
   Context {Task : TaskType} .
 
   (** ...and jobs of these tasks. *)
-  Context {Job : JobType} `{JobArrival Job} `{JobTask Job Task} `{JobCost Job} .
+  Context {Job : JobType} `{JobTask Job Task} `{JobCost Job} .
 
   (** Let us consider an FP policy and a JLFP policy that behaves like it. *)
   Context {FP : FP_policy Task}.
   Context {JLFP : JLFP_policy Job}.
   Hypothesis H_policy_is_FP : policy_is_FP FP JLFP.
 
-  (** Consider any valid arrival sequence [arr_seq]. *)
+  (** Consider any arrival sequence [arr_seq]. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence (arr_seq).
 
   (** We consider an arbitrary task set [ts]... *)
   Variable ts : seq Task.

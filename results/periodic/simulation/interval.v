@@ -187,7 +187,7 @@ Section SimulationInterval.
         rewrite add0n.
         apply: (leq_trans _ (leq_maxr _ _)).
         apply: leq_trans; last apply: workload_in_hyperperiod_bounded => //.
-        + apply: workload_of_jobs_reduce_range; first exact: leq_addr.
+        + apply: workload_of_jobs_reduce_range.
           rewrite leq_add2l geq_max H_no_overload andbT.
           exact: valid_periods_imply_pos_hp.
         + by move=> j ARR; rewrite /valid_job_cost H_fixed_job_costs. }

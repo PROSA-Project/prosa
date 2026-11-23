@@ -459,7 +459,7 @@ Section AbstractRTAforELFwithArrivalCurves.
       apply: leq_trans; first by apply: service_of_jobs_le_workload.
       rewrite /bound_on_total_ep_workload /ep_task_hep_job
         /other_ep_task_hep_job /ep_task_hep_job.
-      rewrite (hep_workload_from_other_ep_partitioned_by_tasks _ _ ts _  _ tsk) //.
+      rewrite (hep_workload_from_other_ep_partitioned_by_tasks _ ts _ _ tsk) //.
       apply: leq_sum_seq => tsk_o IN /andP[EP OTHER].
       apply: leq_trans.
       { apply: (workload_of_jobs_weaken _

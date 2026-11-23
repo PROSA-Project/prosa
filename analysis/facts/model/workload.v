@@ -72,13 +72,12 @@ Section WorkloadFacts.
     forall {P : pred Job} (Q : pred Task) {js : seq Job} (ts : seq Task),
       {in js, forall j, (job_task j) \in ts} ->
       {in js, forall j, P j -> Q (job_task j)} ->
-      uniq js ->
       uniq ts ->
       let P_and_job_of tsk_o j := P j && (job_task j == tsk_o) in
       workload_of_jobs P js
       = \sum_(tsk_o <- ts | Q tsk_o ) workload_of_jobs (P_and_job_of tsk_o) js.
   Proof.
-    move=> P Q js ts IN_ts PQ UJ UT //=.
+    move=> P Q js ts IN_ts PQ UT //=.
     rewrite -big_filter {1}/workload_of_jobs //.
     apply: sum_over_partitions_eq => // [j IN Px|]; last exact: filter_uniq.
     rewrite mem_filter; apply/andP; split; last by apply: IN_ts.
@@ -259,15 +258,45 @@ Section WorkloadFacts.
       always bounds the workload in any sub-range <<[t1,t2)>>. *)
   Corollary workload_of_jobs_reduce_range :
     forall t1 t2 t3 P,
-      t1 <= t2 ->
       t2 <= t3 ->
       workload_of_jobs P (arrivals_between arr_seq t1 t2)
       <= workload_of_jobs P (arrivals_between arr_seq t1 t3).
   Proof.
-    move => t1 t2 t3 P ??.
-    rewrite (workload_of_jobs_cat t2 t1 t3 P _  ) //=; first by apply /andP; split.
-    by apply: leq_addr.
+    move=> t1 t2 t3 P LE.
+    case: (leqP t1 t2) => [ORDER|EMPTY].
+    - rewrite (workload_of_jobs_cat t2 t1 t3 P); first by apply/andP; split.
+      exact: leq_addr.
+    - by rewrite (arrivals_between_geq _ _ _ (ltnW EMPTY)) /workload_of_jobs big_nil.
   Qed.
+
+  (** In this section, we prove the relation between two different ways of constraining
+      [workload_of_jobs] to only those jobs that arrive prior to a given time. *)
+  Section Subset.
+
+    (** Consider a time interval <<[t1, t2)>> and a time instant [t]. *)
+    Variable t1 t2 t : instant.
+
+    (** Let [P] be an arbitrary predicate on jobs. *)
+    Variable P : pred Job.
+
+    (** We prove that the workload of jobs satisfying [P] that arrive in
+        <<[t1,t2)>> at or before [t] is at most the workload of jobs
+        satisfying [P] that arrive in <<[t1,t + ε)>>. Both intervals may be
+        empty. *)
+    Lemma workload_equal_subset :
+      workload_of_jobs (fun j => (job_arrival j <= t) && P j) (arrivals_between arr_seq t1 t2)
+      <= workload_of_jobs (fun j => P j) (arrivals_between arr_seq t1 (t + ε)).
+    Proof.
+      case: (leqP t2 (t + ε)) => [LE|LT].
+      - apply: leq_trans; last exact: workload_of_jobs_reduce_range LE.
+        by apply: workload_of_jobs_weaken => j' /andP [].
+      - rewrite (workload_of_jobs_nil_tail (t := t + ε)).
+        + exact: ltnW LT.
+        + by move=> j' _ GE; apply/negP => /andP [BEF _]; lia.
+        + by apply: workload_of_jobs_weaken => j' /andP [].
+    Qed.
+
+  End Subset.
 
   (** Consider a job [j] ... *)
   Variable j : Job.
@@ -312,40 +341,5 @@ Section WorkloadFacts.
   Proof.
     by rewrite (workload_minus_job_cost' predT) //=.
   Qed.
-
-  (** In this section, we prove the relation between two different ways of constraining
-      [workload_of_jobs] to only those jobs that arrive prior to a given time. *)
-  Section Subset.
-
-    (** Assume that arrival times are consistent and that arrivals are unique. *)
-    Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
-
-    (** Consider a time interval <<[t1, t2)>> and a time instant [t]. *)
-    Variable t1 t2 t : instant.
-
-    (** Let [P] be an arbitrary predicate on jobs. *)
-    Variable P : pred Job.
-
-    (** We prove that the workload of jobs satisfying [P] that arrive in
-        <<[t1,t2)>> at or before [t] is at most the workload of jobs
-        satisfying [P] that arrive in <<[t1,t + ε)>>. Both intervals may be
-        empty. *)
-    Lemma workload_equal_subset :
-      workload_of_jobs (fun j => (job_arrival j <= t) && P j) (arrivals_between arr_seq t1 t2)
-      <= workload_of_jobs (fun j => P j) (arrivals_between arr_seq t1 (t + ε)).
-    Proof.
-      clear H_jobs_uniq H_j_in_jobs.
-      rewrite /workload_of_jobs big_seq_cond.
-      rewrite -[in X in X <= _]big_filter -[in X in _ <= X]big_filter.
-      apply leq_sum_sub_uniq; first by apply filter_uniq, arrivals_uniq.
-      move => j'; rewrite mem_filter => [/andP [/andP [A  /andP [C D]] _]].
-      rewrite job_arrival_in_bounds in A => //=.
-      move : A => [A /andP[A1 A2]].
-      rewrite mem_filter; apply/andP; split=> [//|].
-      apply job_in_arrivals_between => //=.
-      by lia.
-    Qed.
-
-  End Subset.
 
 End WorkloadFacts.
