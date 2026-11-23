@@ -21,10 +21,6 @@ stages:
   rules:
     - if: ($CI_COMMIT_BRANCH !~ /^wip-.*$/) || ($CI_PIPELINE_SOURCE == "merge_request_event")
 
-.only_in_wip_branches:
-  rules:
-    - if: ($CI_COMMIT_BRANCH =~ /^wip-.*$/) && ($CI_PIPELINE_SOURCE != "merge_request_event")
-
 .env-setup:
   script:
     - getconf _NPROCESSORS_ONLN
@@ -70,16 +66,6 @@ stages:
         time ./poet -v -o $CERT -j ${MAXPAR} -s $WORKLOAD;
       done;
 
-.make-html:
-  script:
-    - make html -j ${MAXPAR}
-    - mv html with-proofs
-    - make gallinahtml -j ${MAXPAR}
-    - mv html without-proofs
-    - make htmlpretty -j ${MAXPAR} 2> /tmp/rocqdoc-warnings.txt
-    - '[ ! -s /tmp/rocqdoc-warnings.txt ] || (echo "Please fix all rocqdoc warnings:" && cat /tmp/rocqdoc-warnings.txt && false)'
-    - mv html pretty
-
 ###################### The Jobs ######################
 
 2.6.0-rocq-prover-9.2.0-rocq-core-9.2.0:
@@ -93,15 +79,40 @@ POET:
     - .preferred-stable-version
     - .not_in_wip_branches
 
-compile-and-doc:
+compile:
   stage: build
-  extends:
-    - .only_in_wip_branches
-    - .preferred-stable-version
+  extends: .preferred-stable-version
   script:
-    - !reference [.env-setup, script]  
-    - make -j ${MAXPAR} all
-    - !reference [.make-html, script]
+    - !reference [.env-setup, script]
+    - set -o pipefail
+    - make -j ${MAXPAR} all 2>&1 | tee coqc-messages.txt
+  artifacts:
+    name: "prosa-build-$CI_COMMIT_REF_NAME"
+    paths:
+      - "_CoqProject"
+      - "**/*.vo"
+      - "**/*.glob"
+      - "coqc-messages.txt"
+    expire_in: 1 week
+
+render-spec:
+  stage: build
+  extends: .preferred-stable-version
+  needs:
+    - job: compile
+      artifacts: true
+  script:
+    - !reference [.env-setup, script]
+    # Give the restored build outputs a common timestamp newer than the checkout.
+    - touch _CoqProject
+    - find . -type f \( -name '*.vo' -o -name '*.glob' \) -exec touch -r _CoqProject {} +
+    - make html -j ${MAXPAR}
+    - mv html with-proofs
+    - make gallinahtml -j ${MAXPAR}
+    - mv html without-proofs
+    - make htmlpretty -j ${MAXPAR} 2> /tmp/rocqdoc-warnings.txt
+    - '[ ! -s /tmp/rocqdoc-warnings.txt ] || (echo "Please fix all rocqdoc warnings:" && cat /tmp/rocqdoc-warnings.txt && false)'
+    - mv html pretty
   artifacts:
     name: "prosa-spec-$CI_COMMIT_REF_NAME"
     paths:
@@ -110,30 +121,27 @@ compile-and-doc:
       - "pretty/"
     expire_in: 1 week
 
-compile-and-doc-and-validate:
+validate:
   stage: build
   extends:
     - .not_in_wip_branches
     - .preferred-stable-version
+  needs:
+    - job: compile
+      artifacts: true
   script:
-    - !reference [.env-setup, script]  
-    - make -j ${MAXPAR} all 2>&1 | tee coqc-messages.txt
-    - if grep -q Warning coqc-messages.txt; then (echo "Please fix all Rocq warnings:"; echo "--"; grep -B1 Warning coqc-messages.txt; exit 1); fi
-    - !reference [.make-html, script]
+    - !reference [.env-setup, script]
+    - |
+      if grep -q Warning coqc-messages.txt; then
+        echo "Please fix all Rocq warnings:"
+        echo "--"
+        grep -B1 Warning coqc-messages.txt
+        exit 1
+      fi
     - scripts/check-axiom-free.sh results
   ##### `make validate` disabled because of https://github.com/LPCIC/coq-elpi/issues/677 and https://github.com/coq/coq/issues/17345
   #     - make validate 2>&1 | tee validation-results.txt
   #     - scripts/check-validation-output.sh --accept-proof-irrelevance validation-results.txt
-  artifacts:
-    name: "prosa-spec-$CI_COMMIT_REF_NAME"
-    paths:
-      - "with-proofs/"
-      - "without-proofs/"
-      - "pretty/"
-      - "_CoqProject"
-      - "**/*.vo"
-      - "**/*.glob"
-    expire_in: 1 week
 
 section-usage:
   stage: build
@@ -141,7 +149,7 @@ section-usage:
     - .not_in_wip_branches
     - .preferred-stable-version
   needs:
-    - job: compile-and-doc-and-validate
+    - job: compile
       artifacts: true
   script:
     - !reference [.env-setup, script]
