@@ -116,7 +116,7 @@ Section JLFPInstantiation.
           [rewrite eqb0 blackout_implies_no_service_inversion
           | rewrite eqb0 no_hep_job_interference_without_supply]. }
       { rewrite /is_blackout SUP //= add0n.
-        have [IDLE|[s SCHEDs]] := scheduled_at_cases arr_seq ltac:(eauto) sched ltac:(eauto) ltac:(eauto) t.
+        case: (scheduled_at_cases arr_seq _ sched _ _ t) => // [IDLE|[s SCHEDs]].
         { by rewrite -[service_inversion _ _ _ _]negbK idle_implies_no_service_inversion //=. }
         { rewrite (service_inversion_supply_sched _ _ _ _ _ _ _ _ _ _ s) //
                   (interference_ahep_def _ _ _ _ _ _ _ _ _ _ s) //
@@ -162,7 +162,7 @@ Section JLFPInstantiation.
     have [SUP|NOSUP] := boolP (has_supply sched t); last first.
     { by move: (NOSUP); rewrite /is_blackout => -> //=; rewrite andbT andbF //. }
     { move: (SUP); rewrite /is_blackout => ->; rewrite andbT //=.
-      have [IDLE|[s SCHEDs]] := scheduled_at_cases arr_seq ltac:(eauto) sched ltac:(eauto) ltac:(eauto) t.
+      case: (scheduled_at_cases arr_seq _ sched _ _ t) => // [IDLE|[s SCHEDs]].
       { rewrite /nonself.
         by rewrite -[service_inversion _ _ _ _]negbK
                    idle_implies_no_service_inversion //;
@@ -449,7 +449,7 @@ Section JLFPInstantiation.
       Local Lemma busy_implies_not_idle :
         exists j, scheduled_at sched j t.
       Proof.
-        have [IDLE|[s SCHEDs]] := scheduled_at_cases arr_seq ltac:(eauto) sched ltac:(eauto) ltac:(eauto) t; last by (exists s).
+        case: (scheduled_at_cases arr_seq _ sched _ _ t) => // IDLE.
         exfalso; eapply instant_t_is_not_idle in IDLE => //.
         by apply instantiated_busy_interval_prefix_equivalent_busy_interval_prefix.
       Qed.

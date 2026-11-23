@@ -524,8 +524,7 @@ Section PriorityInversionIsBounded.
             preemption_time arr_seq sched (t1 + fpt).
           Proof.
             move=> H_progress.
-            have [IDLE|[j' SCHED']] :=
-              scheduled_at_cases _ H_valid_arrivals sched ltac:(by []) ltac:(by []) (t1 + fpt);
+            case: (scheduled_at_cases arr_seq _ sched _ _ (t1 + fpt)) => // [IDLE|[j' SCHED']];
               first exact: idle_time_is_pt.
             have [EQ|NEQ] := (eqVneq jlp j').
             { move: (SCHED'); rewrite -(scheduled_job_at_scheduled_at arr_seq) // -EQ /preemption_time => /eqP ->.
@@ -631,8 +630,7 @@ Section PriorityInversionIsBounded.
         preemption_time arr_seq sched pr_t
         /\ t1 <= pr_t <= t1 + max_lp_nonpreemptive_segment j t1.
     Proof.
-      have [Idle|[s Sched_s]] :=
-        scheduled_at_cases _ H_valid_arrivals sched ltac:(by []) ltac:(by []) t1.
+      case: (scheduled_at_cases arr_seq _ sched _ _ t1) => // [Idle|[s Sched_s]].
       - by apply preemption_time_exists_case1.
       - destruct (hep_job s j) eqn:PRIO.
         + exact: preemption_time_exists_case2.

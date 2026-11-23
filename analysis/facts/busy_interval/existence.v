@@ -301,7 +301,7 @@ Section ExistsBusyIntervalJLFP.
       { rewrite [in X in X <= _]big_nat_cond [in X in _ <= X]big_nat_cond //=
                 leq_sum // => t' /andP [/andP [LT GT] _].
         rewrite lt0n sum_nat_seq_neq0 /=; apply/hasP.
-        have [Idle|[jo Sched_jo]] := (scheduled_at_cases _ H_valid_arrival_time sched ltac:(auto) ltac:(auto) t').
+        case: (scheduled_at_cases arr_seq _ sched _ _ t') => // [Idle|[jo Sched_jo]].
         { exfalso; move: LT; rewrite leq_eqVlt => /orP [/eqP EQ|LT].
           { subst t'.
             feed (H_no_quiet_time t1.+1); first by apply/andP; split.
@@ -469,7 +469,7 @@ Section ExistsBusyIntervalJLFP.
               rewrite addnC -addnBA; last by rewrite no_idle_time_within_non_quiet_time_interval // leq_addr.
               rewrite service_of_jobs_sum_over_time_interval //.
               apply leq_sum_seq => t II _; rewrite mem_index_iota in II; move: II => /andP [GEi LEt].
-              have [IDLE|[j' SCHED]] := (scheduled_at_cases _ H_valid_arrival_time sched ltac:(auto) ltac:(auto) t).
+              case: (scheduled_at_cases arr_seq _ sched _ _ t) => // [IDLE|[j' SCHED]].
               { apply leq_trans with 0; [rewrite leqn0; apply/eqP | by apply leq0n].
                 apply: big1 => j' NHEP.
                 by apply/not_scheduled_implies_no_service/not_scheduled_when_idle. }

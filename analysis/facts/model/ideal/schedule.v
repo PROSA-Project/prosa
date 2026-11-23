@@ -184,8 +184,8 @@ Section ScheduleClass.
       jobs_come_from_arrival_sequence sched arr_seq.
     Hypothesis H_jobs_must_arrive_to_execute :
       jobs_must_arrive_to_execute sched.
-    Hypothesis H_arrival_times_are_valid :
-      valid_arrival_sequence arr_seq.
+    Hypothesis H_arrival_times_are_consistent :
+      consistent_arrival_times arr_seq.
 
     (** The generic notion [scheduled_job_at] coincides with our notion of ideal
         processor state. This observation allows cutting out the generic notion
@@ -197,9 +197,9 @@ Section ScheduleClass.
       move=> t.
       case: (scheduled_at_dec arr_seq _ sched _ _ t) => //[[j SCHED]|NS].
       { move: (SCHED); rewrite scheduled_at_def => /eqP ->.
-        by apply/eqP; rewrite scheduled_job_at_scheduled_at
+        by apply: scheduled_at_implies_scheduled_job_at => //
            ; auto using ideal_proc_model_is_a_uniprocessor_model. }
-      { move: (NS); rewrite -scheduled_job_at_none; eauto => NONE.
+      { move: (NS); rewrite -scheduled_job_at_none // => NONE.
         case SCHED: (sched t) => [j|]; last by rewrite NONE.
         exfalso.
         move: SCHED => /eqP; rewrite -scheduled_at_def.

@@ -193,7 +193,7 @@ Section JitterPropagationFacts.
                   sched arr_seq H_valid_schedule_of_arrivals.
     rewrite [RHS]scheduled_jobs_at_iff; [|exact: SRC| |] => //.
     rewrite (@scheduled_jobs_at_iff _ release_as_arrival); last by done.
-    - exact: valid_release_sequence.
+    - exact/consistent_times_valid_arrival/valid_release_sequence.
     - exact: jitter_prop_same_jobs'.
     - exact
         /(@jobs_must_arrive_to_be_ready _ _ sched _ release_as_arrival BasicRM)
@@ -231,7 +231,7 @@ Section JitterPropagationFacts.
       move: SCHED => /eqP; rewrite scheduled_job_at_scheduled_at; [|exact: SRC| | |] => //.
       move: SCHED'; rewrite (@scheduled_job_at_none _ release_as_arrival);
         last by move=> NSCHED; apply/negP.
-      - exact: valid_release_sequence.
+      - exact/consistent_times_valid_arrival/valid_release_sequence.
       - exact: jitter_prop_same_jobs'.
       - exact
           /(@jobs_must_arrive_to_be_ready _ _ sched _ release_as_arrival BasicRM)

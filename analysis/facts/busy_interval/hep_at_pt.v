@@ -215,7 +215,7 @@ Section ProcessorBusyWithHEPJobAtPreemptionPoints.
   Proof.
     move: (H_busy_interval_prefix) => [SL [QUIET [NOTQUIET INBI]]].
     move: (H_t_in_busy_interval) => /andP [GEt LEt].
-    have [IDLE|[j' SCHED]] := scheduled_at_cases _ H_valid_arrivals sched ltac:(by []) ltac:(by []) t.
+    case: (scheduled_at_cases arr_seq _ sched _ _ t) => // [IDLE|[j' SCHED]].
     - by exfalso; apply instant_t_is_not_idle.
     - exists j'; repeat split => //.
       * exact: scheduled_at_preemption_time_implies_arrived_between_within_busy_interval.
@@ -293,8 +293,7 @@ Section ProcessorBusyWithHEPJobAfterPreemptionPoints.
         /\ scheduled_at sched j_hp t.
   Proof.
     move => tp t PRPOINT /andP [GEtp LTtp] /andP [LEtp LTt].
-    have [Idle|[jhp Sched_jhp]] :=
-      scheduled_at_cases _ H_valid_arrivals sched ltac:(by []) ltac:(by []) t.
+    case: (scheduled_at_cases arr_seq _ sched _ _ t) => // [Idle|[jhp Sched_jhp]].
     { eapply instant_t_is_not_idle in Idle => //.
       by apply/andP; split; first apply leq_trans with tp. }
     exists jhp.
