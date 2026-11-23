@@ -579,29 +579,32 @@ Section WorkConservingTransformation.
   Variable arr_seq : arrival_sequence Job.
   Hypothesis H_arr_seq_valid : valid_arrival_sequence arr_seq.
 
-  (** ...and a valid ideal uniprocessor schedule... *)
+  (** ...and an ideal uniprocessor schedule. *)
   Variable sched : schedule (ideal.processor_state Job).
-  Hypothesis H_valid_schedule_of_arrivals : valid_schedule_of_arrivals sched arr_seq.
-
-  (** ...in which jobs must be ready to execute... *)
-  Hypothesis H_respects_job_readiness : respects_job_readiness sched.
-
-  (** ...and in which no job misses a deadline. *)
-  Hypothesis H_all_deadlines_of_arrivals_met : all_deadlines_of_arrivals_met arr_seq sched.
 
   (** Let us call [sched_wc] the schedule obtained after applying the work-conservation transformation. *)
   Let sched_wc := wc_transform arr_seq sched.
 
   (** First, we show that any scheduled job still comes from the arrival sequence. *)
   Lemma wc_jobs_come_from_arrival_sequence :
+    jobs_come_from_arrival_sequence sched arr_seq ->
     jobs_come_from_arrival_sequence sched_wc arr_seq.
   Proof.
-    move=> j t.
+    move=> JOBS j t.
     rewrite /scheduled_at -/(scheduled_at _ j t).
     exact: (wc_prefix_jobs_come_from_arrival_sequence arr_seq sched t.+1).
   Qed.
 
-  (** Similarly, jobs are only scheduled if they are ready. *)
+  (** For the remaining results, assume that the schedule is valid, ... *)
+  Hypothesis H_valid_schedule_of_arrivals : valid_schedule_of_arrivals sched arr_seq.
+
+  (** ... that jobs must be ready to execute, ... *)
+  Hypothesis H_respects_job_readiness : respects_job_readiness sched.
+
+  (** ... and that no job misses a deadline. *)
+  Hypothesis H_all_deadlines_of_arrivals_met : all_deadlines_of_arrivals_met arr_seq sched.
+
+  (** Under these assumptions, the transformed schedule also respects job readiness. *)
   Lemma wc_respects_job_readiness :
     respects_job_readiness sched_wc.
   Proof.
