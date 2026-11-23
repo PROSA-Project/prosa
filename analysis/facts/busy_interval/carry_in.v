@@ -1,5 +1,5 @@
 Require Export prosa.analysis.facts.model.workload.
-Require Export prosa.analysis.facts.model.ideal.service_of_jobs.
+Require Export prosa.analysis.facts.model.service_of_jobs.
 Require Export prosa.analysis.facts.busy_interval.quiet_time.
 Require Export prosa.analysis.facts.busy_interval.existence.
 Require Export prosa.analysis.definitions.readiness.

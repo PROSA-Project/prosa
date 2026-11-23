@@ -655,3 +655,101 @@ Section UnitServiceUniProcessorModelLemmas.
   End PredServedEqService.
 
 End UnitServiceUniProcessorModelLemmas.
+
+(** In this section, we establish a fact about the service received by
+    sets of jobs in the presence of idle times on a fully-consuming
+    processor model. *)
+Section FullyConsumingModelLemmas.
+
+  (** Consider any type of jobs, ... *)
+  Context {Job : JobType}.
+
+  (** ... any fully-consuming processor model, ... *)
+  Context {PState : ProcessorState Job}.
+  Hypothesis H_fully_consuming_proc_model : fully_consuming_proc_model PState.
+
+  (** ... any arrival sequence, ... *)
+  Variable arr_seq : arrival_sequence Job.
+
+  (** ... and any schedule. *)
+  Variable sched : schedule PState.
+
+  (** We prove that, if the sum of the total blackout and the total
+      service within some time interval <<[t1,t2)>> is smaller than
+      [t2 - t1], then there is an idle time instant <<t ∈ [t1,t2)>>. *)
+  Lemma low_service_implies_existence_of_idle_time_rs :
+    forall t1 t2,
+      blackout_during sched t1 t2
+       + service_of_jobs sched predT (arrivals_between arr_seq 0 t2) t1 t2 < t2 - t1 ->
+      exists t,
+        t1 <= t < t2 /\ is_idle arr_seq sched t.
+  Proof.
+    move=> t1 t2 SERV.
+    case: (leqP t1 t2) => [LE|LT]; last by lia.
+    interval_to_duration t1 t2 δ.
+    rewrite addKn in SERV.
+    rewrite /service_of_jobs exchange_big //= in SERV.
+    rewrite -big_split //= in SERV.
+    apply sum_le_summation_range in SERV.
+    move: SERV => [x [/andP [GEx LEx] L]].
+    exists x; split; first by apply/andP; split.
+    move: L => /eqP; rewrite addn_eq0 eqb0 sum_nat_seq_eq0 -all_filter filter_predT => /andP [SUP /allP L].
+    rewrite /is_idle /scheduled_jobs_at.
+    apply/eqP/filter_in_pred0 => j IN.
+    apply/negP => SCHED.
+    have /eqP: service_at sched j x == 0.
+    { apply/L.
+      by apply: arrivals_between_sub IN; lia. }
+    move: SUP; rewrite negbK => SUP SERV.
+    eapply ideal_progress_inside_supplies in SUP => //.
+    by move: SUP; rewrite /receives_service_at SERV.
+  Qed.
+
+End FullyConsumingModelLemmas.
+
+(** Next, we establish a fact about the service received by sets of
+    jobs in the presence of idle times under the
+    ideal-progress assumption (i.e., that a scheduled job necessarily
+    receives nonzero service).  *)
+Section IdealModelLemmas.
+
+  (** Consider any type of jobs, ... *)
+  Context {Job : JobType}.
+
+  (** ... any arrival sequence, ... *)
+  Variable arr_seq : arrival_sequence Job.
+
+  (** ... any processor model that ensures ideal progress, ... *)
+  Context {PState : ProcessorState Job}.
+  Hypothesis H_ideal_progress_proc_model : ideal_progress_proc_model PState.
+
+  (** ... and any schedule. *)
+  Variable sched : schedule PState.
+
+  (** We prove that if the total service within some time interval <<[t1,t2)>>
+      is smaller than <<[t2 - t1]>>, then there is an idle time instant <<t ∈ [t1,t2)>>. *)
+  Lemma low_service_implies_existence_of_idle_time :
+    forall t1 t2,
+      service_of_jobs sched predT (arrivals_between arr_seq 0 t2) t1 t2 < t2 - t1 ->
+      exists t,
+        t1 <= t < t2 /\ is_idle arr_seq sched t.
+  Proof.
+    move=> t1 t2 SERV.
+    case: (leqP t1 t2) => [LE|LT]; last by lia.
+    interval_to_duration t1 t2 δ.
+    rewrite addKn in SERV.
+    rewrite /service_of_jobs exchange_big //= in SERV.
+    apply sum_le_summation_range in SERV.
+    move: SERV => [x [/andP [GEx LEx] L]].
+    exists x; split; first by apply/andP; split.
+    rewrite /is_idle /scheduled_jobs_at.
+    apply/eqP/filter_in_pred0 => j IN.
+    apply/negP => SCHED.
+    move: L => /eqP; rewrite sum_nat_seq_eq0 -all_filter filter_predT => /allP L.
+    have /eqP:  service_at sched j x == 0.
+    { apply/L.
+      by apply: arrivals_between_sub IN; lia. }
+    by rewrite -no_service_not_scheduled // => /negP.
+  Qed.
+
+End IdealModelLemmas.
