@@ -3,7 +3,7 @@ Require Export prosa.analysis.facts.model.ideal.service_of_jobs.
 Require Export prosa.analysis.facts.busy_interval.quiet_time.
 Require Export prosa.analysis.facts.busy_interval.existence.
 Require Export prosa.analysis.definitions.readiness.
-Require Export prosa.model.schedule.work_conserving.
+Require Export prosa.analysis.facts.model.work_conserving.
 Require Export prosa.util.tactics.
 
 (** * Pending Work after a No-Carry-In Instant *)
@@ -114,7 +114,7 @@ Section BusyIntervalExistence.
       by apply: H_job_ready.
     move: IDLE; rewrite is_idle_iff => /eqP; rewrite scheduled_job_at_none => // IDLE.
     have [j_other SCHED]:  exists j_other : Job, scheduled_at sched j_other t
-      by apply: H_work_conserving ARRhp _; apply/andP.
+      by apply: work_conserving_implies_scheduled_job => //; apply/andP.
     by move: (IDLE j_other) => /negP.
   Qed.
 

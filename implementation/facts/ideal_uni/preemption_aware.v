@@ -1,3 +1,4 @@
+Require Import prosa.analysis.facts.model.work_conserving.
 Require Export prosa.implementation.facts.generic_schedule.
 Require Export prosa.implementation.definitions.ideal_uni_scheduler.
 Require Export prosa.analysis.facts.model.ideal.schedule.
@@ -95,6 +96,7 @@ Section NPUniprocessorScheduler.
     Theorem np_schedule_work_conserving :
       work_conserving arr_seq schedule.
     Proof.
+      apply: uniprocessor_work_conserving => //.
       move=> j t ARRIVES BACKLOGGED.
       move: (@ideal_proc_model_sched_case_analysis Job schedule t) => [IDLE|SCHED]; last by exact.
       exfalso.

@@ -1,3 +1,4 @@
+Require Import prosa.analysis.facts.model.work_conserving.
 Require Export prosa.analysis.definitions.schedulability.
 Require Export prosa.analysis.facts.priority.jlfp.
 Require Export prosa.analysis.facts.model.ideal.schedule.
@@ -325,7 +326,7 @@ Section CostSustainability.
       have READY : reduced_ready j t
         by apply/(H_compatible_readiness j t ARR _ PEND).
       have [j' SCHED'] : exists j', scheduled_at sched_reduced j' t.
-      { apply: H_reduced_work_conserving ARR _.
+      { apply: work_conserving_implies_scheduled_job => //.
         by rewrite /backlogged -/reduced_ready READY NSCHED. }
       case: (eqVneq j j') => [EQ|DIFF]; first by move: NSCHED; rewrite EQ SCHED'.
       suff EQ : j = j' by move: DIFF; rewrite EQ eqxx.

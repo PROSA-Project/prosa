@@ -1,7 +1,7 @@
 Require Export prosa.analysis.facts.behavior.arrivals.
 Require Export prosa.model.readiness.basic.
 Require Export prosa.model.schedule.priority_driven.
-Require Export prosa.model.schedule.work_conserving.
+Require Export prosa.analysis.facts.model.work_conserving.
 
 (** * Selecting a Highest-Priority Job *)
 
@@ -11,8 +11,9 @@ Section JLFPSelection.
   (** Consider jobs with arrival times and execution costs. *)
   Context {Job : JobType} `{JobArrival Job} `{JobCost Job}.
 
-  (** Allow any processor model ... *)
+  (** Allow any processor model with at least one core ... *)
   Context {PState : ProcessorState Job}.
+  Hypothesis H_nonempty_cores : 0 < #|Core|.
 
   (** ... and any preemption model. *)
   Context `{JobPreemptable Job}.
@@ -60,7 +61,8 @@ Section JLFPSelection.
     case: (boolP (scheduled_at sched j t)) => // NSCHED.
     have BACK : backlogged sched j t
       by rewrite /backlogged H_basic_readiness PEND NSCHED.
-    have [j' SCHED] := H_work_conserving j t ARR BACK.
+    have [j' SCHED] : exists j', scheduled_at sched j' t
+      by apply: work_conserving_implies_scheduled_job.
     suff EQ : j = j' by move: NSCHED; rewrite EQ SCHED.
     apply: H_priority_antisymmetric => //.
     - apply: HIGHEST => //.

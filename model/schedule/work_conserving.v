@@ -2,14 +2,10 @@ Require Export prosa.behavior.all.
 
 (** * Definition of Work Conservation *)
 
-(** In this module, we introduce a restrictive definition of work-conserving
-    schedules. The definition is restrictive because it does not yet cover
-    multiprocessor scheduling (there are plans to address this in future
-    work). The definition does however cover effects such as jitter or
-    self-suspensions that affect whether a job can be scheduled at a given
-    point in time because it is based on the general notion of a job being
-    [backlogged] (i.e., ready and not executing), which is parametric in any
-    given job readiness model. *)
+(** In this module, we define work conservation for any processor and job
+    readiness model. Whenever a job is backlogged (i.e., ready and not
+    executing), every core must execute a job. The readiness model determines
+    when jobs affected by jitter or self-suspensions can be scheduled. *)
 
 Section WorkConserving.
   (** Consider any type of jobs... *)
@@ -29,15 +25,18 @@ Section WorkConserving.
   Variable arr_seq : arrival_sequence Job.
   Variable sched : schedule PState.
 
-  (** ... we say that a scheduler is _work-conserving_ iff whenever a job [j]
-      is backlogged, the processor is always busy executing another job
-      [j_other]. Note that this definition is intentionally silent on matters of
-      priority. *)
+  (** ... we say that a schedule is _work-conserving_ iff whenever a job from
+      [arr_seq] is backlogged, every core executes some job. This condition
+      does not prescribe which jobs are selected and is intentionally
+      silent on the matter of job priority (which is covered by the
+      policy-compliance and priority-inversion definitions). *)
   Definition work_conserving :=
     forall j t,
       arrives_in arr_seq j ->
       backlogged sched j t ->
-      exists j_other, scheduled_at sched j_other t.
+      forall (c : Core),
+        exists j_other,
+          scheduled_on j_other (sched t) c.
 
   (** Related to this, we define the set of all jobs that are backlogged at a
       given time [t], i.e., the set of jobs that could be scheduled, and which

@@ -6,7 +6,7 @@ Require Export prosa.analysis.definitions.service_inversion.readiness_aware.
 Require Export prosa.analysis.facts.readiness_interference.
 Require Export prosa.analysis.facts.model.uniprocessor.
 
-Require Export prosa.model.schedule.work_conserving.
+Require Export prosa.analysis.facts.model.work_conserving.
 
 (** * Readiness-Aware JLFP Instantiation of Interference and Interfering Workload Functions for Restricted-Supply Uniprocessors *)
 
@@ -470,7 +470,8 @@ Section IWInstantiation.
         { have [BACK | NOTBACK] := boolP(backlogged sched jo t).
           { have ARRjo' : arrives_in arr_seq jo
               by move: ARRjo; rewrite /arrivals_up_to; apply in_arrivals_implies_arrived.
-            move: (H_work_conserving jo t ARRjo' BACK) => [j' SCHED].
+            have [j' SCHED] : exists j', scheduled_at sched j' t
+              by apply: work_conserving_implies_scheduled_job.
             have SERV: receives_service_at sched j' t by apply ideal_progress_inside_supplies.
             have IN_SERV: j' \in served_jobs_at arr_seq sched t by apply receives_service_and_served_at_consistent.
             move: (NO_LP_SERV j' IN_SERV) => /negPn /[!hep_job_at_jlfp] HEPj'.

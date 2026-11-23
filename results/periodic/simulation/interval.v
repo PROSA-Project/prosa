@@ -808,7 +808,8 @@ Section SimulationInterval.
           - by rewrite leq_addr ltn_add2l. }
         suff : exists j', scheduled_at sched j' (start + elapsed).
         { by move=> [j']; rewrite scheduled_at_def SCHED. }
-        apply: (H_work_conserving (prev_hyperperiod_job ts arr_seq j)).
+        apply: (work_conserving_implies_scheduled_job _ _ _ _
+          (prev_hyperperiod_job ts arr_seq j)) => //.
         + apply: in_arrivals_implies_arrived.
           by apply: (prev_hyperperiod_job_in_prev_interval start).
         + rewrite /backlogged H_basic_readiness scheduled_at_def SCHED andbT

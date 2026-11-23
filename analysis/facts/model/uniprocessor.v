@@ -11,6 +11,11 @@ Section UniquenessOfTheScheduledJob.
   Context {PState : ProcessorState Job}.
   Hypothesis H_uni : uniprocessor_model PState.
 
+  (** A uniprocessor has at least one core. *)
+  Lemma uniprocessor_has_positive_core_count :
+    0 < #|Core|.
+  Proof. by rewrite H_uni. Qed.
+
   (** All core identifiers refer to the same core. *)
   Lemma uniprocessor_core_unique :
     forall c1 c2 : Core,
@@ -57,4 +62,6 @@ Section UniquenessOfTheScheduledJob.
   Qed.
 
 End UniquenessOfTheScheduledJob.
+
+Global Hint Resolve uniprocessor_has_positive_core_count : basic_rt_facts.
 

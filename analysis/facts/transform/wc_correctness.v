@@ -1,4 +1,4 @@
-Require Export prosa.model.schedule.work_conserving.
+Require Export prosa.analysis.facts.model.work_conserving.
 Require Import prosa.model.readiness.basic.
 Require Export prosa.analysis.facts.model.ideal.schedule.
 Require Export prosa.analysis.transform.wc_trans.
@@ -663,6 +663,7 @@ Section WorkConservingTransformation.
   Lemma wc_is_work_conserving :
     work_conserving arr_seq sched_wc.
   Proof.
+    apply: uniprocessor_work_conserving => //.
     move=> j t ARR_IN.
     rewrite /backlogged => /andP [READY _].
     move: (wc_is_work_conserving_at j t READY ARR_IN) => [j' SCHED_wc].

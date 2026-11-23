@@ -102,7 +102,7 @@ Section NonIdleSwapWorkConservationLemmas.
     case: (boolP(t == t1)) => [/eqP EQ| /eqP NEQ]; first by apply non_idle_swap_maintains_work_conservation_t1.
     case: (boolP(t == t2)) => [/eqP EQ'| /eqP NEQ']; first by apply non_idle_swap_maintains_work_conservation_t2.
     have [j_other j_other_scheduled] : exists j_other, scheduled_at sched j_other t.
-    { rewrite /work_conserving in WC_sched. apply (WC_sched j) => //; move :H_backlogged_j_t.
+    { apply: work_conserving_implies_scheduled_job => //; move :H_backlogged_j_t.
       rewrite /backlogged !H_basic_readiness /pending /completed_by.
       move /andP => [ARR_INCOMP scheduled]; move :ARR_INCOMP; move /andP => [arrive not_comp].
       apply /andP; split; first (apply /andP; split) => //.
@@ -122,7 +122,7 @@ Section NonIdleSwapWorkConservationLemmas.
     case: (boolP(t == t1)) => [/eqP EQ| /eqP NEQ]; first by apply non_idle_swap_maintains_work_conservation_t1.
     case: (boolP(t == t2)) => [/eqP EQ'| /eqP NEQ']; first by apply non_idle_swap_maintains_work_conservation_t2.
     have [j_other j_other_scheduled] : exists j_other, scheduled_at sched j_other t.
-    { rewrite /work_conserving in WC_sched. apply (WC_sched j) => //; move :H_backlogged_j_t.
+    { apply: work_conserving_implies_scheduled_job => //; move :H_backlogged_j_t.
       rewrite /backlogged !H_basic_readiness /pending /completed_by.
       move /andP => [ARR_INCOMP scheduled]; move :ARR_INCOMP; move /andP => [arrive not_comp].
       apply /andP; split; first (apply /andP; split) => //.
@@ -145,14 +145,13 @@ Section NonIdleSwapWorkConservationLemmas.
     case: (boolP(scheduled_at sched j2 t)) => Hj'.
     - exists j2; by rewrite (swap_job_scheduled_other_times _ t1 t2 j2 t) //; (apply /neqP; eauto).
     - have [j_other j_other_scheduled] : exists j_other, scheduled_at sched j_other t.
-      { rewrite /work_conserving in WC_sched. apply (WC_sched j2).
-        - by unfold jobs_come_from_arrival_sequence in H_from_arr_seq; apply (H_from_arr_seq _ t2) => //.
-        - rewrite /backlogged !H_basic_readiness /pending /completed_by.
-          apply /andP; split=> [|//]; apply /andP; split=> //.
-          + by rewrite /has_arrived; apply (leq_trans H_arrival_j2); apply ltnW.
-          + rewrite -ltnNge. apply (leq_ltn_trans) with (service sched j2 t2).
-            * exact: service_monotonic.
-            * exact: H_completed_jobs_dont_execute. }
+      { apply: (work_conserving_implies_scheduled_job _ _ _ WC_sched j2) => //.
+        rewrite /backlogged !H_basic_readiness /pending /completed_by.
+        apply /andP; split=> [|//]; apply /andP; split=> //.
+        - by rewrite /has_arrived; apply (leq_trans H_arrival_j2); apply ltnW.
+        - rewrite -ltnNge. apply (leq_ltn_trans) with (service sched j2 t2).
+          + exact: service_monotonic.
+          + exact: H_completed_jobs_dont_execute. }
       by exists j_other; rewrite swap_job_scheduled_other_times//; apply /neqP.
   Qed.
 
@@ -209,7 +208,9 @@ Section FSCWorkConservationLemmas.
     have [j2 [t2_not_idle t2_arrival]] : exists j2, scheduled_at sched j2 t2 /\ job_arrival j2 <= t1
         by apply fsc_not_idle.
     have H_range : t1 <= t2 by apply fsc_range1.
-    move=> WC_sched j t ARR BL.
+    move=> WC_sched.
+    apply: uniprocessor_work_conserving => //.
+    move=> j t ARR BL.
     case: (boolP(t == t1)) => [/eqP EQ| /eqP NEQ].
     - by apply (non_idle_swap_maintains_work_conservation_t1 arr_seq _ _ _ j2).
     - case: (boolP(t == t2)) => [/eqP EQ'| /eqP NEQ'].
@@ -385,13 +386,13 @@ Section EDFTransformWorkConservationLemmas.
     set sched_edf := edf_transform sched.
     have IDENT:  identical_prefix sched_edf (edf_transform_prefix sched t.+1) t.+1
       by rewrite /sched_edf/edf_transform => t' LE_t; apply (edf_prefix_inclusion) => //; apply sched_satisfies_behavior_premises.
-    rewrite (backlogged_prefix_invariance _ _ (edf_transform_prefix sched t.+1) t.+1) // => BL;
+    rewrite (backlogged_prefix_invariance _ _ (edf_transform_prefix sched t.+1) t.+1) // => BL c;
             first by apply: basic_readiness_nonclairvoyance.
     have WC_trans: work_conserving arr_seq  (edf_transform_prefix sched (succn t))
       by eapply edf_transform_prefix_maintains_work_conservation; eauto; split => //; apply sched_satisfies_behavior_premises.
-    move: (WC_trans _ _ ARR BL) => [j_other SCHED_AT].
+    move: (WC_trans _ _ ARR BL c) => [j_other SCHED_ON].
     exists j_other.
-    now rewrite (identical_prefix_scheduled_at _ (edf_transform_prefix sched t.+1) t.+1) //.
+    by rewrite /scheduled_on (IDENT t) //.
   Qed.
 
 End EDFTransformWorkConservationLemmas.

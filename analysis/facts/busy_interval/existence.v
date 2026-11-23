@@ -1,5 +1,5 @@
 Require Export prosa.model.job.properties.
-Require Export prosa.model.schedule.work_conserving.
+Require Export prosa.analysis.facts.model.work_conserving.
 Require Export prosa.analysis.facts.model.service_of_jobs.
 Require Export prosa.analysis.definitions.readiness.
 Require Export prosa.analysis.facts.priority.inversion.
@@ -125,8 +125,11 @@ Section ExistsBusyIntervalJLFP.
       processor is never idle. *)
   Section ProcessorAlwaysBusy.
 
-    (** Assume that [j] has positive cost, ... *)
+    (** Assume that [j] has positive cost. *)
     Hypothesis H_job_cost_positive : job_cost_positive j.
+
+    (** Assume that the processor has at least one core, ... *)
+    Hypothesis H_nonempty_cores : 0 < #|Core|.
 
     (** ... the schedule is work-conserving, ... *)
     Hypothesis H_work_conserving : work_conserving arr_seq sched.
@@ -151,9 +154,9 @@ Section ExistsBusyIntervalJLFP.
       { apply/andP; split=> [//|].
         by move: NCOMP; apply contra, completion_monotonic. }
       apply H_job_ready in PEND => //; destruct PEND as [j' [ARR' [READY' _]]].
-      move:(H_work_conserving j' t) => WC.
-      feed_n 2 WC => [//||].
-      { apply/andP; split=> [//|].
+      have WC : exists jo, scheduled_at sched jo t.
+      { apply: work_conserving_implies_scheduled_job => //.
+        apply/andP; split=> [//|].
         exact: not_scheduled_when_idle. }
       move: WC => [jo +]; apply/negP.
       exact: not_scheduled_when_idle.
@@ -220,10 +223,11 @@ Section ExistsBusyIntervalJLFP.
       intros t NEQ IDLE.
       move: (pending_hep_job_exists _ NEQ) => [jhp [ARR [PEND HP]]].
       apply H_job_ready in PEND => //; destruct PEND as [j' [ARR' [READY' _]]].
-      feed (H_work_conserving _ t ARR').
-      { apply/andP; split=> [//|].
+      have WC : exists jo, scheduled_at sched jo t.
+      { apply: work_conserving_implies_scheduled_job => //.
+        apply/andP; split=> [//|].
         exact: not_scheduled_when_idle. }
-      move: (H_work_conserving) => [jo +]; apply/negP.
+      move: WC => [jo +]; apply/negP.
       exact: not_scheduled_when_idle.
     Qed.
 
@@ -310,9 +314,10 @@ Section ExistsBusyIntervalJLFP.
               - by rewrite /has_arrived ltnW.
               - by move: NCOMP; apply contra, completion_monotonic. }
             apply H_job_ready in PEND => //; destruct PEND as [j' [ARR' [READY' _]]].
-            feed (H_work_conserving _ t' ARR').
-            { by apply/andP; split => //; apply: not_scheduled_when_idle. }
-            exfalso; move: H_work_conserving => [j_other +]; apply/negP.
+            have WC : exists j_other, scheduled_at sched j_other t'.
+            { apply: work_conserving_implies_scheduled_job => //.
+              by apply/andP; split => //; apply: not_scheduled_when_idle. }
+            exfalso; move: WC => [j_other +]; apply/negP.
             exact: not_scheduled_when_idle. } }
         { exists jo.
           - apply arrived_between_implies_in_arrivals => //.

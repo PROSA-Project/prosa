@@ -1,7 +1,7 @@
 Require Import prosa.model.readiness.basic.
 Require Export prosa.model.task.sequentiality.
 Require Export prosa.model.priority.fifo.
-Require Export prosa.model.schedule.work_conserving.
+Require Export prosa.analysis.facts.model.work_conserving.
 Require Export prosa.analysis.definitions.priority_inversion.
 Require Export prosa.analysis.facts.priority.classes.
 Require Export prosa.analysis.facts.priority.sequential.
@@ -226,7 +226,7 @@ Section BasicLemmas.
       by eapply no_later_arrival_hep_job_is_scheduled with (j2 := j). }
     { move: SJA; rewrite scheduled_job_at_none => // NSCHED.
       have [j' SCHED']: exists j', scheduled_at sched j' t.
-      { apply: (H_work_conservation j t) => //.
+      { apply: work_conserving_implies_scheduled_job => //.
         apply/andP; split => //.
         rewrite H_basic_readiness /pending.
         apply/andP; split => //.
