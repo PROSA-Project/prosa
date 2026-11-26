@@ -23,10 +23,7 @@ Require Import prosa.analysis.facts.model.uniprocessor.
     [multiproc_job_on] below): lossless when each core is a uniprocessor, but
     lossy for a core that is itself a multiprocessor, which could schedule
     several jobs at once. We impose the requirement below as the hypothesis
-    [H_cores_are_uniprocessors]; lifting it is left to future work.
-
-    NB: For now, the definition serves only to document how this can be done;
-        it is not actually used anywhere in the library. *)
+    [H_cores_are_uniprocessors]; lifting it is left to future work. *)
 
 Section Schedule.
 

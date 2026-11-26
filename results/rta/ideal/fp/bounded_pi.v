@@ -247,7 +247,7 @@ Section AbstractRTAforFPwithArrivalCurves.
     { erewrite cumulative_i_thep_eq_service_of_othep => //;
         last by eauto 6 with basic_rt_facts.
       apply: leq_trans.
-      { apply service_of_jobs_le_workload; first apply ideal_proc_model_provides_unit_service.
+      { apply service_of_jobs_le_workload; first by apply: unit_service_model_implies_unit_service_schedule.
         by apply (valid_schedule_of_arrivals_implies_completed_jobs_dont_execute sched arr_seq). }
       { rewrite /workload_of_jobs /total_ohep_rbf /total_ohep_request_bound_function_FP.
         rewrite /another_task_hep_job /hep_job /fp_to_jlfp.

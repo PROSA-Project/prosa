@@ -191,15 +191,23 @@ Section ServiceAndCompletionFacts.
   (** Let [j] be any job that is to be scheduled. *)
   Variable j : Job.
 
-  (** Assume that a scheduled job receives exactly one time unit of service. *)
-  Hypothesis H_unit_service : unit_service_proc_model PState.
+  (** We first restate the unit-service property for a single job. *)
+  Section UnitServiceModel.
 
-  (** To simplify subsequent proofs, we restate the assumption
-      [H_unit_service] as a trivial corollary. *)
-  Lemma unit_service :
-    forall s,
-      service_in j s <= 1.
-  Proof. exact: H_unit_service. Qed.
+    (** Assume that the processor model provides unit service. *)
+    Hypothesis H_unit_service : unit_service_proc_model PState.
+
+    (** To simplify subsequent proofs, we restate the assumption
+        [H_unit_service] as a trivial corollary. *)
+    Lemma unit_service :
+      forall s,
+        service_in j s <= 1.
+    Proof. exact: H_unit_service. Qed.
+
+  End UnitServiceModel.
+
+  (** Assume that each job receives at most one unit of service per instant. *)
+  Hypothesis H_unit_service : unit_service_schedule sched.
 
   (** To begin with, we establish that the cumulative service never exceeds a
       job's total cost if service increases only by one at each step since
@@ -214,7 +222,7 @@ Section ServiceAndCompletionFacts.
     - rewrite not_scheduled_implies_no_service ?EQ ?addn0//.
       apply: completed_implies_not_scheduled => //.
       by rewrite /completed_by EQ.
-    - have: service_at sched j t <= 1 by exact: unit_service.
+    - have: service_at sched j t <= 1 by exact: H_unit_service.
       rewrite -(leq_add2l (service sched j t)) => /leq_trans; apply.
       by rewrite addn1.
   Qed.

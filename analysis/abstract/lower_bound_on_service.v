@@ -65,12 +65,12 @@ Section LowerBoundOnService.
       by rewrite // addn0; apply Workj; rewrite INT.
     Qed.
 
-    (** Also, note that under the unit-service processor model
+    (** Also, note that under the unit-service schedule
         assumption, the sum of service within the interval <<[t, t + δ)>>
         and the cumulative interference within the same interval
         is bounded by the length of the interval (i.e., [δ]).  *)
     Remark service_and_interference_bounded :
-      unit_service_proc_model PState ->
+      unit_service_schedule sched ->
       service_during sched j t (t + δ) + cumulative_interference j t (t + δ) <= δ.
     Proof.
       move => UNIT.

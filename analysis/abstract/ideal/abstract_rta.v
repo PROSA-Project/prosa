@@ -30,16 +30,16 @@ Section AbstractRTAIdeal.
   Context `{JobCost Job}.
   Context `{JobPreemptable Job}.
 
-  (** Consider any kind of uni-service ideal processor state model. *)
+  (** Consider any processor model that ensures ideal progress. *)
   Context `{PState : ProcessorState Job}.
   Hypothesis H_ideal_progress_proc_model : ideal_progress_proc_model PState.
-  Hypothesis H_unit_service_proc_model : unit_service_proc_model PState.
 
   (** Consider any arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
 
-  (** Next, consider any schedule ... *)
+  (** Next, consider any unit-service schedule ... *)
   Variable sched : schedule PState.
+  Hypothesis H_unit_service_schedule : unit_service_schedule sched.
 
   (** ... where jobs do not execute before their arrival nor after completion. *)
   Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.

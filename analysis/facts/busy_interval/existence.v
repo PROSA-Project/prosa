@@ -282,9 +282,9 @@ Section ExistsBusyIntervalJLFP.
       - exact: in_arrivals_implies_arrived_before.
     Qed.
 
-    (** Next, assume that the processor is an ideal-progress, unit-speed uniprocessor. *)
+    (** Next, assume a unit-service schedule on an ideal-progress uniprocessor. *)
     Hypothesis H_uni : uniprocessor_model PState.
-    Hypothesis H_unit : unit_service_proc_model PState.
+    Hypothesis H_unit : unit_service_schedule sched.
     Hypothesis H_progress : ideal_progress_proc_model PState.
 
     (** Under this assumption, we prove that the total service within a
@@ -296,7 +296,7 @@ Section ExistsBusyIntervalJLFP.
       rewrite -{3}[Δ](sum_of_ones t1) exchange_big //=.
       apply/eqP; rewrite eqn_leq; apply/andP; split.
       { rewrite leq_sum // => t' _.
-        have SCH := @service_of_jobs_le_1 _ _ _ _ sched predT (arrivals_between arr_seq 0 (t1 + Δ)).
+        have SCH := service_of_jobs_le_1 H_uni sched H_unit predT (arrivals_between arr_seq 0 (t1 + Δ)).
         by eapply leq_trans; [apply leqnn | apply SCH; eauto using arrivals_uniq with basic_rt_facts]. }
       { rewrite [in X in X <= _]big_nat_cond [in X in _ <= X]big_nat_cond //=
                 leq_sum // => t' /andP [/andP [LT GT] _].
@@ -412,10 +412,10 @@ Section ExistsBusyIntervalJLFP.
           interval eventually ends. *)
       Section UpperBound.
 
-        (** The following proofs assume that the processor is an ideal-progress,
-            unit-speed uniprocessor. *)
+        (** The following proofs assume a unit-service schedule on an
+            ideal-progress uniprocessor. *)
         Hypothesis H_uni : uniprocessor_model PState.
-        Hypothesis H_unit : unit_service_proc_model PState.
+        Hypothesis H_unit : unit_service_schedule sched.
         Hypothesis H_progress : ideal_progress_proc_model PState.
 
         (** Consider any busy interval prefix of job [j]. *)
@@ -596,10 +596,10 @@ Section ExistsBusyIntervalJLFP.
 
     End BoundingBusyInterval.
 
-    (** The following proofs assume that the processor is an ideal-progress,
-        unit-speed uniprocessor. *)
+    (** The following proofs assume a unit-service schedule on an
+        ideal-progress uniprocessor. *)
     Hypothesis H_uni : uniprocessor_model PState.
-    Hypothesis H_unit : unit_service_proc_model PState.
+    Hypothesis H_unit : unit_service_schedule sched.
     Hypothesis H_progress : ideal_progress_proc_model PState.
 
     (** In this section, we show that from a workload bound we can

@@ -385,9 +385,8 @@ Section InterferencePropertiesJLFP.
       total service of jobs with higher or equal priority. *)
   Section InstantiatedServiceEquivalences.
 
-    (** First, let us assume that the introduced processor model is
-          unit-service. *)
-    Hypothesis H_unit_service : unit_service_proc_model PState.
+    (** First, assume that the schedule provides unit service. *)
+    Hypothesis H_unit_service : unit_service_schedule sched.
 
     (** Consider any job [j]. *)
     Variable j : Job.

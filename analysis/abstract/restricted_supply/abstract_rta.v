@@ -281,7 +281,8 @@ Section AbstractRTARestrictedSupply.
     job_interference_is_bounded_by
       arr_seq sched tsk IBF_NP (relative_time_to_reach_rtct sched tsk IBF_P).
   Proof.
-    have USER : unit_service_proc_model PState by apply unit_supply_is_unit_service.
+    have USER : unit_service_schedule sched
+      by apply: unit_service_model_implies_unit_service_schedule.
     move=> t1 t2 Δ j ARR TSK BUSY LT NCOM F RT.
     have POS := incomplete_implies_positive_cost _ _ _ NCOM.
     move: (RT _ _ BUSY) (BUSY) => [FIX RTC] [[/andP [LE1 LE2] _] _].

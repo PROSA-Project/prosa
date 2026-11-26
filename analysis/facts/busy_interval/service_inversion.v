@@ -472,7 +472,7 @@ Section ServiceInversionIsBounded.
     Proof.
       move: (proj2 (H_valid_model_with_bounded_nonpreemptive_segments) jlp H_jlp_arrives) =>[_ EXPP].
       have T: 0 <= service sched jlp t1 <= job_cost jlp.
-      { by apply/andP; split=> [//|]; apply service_at_most_cost, unit_supply_is_unit_service => //. }
+      { by apply/andP; split=> [//|]; apply: service_at_most_cost. }
       by move: (EXPP (service sched jlp t1) T) => [pt [NEQ2 PP]]; exists pt.
     Qed.
 

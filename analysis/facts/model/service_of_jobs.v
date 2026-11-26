@@ -282,17 +282,16 @@ Section HEPService.
 End HEPService.
 
 (** In this section, we prove some properties about service
-    of sets of jobs for unit-service processor models. *)
-Section UnitServiceModelLemmas.
+    of sets of jobs in unit-service schedules. *)
+Section UnitServiceLemmas.
 
   (** Consider any type of jobs. *)
   Context {Job : JobType}.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
-  (** Consider any kind of unit-service processor state model. *)
+  (** Consider any kind of processor state model. *)
   Context {PState : ProcessorState Job}.
-  Hypothesis H_unit_service_proc_model : unit_service_proc_model PState.
 
   (** Consider any arrival sequence with consistent arrivals. *)
   Variable arr_seq : arrival_sequence Job.
@@ -300,6 +299,7 @@ Section UnitServiceModelLemmas.
 
   (** Next, consider any unit-service schedule ... *)
   Variable sched : schedule PState.
+  Hypothesis H_unit_service_schedule : unit_service_schedule sched.
 
   (** ... where jobs do not execute before their arrival or after completion. *)
   Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
@@ -414,20 +414,19 @@ Section UnitServiceModelLemmas.
 
   End WorkloadServiceAndCompletion.
 
-End UnitServiceModelLemmas.
+End UnitServiceLemmas.
 
 (** In this section, we prove some properties about service
-    of sets of jobs for unit-service uniprocessor models. *)
-Section UnitServiceUniProcessorModelLemmas.
+    of sets of jobs in unit-service uniprocessor schedules. *)
+Section UnitServiceUniProcessorLemmas.
 
   (** Consider any type of jobs. *)
   Context {Job : JobType}.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
-  (** Consider any kind of unit-service uniprocessor state model. *)
+  (** Consider any kind of uniprocessor state model. *)
   Context {PState : ProcessorState Job}.
-  Hypothesis H_unit_service_proc_model : unit_service_proc_model PState.
   Hypothesis H_uniprocessor_model : uniprocessor_model PState.
 
   (** Consider any arrival sequence with consistent arrivals. *)
@@ -436,6 +435,7 @@ Section UnitServiceUniProcessorModelLemmas.
 
   (** Next, consider any unit-service uniprocessor schedule ... *)
   Variable sched : schedule PState.
+  Hypothesis H_unit_service_schedule : unit_service_schedule sched.
 
   (** ... where jobs do not execute before their arrival or after completion. *)
   Hypothesis H_jobs_must_arrive_to_execute : jobs_must_arrive_to_execute sched.
@@ -463,7 +463,7 @@ Section UnitServiceUniProcessorModelLemmas.
       - by rewrite big_nil.
       - feed IHjs; first by move: uniq_js; rewrite cons_uniq => /andP [_ U].
         rewrite big_cons.
-        destruct (service_is_zero_or_one H_unit_service_proc_model  sched j t) as [Z | O].
+        destruct (service_is_zero_or_one sched H_unit_service_schedule j t) as [Z | O].
         + by rewrite Z (leqRW IHjs).
         + have -> : \sum_(j <- js) service_in j (sched t) = 0; last by rewrite O.
           have POS: service_at sched j t > 0 by rewrite O.
@@ -517,16 +517,16 @@ Section UnitServiceUniProcessorModelLemmas.
       ideal progress. *)
   Section IdealProgress.
 
-    (** Suppose we have an ideal unit-speed processor. *)
+    (** Suppose the processor model also ensures ideal progress. *)
     Hypothesis H_ideal_progress_model : ideal_progress_proc_model PState.
 
     (** Let [js] denote any set of jobs. *)
     Variable js : seq Job.
     Hypothesis H_no_duplicate_jobs : uniq js.
 
-    (** On a unit-speed processor, if we know that a job in the given set [js]
-        is scheduled, then the total service accrued by [js] at this point in
-        time increases by exactly one time unit. *)
+    (** If a job in the given set [js] is scheduled, then the total service
+        accrued by [js] at this point in time increases by exactly one time
+        unit, since the schedule provides unit service and ideal progress. *)
     Lemma service_of_jobs_at_scheduled1 :
       forall t,
         (exists j, j \in js /\ scheduled_at sched j t /\ P j) ->
@@ -557,9 +557,8 @@ Section UnitServiceUniProcessorModelLemmas.
 
     (** When considering the amount of service accrued by a set of jobs during
         some interval, if we know that at each point some job from the set is
-        scheduled, then the total amount of service accrued (on a unit-speed
-        processor) in total by the set of jobs is equal to the length of the
-        interval. *)
+        scheduled, then the total amount of service accrued by the set of jobs
+        is equal to the length of the interval. *)
     Lemma service_of_jobs_always_scheduled :
       forall  t1 t2,
         (forall t, t1 <= t < t2 -> exists j, j \in js /\ scheduled_at sched j t /\ P j) ->
@@ -654,7 +653,7 @@ Section UnitServiceUniProcessorModelLemmas.
 
   End PredServedEqService.
 
-End UnitServiceUniProcessorModelLemmas.
+End UnitServiceUniProcessorLemmas.
 
 (** In this section, we establish a fact about the service received by
     sets of jobs in the presence of idle times on a fully-consuming

@@ -58,9 +58,10 @@ Section PriorityInversionIsBounded.
       with lower priority. *)
   Variable blocking_bound : duration -> duration.
 
-  (** The following argument assumes an ideal uniprocessor. *)
+  (** The following argument assumes a unit-service schedule on an
+      ideal-progress uniprocessor. *)
   Hypothesis H_uni : uniprocessor_model PState.
-  Hypothesis H_unit : unit_service_proc_model PState.
+  Hypothesis H_unit : unit_service_schedule sched.
   Hypothesis H_progress : ideal_progress_proc_model PState.
 
   (** We show that, if the maximum length of a priority inversion of a given job [j]

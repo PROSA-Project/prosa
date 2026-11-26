@@ -557,7 +557,7 @@ Section SimulationInterval.
       + rewrite subn_gt0; exact: leq_ltn_trans LOW BEFORE.
     - apply: leq_trans; first exact: workload_nondecreasing_after_hyperperiod_shift.
       rewrite /total_workload_between /total_workload
-        (all_jobs_have_completed_impl_workload_eq_service _ arr_seq _ sched _ _
+        (all_jobs_have_completed_impl_workload_eq_service arr_seq _ sched _ _ _
           predT _ _ (t + hyperperiod ts)) //.
       + move=> j' /[dup] /(in_arrivals_implies_arrived arr_seq j' _ _) ARR'
           /(job_arrival_between arr_seq H_valid_arrival_sequence.1) /andP [_ BEFORE'] _.

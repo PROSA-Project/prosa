@@ -29,8 +29,8 @@ Section FullyNonPreemptiveModel.
 
   (** Next, consider any non-preemptive unit-service schedule of the arrival sequence ... *)
   Context {PState : ProcessorState Job}.
-  Hypothesis H_unit_service : unit_service_proc_model PState.
   Variable sched : schedule PState.
+  Hypothesis H_unit_service : unit_service_schedule sched.
   Hypothesis H_nonpreemptive_sched : nonpreemptive_schedule  sched.
 
   (** ... where completed jobs do not execute. *)

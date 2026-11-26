@@ -32,18 +32,18 @@ Section Sequential_Abstract_RTA.
   Context `{JobCost Job}.
   Context `{JobPreemptable Job}.
 
-  (** Consider any kind of ideal uni-processor state model. *)
+  (** Consider any uniprocessor model that ensures ideal progress. *)
   Context `{PState : ProcessorState Job}.
   Hypothesis H_uniprocessor_proc_model : uniprocessor_model PState.
-  Hypothesis H_unit_service_proc_model : unit_service_proc_model PState.
   Hypothesis H_ideal_progress_proc_model : ideal_progress_proc_model PState.
 
   (** Consider any valid arrival sequence with consistent, non-duplicate arrivals...*)
   Variable arr_seq : arrival_sequence Job.
   Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
-  (** ... and any ideal schedule of this arrival sequence ... *)
+  (** ... and any unit-service schedule of this arrival sequence ... *)
   Variable sched : schedule PState.
+  Hypothesis H_unit_service_schedule : unit_service_schedule sched.
   Hypothesis H_jobs_come_from_arrival_sequence : jobs_come_from_arrival_sequence sched arr_seq.
 
   (** ... where jobs do not execute before their arrival nor after completion. *)

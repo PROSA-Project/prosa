@@ -314,10 +314,10 @@ Section SwappedScheduleProperties.
 
   (** From the above service bound, we conclude that, if completed jobs don't
       execute in the original schedule, then that's still the case after the
-      swap, assuming an ideal unit-service model (i.e., scheduled jobs receive
-      exactly one unit of service). *)
+      swap, assuming unit service in the original schedule and an
+      ideal-progress processor model. *)
   Lemma swapped_completed_jobs_dont_execute :
-    unit_service_proc_model PState ->
+    unit_service_schedule sched ->
     ideal_progress_proc_model PState ->
     completed_jobs_dont_execute sched ->
     completed_jobs_dont_execute sched'.

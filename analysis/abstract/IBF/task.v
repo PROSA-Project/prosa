@@ -93,17 +93,17 @@ Section TaskIBFtoJobIBF.
   Context `{JobArrival Job}.
   Context {jc : JobCost Job}.
 
-  (** Consider any kind of ideal uni-processor state model. *)
+  (** Consider any kind of uniprocessor state model. *)
   Context `{PState : ProcessorState Job}.
   Hypothesis H_uniprocessor_proc_model : uniprocessor_model PState.
-  Hypothesis H_unit_service_proc_model : unit_service_proc_model PState.
 
   (** Consider any valid arrival sequence with consistent, non-duplicate arrivals...*)
   Variable arr_seq : arrival_sequence Job.
   Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
-  (** ... and any ideal schedule of this arrival sequence ... *)
+  (** ... and any unit-service schedule of this arrival sequence ... *)
   Variable sched : schedule PState.
+  Hypothesis H_unit_service_schedule : unit_service_schedule sched.
   Hypothesis H_jobs_come_from_arrival_sequence : jobs_come_from_arrival_sequence sched arr_seq.
 
   (** ... where jobs do not execute before their arrival nor after completion. *)
@@ -372,7 +372,7 @@ Section TaskIBFtoJobIBF.
         Proof.
           rewrite /task_interference /cond_interference.
           have SERVj: service_at sched j t = 0; last rewrite SERVj.
-          { have [] := service_is_zero_or_one _ sched j t => // => SERVj.
+          { have [] := service_is_zero_or_one sched _ j t => // => SERVj.
             apply: not_scheduled_implies_no_service; apply/negP => SCHED.
             have EQ : j' = j by apply: uniprocessor_scheduled_at_unique.
             by subst j';  move: H_serv SERVj => ->.
@@ -404,7 +404,7 @@ Section TaskIBFtoJobIBF.
         Proof.
           have NEQT: t1 <= t < t2
             by move: H_t_in_interval => /andP [NEQ1 NEQ2]; apply/andP; split; last apply ltn_trans with (t1 + x).
-          have [] := service_is_zero_or_one _ sched j t => // => SERVj.
+          have [] := service_is_zero_or_one sched _ j t => // => SERVj.
           { rewrite SERVj.
             have ->: interference j t = true; last by done.
             { move: (H_work_conserving j t1 t2 t H_j_arrives H_job_cost_positive (fst H_busy_interval) NEQT) => [Hn _].
@@ -471,7 +471,7 @@ Section TaskIBFtoJobIBF.
           have ARRs: arrives_in arr_seq s by done.
           have [TSKEQ|TSKNEQ] := boolP (job_of_task tsk s); last first.
           { exact: interference_plus_sched_le_serv_of_task_plus_task_interference_task. }
-          { have [] := service_is_zero_or_one _ sched s t => // => SERVj.
+          { have [] := service_is_zero_or_one sched _ s t => // => SERVj.
             { exact: interference_plus_sched_le_serv_of_task_plus_task_interference_job. }
             { exact: interference_plus_sched_le_serv_of_task_plus_task_interference_j. }
           }

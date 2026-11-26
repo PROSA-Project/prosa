@@ -166,8 +166,8 @@ Section BusyIntervalExistence.
       no_carry_in arr_seq sched t ->
       blackout_during sched t (t + Δ) + total_workload_between arr_seq t (t + Δ) <= Δ.
 
-  (** In the following, we also require a unit-speed processor. *)
-  Hypothesis H_unit_service_proc_model : unit_service_proc_model PState.
+  (** In the following, we also require a unit-service schedule. *)
+  Hypothesis H_unit_service_schedule : unit_service_schedule sched.
 
   (** ** Existence of a No-Carry-In Instant *)
 
@@ -261,7 +261,7 @@ Section BusyIntervalExistence.
         last exact: workload_eq_service_impl_all_jobs_have_completed.
       have CONSIST: consistent_arrival_times arr_seq by [].
       have COMPL := all_jobs_have_completed_impl_workload_eq_service
-                      _ arr_seq CONSIST sched
+                      arr_seq CONSIST sched _
                       H_jobs_must_arrive_to_execute
                       H_completed_jobs_dont_execute
                       predT 0 t t.

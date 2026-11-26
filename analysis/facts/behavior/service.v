@@ -1,5 +1,6 @@
 Require Export prosa.util.all.
 Require Export prosa.behavior.all.
+Require Export prosa.model.schedule.service.
 Require Export prosa.analysis.definitions.schedule_prefix.
 Require Export prosa.analysis.facts.behavior.supply.
 Require Export prosa.analysis.facts.model.scheduled.
@@ -130,26 +131,37 @@ Section UnitService.
   Context {Job : JobType}.
   Context {PState : ProcessorState Job}.
 
-  (** Let's consider a unit-service model ... *)
-  Hypothesis H_unit_service : unit_service_proc_model PState.
-
-  (** ... and a given schedule. *)
+  (** Consider any schedule. *)
   Variable sched : schedule PState.
+
+  (** First, we show that a unit-service processor model provides unit service
+      in any schedule. *)
+  Lemma unit_service_model_implies_unit_service_schedule :
+    unit_service_proc_model PState -> unit_service_schedule sched.
+  Proof. by move=> UNIT j t; apply: UNIT. Qed.
+
+  (** The same holds for unit-supply models, since a job's service cannot
+      exceed the processor's supply. *)
+  Corollary unit_supply_model_implies_unit_service_schedule :
+    unit_supply_proc_model PState -> unit_service_schedule sched.
+  Proof.
+    move=> UNIT; apply: unit_service_model_implies_unit_service_schedule.
+    exact: unit_supply_is_unit_service.
+  Qed.
+
+  (** For the following bounds, assume that the schedule provides unit service. *)
+  Hypothesis H_unit_service : unit_service_schedule sched.
 
   (** Let [j] be any job that is to be scheduled. *)
   Variable j : Job.
 
-  (** First, we prove that the instantaneous service cannot be greater than 1, ... *)
-  Lemma service_at_most_one :
-    forall t, service_at sched j t <= 1.
-  Proof. by rewrite /service_at. Qed.
-
-  (** ... which implies that the instantaneous service always equals 0 or 1.  *)
+  (** First, we show that the instantaneous service received by [j] is
+      either 0 or 1. *)
   Corollary service_is_zero_or_one :
     forall t, service_at sched j t = 0 \/ service_at sched j t = 1.
   Proof.
     move=> t.
-    by case: service_at (service_at_most_one t) => [|[|//]] _; [left|right].
+    by case: service_at (H_unit_service j t) => [|[|//]] _; [left|right].
   Qed.
 
   (** Next we prove that the cumulative service received by job [j] in
@@ -158,7 +170,7 @@ Section UnitService.
     forall t delta, service_during sched j t (t + delta) <= delta.
   Proof.
     move=> t delta; rewrite -[X in _ <= X](sum_of_ones t).
-    apply: leq_sum => t' _; exact: service_at_most_one.
+    apply: leq_sum => t' _; exact: H_unit_service.
   Qed.
 
   (** Conversely, we prove that if the cumulative service received by
@@ -181,7 +193,7 @@ Section UnitService.
       move=> t0 t1.
       have [LEQ|LT]:= leqP t0 t1; last by rewrite service_during_geq; lia.
       rewrite addn1 -service_during_last_plus_before // leq_add2l.
-      exact: service_at_most_one.
+      exact: H_unit_service.
     Qed.
 
     (** ... and restate the same observation in terms of [service]. *)
@@ -470,8 +482,8 @@ Section RelationToScheduled.
       by move=> [t' ?]; apply: scheduled_implies_cumulative_service; exists t'.
     Qed.
 
-    (** Furthermore, suppose the processor is also a unit-speed processor. *)
-    Hypothesis H_unit : unit_service_proc_model PState.
+    (** Furthermore, suppose that the schedule provides unit service. *)
+    Hypothesis H_unit : unit_service_schedule sched.
 
     (** Then a scheduled job receives exactly one unit of service. *)
     Lemma unit_service_at1 :
@@ -479,7 +491,7 @@ Section RelationToScheduled.
         scheduled_at sched j t -> service_at sched j t = 1.
     Proof.
       move=> t SCHED.
-      case: (service_is_zero_or_one _ sched j t) => // ZERO.
+      case: (service_is_zero_or_one sched _ j t) => // ZERO.
       by move: ZERO; rewrite -no_service_not_scheduled => /negP.
     Qed.
 
@@ -760,7 +772,7 @@ Section IncrementalService.
   (** ... and any unit-service schedule. *)
   Context {PState : ProcessorState Job}.
   Variable sched : schedule PState.
-  Hypothesis H_unit_service : unit_service_proc_model PState.
+  Hypothesis H_unit_service : unit_service_schedule sched.
 
   (** We prove that if in some time interval <<[t1,t2)>> a job [j] receives [k]
       units of service, then there exists a time instant <<t ∈ [t1,t2)>> such
@@ -791,7 +803,7 @@ Section IncrementalService.
       have: service_during sched j t'.-1 t2 >= 2 by lia.
       rewrite -service_during_first_plus_later; first by lia.
       move: (IN') => /andP [LE' _]; rewrite (ltn_predK LE').
-      by case: (service_is_zero_or_one _ sched j t'.-1) =>  [//|->|->]; try lia. }
+      by case: (service_is_zero_or_one sched _ j t'.-1) =>  [//|->|->]; try lia. }
     have [t''' /andP [IN''' SCHED'''] MIN] := ex_minnP WITNESS.
     exists t'''; repeat split; [by lia|by apply: service_at_implies_scheduled_at|].
     have ->:  service_during sched j t1 t''' = service_during sched j t1 t'.
@@ -809,7 +821,7 @@ Section IncrementalService.
     have BELOW: service_during sched j t1 t'.-1 <= k
       by rewrite leqNgt; apply (LIMIT t'.-1); lia.
     have: service_at sched j t'.-1 > 1 by lia.
-    have: service_at sched j t'.-1 <= 1 by apply/service_at_most_one.
+    have: service_at sched j t'.-1 <= 1 by exact: H_unit_service.
     by lia.
   Qed.
 
@@ -906,5 +918,7 @@ End ServiceInTwoSchedules.
   (** We add some facts into the "Hint Database" basic_rt_facts, so
       Rocq will be able to apply them automatically where needed. *)
 Global Hint Resolve
+       unit_service_model_implies_unit_service_schedule
+       unit_supply_model_implies_unit_service_schedule
        served_at_and_receives_service_consistent
   : basic_rt_facts.

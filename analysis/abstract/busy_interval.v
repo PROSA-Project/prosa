@@ -171,9 +171,8 @@ Section LemmasAboutAbstractBusyInterval.
     exact: abstract_busy_interval_prefix_job_arrival.
   Qed.
 
-  (** Next, let us assume that the introduced processor model is
-      unit-supply. *)
-  Hypothesis H_unit_service_proc_model : unit_service_proc_model PState.
+  (** Next, assume that the schedule provides unit service. *)
+  Hypothesis H_unit_service_schedule : unit_service_schedule sched.
 
   (** Under this assumption, the sum of the total service during the
       time interval <<[t1, t1 + Δ)>> and the cumulative interference
@@ -192,14 +191,13 @@ Section LemmasAboutAbstractBusyInterval.
     { by apply/andP; split; lia. }
     rewrite /cond_interference //=; move: Workj; case: (interference j t) => Workj.
     - by rewrite addn1 ltnS; move_neq_up NE; apply Workj.
-    - by rewrite addn0; apply: H_unit_service_proc_model.
+    - by rewrite addn0; apply: H_unit_service_schedule.
   Qed.
 
 End LemmasAboutAbstractBusyInterval.
 
 (** In the following section, we derive a sufficient condition for the
-    existence of abstract busy intervals for unit-service
-    processors. *)
+    existence of abstract busy intervals in unit-service schedules. *)
 Section AbstractBusyIntervalExists.
 
   (** Consider any type of tasks ... *)
@@ -211,9 +209,8 @@ Section AbstractBusyIntervalExists.
   Context `{JobArrival Job}.
   Context `{JobCost Job}.
 
-  (** Consider any kind of unit-service processor model. *)
+  (** Consider any kind of processor model. *)
   Context {PState : ProcessorState Job}.
-  Hypothesis H_unit_service_proc_model : unit_service_proc_model PState.
 
   (** Assume we are provided with abstract functions for interference
       and interfering workload ... *)
@@ -231,9 +228,10 @@ Section AbstractBusyIntervalExists.
   (** Consider an arbitrary task [tsk]. *)
   Variable tsk : Task.
 
-  (** Next, consider any work-conserving (in the abstract sense)
-      schedule of this arrival sequence ... *)
+  (** Next, consider any unit-service schedule of this arrival sequence
+      that is work-conserving in the abstract sense ... *)
   Variable sched : schedule PState.
+  Hypothesis H_unit_service_schedule : unit_service_schedule sched.
   Hypothesis H_work_conserving : work_conserving arr_seq sched.
 
   (** ... where jobs do not execute before their arrival or after completion. *)

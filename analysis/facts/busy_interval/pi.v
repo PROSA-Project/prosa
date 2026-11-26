@@ -441,7 +441,7 @@ Section PriorityInversionIsBounded.
       End Case2.
 
       (** The following argument requires a unit-service assumption. *)
-      Hypothesis H_unit : unit_service_proc_model PState.
+      Hypothesis H_unit : unit_service_schedule sched.
 
       (** (3) Case when a job with lower priority is scheduled at time [t1]. *)
       Section Case3.
@@ -619,7 +619,7 @@ Section PriorityInversionIsBounded.
 
     (** As Case 3 depends on unit-service and ideal-progress assumptions, we
         require the same here. *)
-    Hypothesis H_unit : unit_service_proc_model PState.
+    Hypothesis H_unit : unit_service_schedule sched.
     Hypothesis H_progress : ideal_progress_proc_model PState.
 
     (** By doing the case analysis, we show that indeed there is a
