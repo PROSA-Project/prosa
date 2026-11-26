@@ -1,5 +1,5 @@
 Require Import prosa.analysis.facts.readiness.basic.
-Require Export prosa.model.composite.valid_task_arrival_sequence.
+Require Export prosa.model.composite.generalized_sporadic.
 Require Export prosa.analysis.facts.preemption.rtc_threshold.limited.
 Require Export prosa.analysis.abstract.restricted_supply.task_intra_interference_bound.
 Require Export prosa.analysis.abstract.restricted_supply.bounded_bi.jlfp.
@@ -74,7 +74,7 @@ Section RTAforFIFOModelwithArrivalCurves.
       every job stems from a task in [ts], and the number of arrivals respects
       each task's [max_arrivals] bound. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_task_arrival_sequence : valid_task_arrival_sequence ts arr_seq.
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** We assume that [tsk] is described by a valid task _run-to-completion
       threshold_. That is, there exists a task parameter [task_rtct] such that
@@ -175,8 +175,6 @@ Section RTAforFIFOModelwithArrivalCurves.
     have VBSBF : valid_busy_sbf arr_seq sched tsk (prm_sbf Π γ).
     { by apply: valid_pred_sbf_switch_predicate; last apply prm_sbf_valid. }
     have US : unit_supply_bound_function (prm_sbf Π γ) by exact: prm_sbf_unit.
-    have POStsk: 0 < task_cost tsk
-      by move: TSKs => /eqP <-; apply: leq_trans; [apply POS | apply H_valid_task_arrival_sequence].
     eapply uniprocessor_response_time_bound_restricted_supply
       with (L := L) (intra_IBF := fun A Δ => (\sum_(tsko <- ts) task_request_bound_function tsko (A + ε)) - task_cost tsk) => //.
     - exact: instantiated_i_and_w_are_coherent_with_schedule.
@@ -203,7 +201,6 @@ Section RTAforFIFOModelwithArrivalCurves.
         apply instantiated_busy_interval_equivalent_busy_interval => //.
     - apply: soln_abstract_response_time_recurrence => //.
       + by exact: prm_sbf_monotone.
-      + by apply: non_pathological_max_arrivals =>//; apply H_valid_task_arrival_sequence.
   Qed.
 
 End RTAforFIFOModelwithArrivalCurves.

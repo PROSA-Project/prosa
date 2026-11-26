@@ -5,7 +5,7 @@ Require Export prosa.analysis.abstract.restricted_supply.search_space.fp.
 Require Export prosa.analysis.facts.preemption.task.nonpreemptive.
 Require Export prosa.analysis.facts.preemption.rtc_threshold.nonpreemptive.
 Require Export prosa.analysis.facts.model.exceedance.SBF.
-Require Export prosa.model.composite.valid_task_arrival_sequence.
+Require Export prosa.model.composite.generalized_sporadic.
 
 (** * Exceedance-Aware RTA for Fully Non-Preemptive Fixed-Priority Uniprocessor Scheduling *)
 
@@ -33,11 +33,11 @@ Section RTA.
   #[local] Existing Instance fully_nonpreemptive_task_model.
   #[local] Existing Instance fully_nonpreemptive_rtc_threshold.
 
-  (** We assume we are given a task set, with valid arrival curves for each task
-      in the task set, and that all jobs in the arrival sequence stem from tasks
-      in the given task set. *)
+  (** Consider the task set under analysis, ... *)
   Variable ts : seq Task.
-  Hypothesis H_valid_task_arrival_sequence : valid_task_arrival_sequence ts arr_seq.
+
+  (** ... which we assume to follow the generalized sporadic task model. *)
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** Assume we have a valid, nonpreemptive, and work-conserving schedule. *)
   Variable sched : schedule (exceedance_proc_state Job).
@@ -129,13 +129,12 @@ Section RTA.
       by apply instantiated_busy_interval_prefix_equivalent_busy_interval_prefix.
     - apply: eps_sbf_is_unit.
     - apply: instantiated_task_intra_interference_is_bounded; eauto 1 => //; first last.
-      + by apply athep_workload_le_total_ohep_rbf; eauto 5 with basic_rt_facts.
+      + by apply: athep_workload_le_total_ohep_rbf.
       + apply: service_inversion_is_bounded => // => jo t1 t2 ARRo TSKo BUSYo.
         unshelve rewrite (leqRW (nonpreemptive_segments_bounded_by_blocking _ _ _ _ _ _ _ _ _)) => //.
         by instantiate (1 := fun _ => blocking_bound ts tsk).
     -  move => A SP; move: (SOL A) => [].
        + apply: search_space_sub => //; first lia.
-         by apply: non_pathological_max_arrivals =>//; apply H_valid_task_arrival_sequence.
       + move => F [FIX1 FIX2]; exists F; split => //; try lia.
         move: FIX1 FIX2.
         rewrite /task_intra_IBF /fully_nonpreemptive_rtc_threshold /task_rtct /constant.

@@ -1,3 +1,4 @@
+Require Export prosa.model.composite.generalized_sporadic.
 Require Export prosa.analysis.facts.busy_interval.pi_bound.
 Require Export prosa.results.rta.ideal.fp.bounded_pi.
 Require Export prosa.model.schedule.work_conserving.
@@ -37,9 +38,8 @@ Section RTAforFPwithBoundedNonpreemptiveSegmentsWithArrivalCurves.
   Hypothesis H_priority_is_reflexive : reflexive_task_priorities FP.
   Hypothesis H_priority_is_transitive : transitive_task_priorities FP.
 
-  (** Consider any arrival sequence with consistent, non-duplicate arrivals. *)
+  (** Consider an arbitrary job arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
   (** Next, consider any valid ideal uniprocessor schedule of this arrival sequence, ... *)
   Variable sched : schedule (ideal.processor_state Job).
@@ -68,23 +68,12 @@ Section RTAforFPwithBoundedNonpreemptiveSegmentsWithArrivalCurves.
       same task execute in the order of their arrival. *)
   Hypothesis H_sequential_tasks : sequential_tasks arr_seq sched.
 
-  (** Consider an arbitrary task set ts, ... *)
-  Variable ts : list Task.
+  (** Consider the task set under analysis. *)
+  Variable ts : seq Task.
 
-  (** ... assume that all jobs come from the task set, ... *)
-  Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
-
-  (** ... and the cost of a job cannot be larger than the task cost. *)
-  Hypothesis H_valid_job_cost :
-    arrivals_have_valid_job_costs arr_seq.
-
-  (** Let max_arrivals be a family of valid arrival curves, i.e., for
-      any task [tsk] in [ts], [max_arrivals tsk] is (1) an arrival bound of
-      [tsk], and (2) it is a monotonic function that equals 0 for the
-      empty interval delta = 0. *)
+  (** We assume that the tasks in [ts] follow the generalized sporadic task model. *)
   Context `{MaxArrivals Task}.
-  Hypothesis H_valid_arrival_curve : valid_taskset_arrival_curve ts max_arrivals.
-  Hypothesis H_is_arrival_curve : taskset_respects_max_arrivals arr_seq ts.
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** Let [tsk] be any task in ts that is to be analyzed. *)
   Variable tsk : Task.
@@ -120,7 +109,7 @@ Section RTAforFPwithBoundedNonpreemptiveSegmentsWithArrivalCurves.
       busy_interval_prefix arr_seq sched j t1 t2 ->
       max_lp_nonpreemptive_segment arr_seq j t1 <= blocking_bound ts tsk.
   Proof.
-    move=> j t1 t2 ARR TSK BUSY; move: TSK => /eqP TSK.
+    move=> j t1 t2 ARR /eqP TSK BUSY.
     rewrite /blocking_bound /max_lp_nonpreemptive_segment.
     apply: leq_trans; first exact: max_np_job_segment_bounded_by_max_np_task_segment.
     apply: (@leq_trans (\max_(j_lp <- arrivals_between arr_seq 0 t1
@@ -132,8 +121,8 @@ Section RTAforFPwithBoundedNonpreemptiveSegmentsWithArrivalCurves.
     { apply /bigmax_leqP_seq => j' JINB /andP[NOTHEP POS].
       apply: (leq_bigmax_seq (job_task j'));
         last by done.
-      apply: H_all_jobs_from_taskset.
-      by apply: in_arrivals_implies_arrived (JINB). }
+      have FROM : all_jobs_from_taskset arr_seq ts by done.
+      apply: FROM; exact: in_arrivals_implies_arrived. }
   Qed.
 
   (** Using the above lemma, we prove that the priority inversion of the task

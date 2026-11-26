@@ -1,3 +1,4 @@
+Require Export prosa.model.composite.generalized_sporadic.
 Require Import prosa.model.readiness.basic.
 Require Import prosa.analysis.facts.priority.fifo.
 Require Export prosa.analysis.facts.priority.fifo_ahep_bound.
@@ -59,36 +60,23 @@ Section AbstractRTAforFIFOwithArrivalCurves.
 
   (** *** The Job Arrival Sequence *)
 
-  (** Consider any arrival sequence [arr_seq] with consistent, non-duplicate arrivals. *)
+  (** Consider an arbitrary job arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
-  (** *** Absence of Self-Suspensions and WCET Compliance *)
+  (** *** Absence of Self-Suspensions *)
 
   (** We assume the classic (i.e., Liu & Layland) model of readiness without
       jitter or self-suspensions, wherein [pending] jobs are always ready. *)
   Context {RM : JobReady Job (ideal.processor_state Job)}.
   Hypothesis H_basic_readiness : basic_readiness RM.
 
-  (** We further require that a job's cost cannot exceed its task's stated
-      WCET. *)
-  Hypothesis H_valid_job_cost : arrivals_have_valid_job_costs arr_seq.
-
   (** *** The Task Set *)
 
-  (** We consider an arbitrary task set [ts]... *)
+  (** Consider the task set under analysis, ... *)
   Variable ts : seq Task.
 
-  (** ... and assume that all jobs stem from tasks in this task set. *)
-  Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
-
-  (** Furthermore, we assume that [max_arrivals] is a family of valid arrival
-      curves that constrain the arrival sequence [arr_seq], i.e., for any task
-      [tsk] in [ts], [max_arrivals tsk] is (1) an arrival bound of [tsk], and ... *)
-  Hypothesis H_is_arrival_curve : taskset_respects_max_arrivals arr_seq ts.
-
-  (** ... (2) a monotonic function that equals 0 for the empty interval [delta = 0]. *)
-  Hypothesis H_valid_arrival_curve : valid_taskset_arrival_curve ts max_arrivals.
+  (** ... which we assume to follow the generalized sporadic task model. *)
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** *** The Task Under Analysis *)
 
@@ -173,7 +161,8 @@ Section AbstractRTAforFIFOwithArrivalCurves.
       lemma immediately allows us to conclude that the schedule is
       work-conserving in the abstract sense with respect to [interference] and
       [interfering_workload]. *)
-  Fact abstractly_work_conserving : work_conserving_ab.
+  Fact abstractly_work_conserving :
+    work_conserving_ab.
   Proof. exact: instantiated_i_and_w_are_coherent_with_schedule. Qed.
 
   (** The preceding fact [abstractly_work_conserving] corresponds to Lemma 1 in
@@ -206,7 +195,8 @@ Section AbstractRTAforFIFOwithArrivalCurves.
       general lemma, namely [instantiated_busy_intervals_are_bounded] in this
       case, due to the choice to reuse the existing JLFP definitions of
       [interference] and [interfering_workload]. *)
-  Fact busy_windows_are_bounded : busy_windows_are_bounded_by L.
+  Fact busy_windows_are_bounded :
+    busy_windows_are_bounded_by L.
   Proof. exact: instantiated_busy_intervals_are_bounded. Qed.
 
   (** The preceding fact [busy_windows_are_bounded] corresponds to Lemma 2 in the
@@ -351,7 +341,8 @@ Section AbstractRTAforFIFOwithArrivalCurves.
     (** ... we prove that [A] is also in the concrete search space. In other
         words, we prove that the abstract search space is a subset of the
         concrete search space. *)
-    Lemma search_space_refinement : is_in_concrete_search_space A.
+    Lemma search_space_refinement :
+      is_in_concrete_search_space A.
     Proof.
       move: H_in_abstract => [INSP | [/andP [POSA LTL] [x [LTx INSP2]]]].
       { subst A.

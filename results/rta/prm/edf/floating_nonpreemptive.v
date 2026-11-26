@@ -1,5 +1,5 @@
 Require Import prosa.analysis.facts.readiness.basic.
-Require Export prosa.model.composite.valid_task_arrival_sequence.
+Require Export prosa.model.composite.generalized_sporadic.
 Require Export prosa.analysis.facts.preemption.rtc_threshold.floating.
 Require Export prosa.analysis.abstract.restricted_supply.task_intra_interference_bound.
 Require Export prosa.analysis.abstract.restricted_supply.bounded_bi.edf.
@@ -81,7 +81,7 @@ Section RTAforFloatingEDFModelwithArrivalCurves.
       every job stems from a task in [ts], and the number of arrivals respects
       each task's [max_arrivals] bound. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_task_arrival_sequence : valid_task_arrival_sequence ts arr_seq.
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** Assume a model with floating non-preemptive regions. I.e., for each task
       only the length of the maximal non-preemptive segment is known and each
@@ -182,8 +182,6 @@ Section RTAforFloatingEDFModelwithArrivalCurves.
     have VBSBF : valid_busy_sbf arr_seq sched tsk (prm_sbf Π γ).
     { by apply: valid_pred_sbf_switch_predicate; last apply prm_sbf_valid. }
     have US : unit_supply_bound_function (prm_sbf Π γ) by exact: prm_sbf_unit.
-    have POStsk: 0 < task_cost tsk
-      by move: TSKs => /eqP <-; apply: leq_trans; [apply POS | apply H_valid_task_arrival_sequence].
     eapply uniprocessor_response_time_bound_restricted_supply_seq with (L := L) (SBF := prm_sbf Π γ) => //.
     - exact: instantiated_i_and_w_are_coherent_with_schedule.
     - exact: EDF_policy_implies_sequential_tasks.
@@ -199,7 +197,6 @@ Section RTAforFloatingEDFModelwithArrivalCurves.
         by apply: nonpreemptive_segments_bounded_by_blocking => //.
     - move=> A SP; move: (SOL A) => [].
       + apply: search_space_sub => //=.
-        by apply: non_pathological_max_arrivals =>//; apply H_valid_task_arrival_sequence.
       + move => F [EQ1 EQ2].
         exists F; split; last split.
         * lia.

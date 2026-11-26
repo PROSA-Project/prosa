@@ -1,3 +1,4 @@
+Require Export prosa.model.composite.generalized_sporadic.
 Require Export prosa.analysis.facts.readiness.sequential.
 Require Export prosa.analysis.facts.preemption.task.preemptive.
 Require Export prosa.analysis.facts.preemption.rtc_threshold.preemptive.
@@ -64,11 +65,10 @@ Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
 
   (** *** The Job Arrival Sequence *)
 
-  (** Consider any arrival sequence [arr_seq] with consistent, non-duplicate arrivals. *)
+  (** Consider an arbitrary job arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
-  (** *** Absence of Self-Suspensions and WCET Compliance *)
+  (** *** Absence of Self-Suspensions *)
 
   (** We assume the sequential model of readiness without jitter or
       self-suspensions, wherein a pending job [j] is ready as soon as
@@ -76,25 +76,13 @@ Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
   Context {RM : JobReady Job PState}.
   Hypothesis H_basic_sequential_readiness : basic_sequential_readiness RM arr_seq.
 
-  (** We further require that a job's cost cannot exceed its task's stated WCET. *)
-  Hypothesis H_valid_job_cost : arrivals_have_valid_job_costs arr_seq.
-
   (** *** The Task Set *)
 
-  (** We consider an arbitrary task set [ts] ... *)
+  (** Consider the task set under analysis, ... *)
   Variable ts : seq Task.
 
-  (** ... and assume that all jobs stem from tasks in this task set. *)
-  Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
-
-  (** We assume that [max_arrivals] is a family of valid arrival
-      curves that constrain the arrival sequence [arr_seq], i.e., for
-      any task [tsk] in [ts], [max_arrivals tsk] is (1) an arrival
-      bound of [tsk], and ... *)
-  Hypothesis H_is_arrival_curve : taskset_respects_max_arrivals arr_seq ts.
-
-  (** ... (2) a monotonic function that equals 0 for the empty interval [delta = 0]. *)
-  Hypothesis H_valid_arrival_curve : valid_taskset_arrival_curve ts max_arrivals.
+  (** ... which we assume to follow the generalized sporadic task model. *)
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** *** The Task Under Analysis *)
 
@@ -199,7 +187,7 @@ Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
       move => ? ? ? ? [? ?]; split => //.
       by apply instantiated_busy_interval_prefix_equivalent_busy_interval_prefix.
     - apply: instantiated_task_intra_interference_is_bounded; eauto 1 => //; first last.
-      + by apply athep_workload_le_total_ohep_rbf; eauto 5 with basic_rt_facts.
+      + by apply: athep_workload_le_total_ohep_rbf.
       + apply: service_inversion_is_bounded => // => jo t1 t2 ARRo TSKo BUSYo.
         by unshelve rewrite (leqRW (nonpreemptive_segments_bounded_by_blocking _ _ _ _ _ _ _ _ _)) => //.
     - move => A SP; move: (SOL A) => [].

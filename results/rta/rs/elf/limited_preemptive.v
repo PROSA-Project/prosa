@@ -1,3 +1,4 @@
+Require Export prosa.model.composite.generalized_sporadic.
 Require Import prosa.analysis.facts.readiness.basic.
 Require Export prosa.analysis.facts.preemption.rtc_threshold.limited.
 Require Export prosa.analysis.abstract.restricted_supply.task_intra_interference_bound.
@@ -72,11 +73,10 @@ Section RTAforLimitedPreemptiveELFModelwithArrivalCurves.
 
   (** *** The Job Arrival Sequence *)
 
-  (** Consider any valid arrival sequence [arr_seq]. *)
+  (** Consider an arbitrary job arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
-  (** *** Absence of Self-Suspensions and WCET Compliance *)
+  (** *** Absence of Self-Suspensions *)
 
   (** We assume the classic (i.e., Liu & Layland) model of readiness
       without jitter or self-suspensions, wherein pending jobs are
@@ -84,31 +84,19 @@ Section RTAforLimitedPreemptiveELFModelwithArrivalCurves.
   Context {RM : JobReady Job PState}.
   Hypothesis H_basic_readiness : basic_readiness RM.
 
-  (** We further require that a job's cost cannot exceed its task's stated WCET. *)
-  Hypothesis H_valid_job_cost : arrivals_have_valid_job_costs arr_seq.
-
   (** *** The Task Set *)
 
-  (** We consider an arbitrary task set [ts] ... *)
+  (** Consider the task set under analysis, ... *)
   Variable ts : seq Task.
 
-  (** ... and assume that all jobs stem from tasks in this task set. *)
-  Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
+  (** ... which we assume to follow the generalized sporadic task model. *)
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** We assume a model with fixed preemption points. I.e., each task
       is divided into a number of non-preemptive segments by inserting
       statically predefined preemption points. *)
   Hypothesis H_valid_model_with_fixed_preemption_points :
     valid_fixed_preemption_points_model arr_seq ts.
-
-  (** We assume that [max_arrivals] is a family of valid arrival
-      curves that constrain the arrival sequence [arr_seq], i.e., for
-      any task [tsk] in [ts], [max_arrivals tsk] is (1) an arrival
-      bound of [tsk], and ... *)
-  Hypothesis H_is_arrival_curve : taskset_respects_max_arrivals arr_seq ts.
-
-  (** ... (2) a monotonic function that equals 0 for the empty interval [delta = 0]. *)
-  Hypothesis H_valid_arrival_curve : valid_taskset_arrival_curve ts max_arrivals.
 
   (** *** The Task Under Analysis *)
 

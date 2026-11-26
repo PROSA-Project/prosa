@@ -1,3 +1,4 @@
+Require Export prosa.model.composite.generalized_sporadic.
 Require Export prosa.analysis.abstract.ideal.abstract_seq_rta.
 Require Import prosa.util.int.
 Require Import prosa.analysis.abstract.ideal.cumulative_bounds.
@@ -34,11 +35,8 @@ Section AbstractRTAforGELwithArrivalCurves.
 
   (** ** A. Defining the System Model *)
 
-  (** We begin by defining the system model. First,
-      we model arrivals using an arrival sequence. We assume
-      that the arrival sequence is consistent and does not contain duplicates. *)
+  (** Consider an arbitrary job arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
   (** We consider a valid, ideal uniprocessor schedule... *)
   Variable sched : schedule (ideal.processor_state Job).
@@ -49,19 +47,11 @@ Section AbstractRTAforGELwithArrivalCurves.
   Hypothesis H_policy_is_GEL : policy_is_GEL JLFP.
   Hypothesis H_respects_policy : respects_JLFP_policy arr_seq sched JLFP.
 
-  (** We assume that all arrivals have valid job costs. *)
-  Hypothesis H_valid_job_cost :
-    arrivals_have_valid_job_costs arr_seq.
+  (** Consider the task set under analysis, ... *)
+  Variable ts : seq Task.
 
-  (** We model the tasks in the system using a task set [ts].
-      We assume that all jobs in the system come from this task set. *)
-  Variable ts : list Task.
-  Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
-
-  (** We assume that the task set respects the arrival curve
-      defined by [max_arrivals]. *)
-  Hypothesis H_valid_arrival_curve : valid_taskset_arrival_curve ts max_arrivals.
-  Hypothesis H_is_arrival_curve : taskset_respects_max_arrivals arr_seq ts.
+  (** ... which we assume to follow the generalized sporadic task model. *)
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** The task under consideration [tsk] is contained in [ts]. *)
   Variable tsk : Task.
@@ -205,6 +195,8 @@ Section AbstractRTAforGELwithArrivalCurves.
       <= bound_on_total_hep_workload A Δ.
     Proof.
       apply leq_sum_seq => tsko INtsko NEQT.
+      have RBF : respects_max_request_bound arr_seq tsko (max_request_bound tsko)
+        by done.
       have [LEQ|LT] := leqP Δ `|Num.max 0%R (interval tsko A)|;
         first by apply: rbf_spec' => // ? /andP[].
       apply: leq_trans;
@@ -236,9 +228,10 @@ Section AbstractRTAforGELwithArrivalCurves.
         eapply leq_trans; first exact: service_of_jobs_le_workload.
         eapply leq_trans.
         * eapply reorder_summation; eauto 2 => j' IN _.
-          by apply H_all_jobs_from_taskset; eapply in_arrivals_implies_arrived; exact IN.
+          have FROM : all_jobs_from_taskset arr_seq ts by done.
+          apply: FROM; exact: in_arrivals_implies_arrived.
         * move : TSK => /eqP TSK; rewrite TSK.
-          eapply sum_of_workloads_is_at_most_bound_on_total_hep_workload; eauto 2.
+          eapply sum_of_workloads_is_at_most_bound_on_total_hep_workload; eauto 3 with basic_rt_facts.
           by apply /eqP.
   Qed.
 

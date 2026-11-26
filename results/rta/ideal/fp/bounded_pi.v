@@ -1,3 +1,4 @@
+Require Export prosa.model.composite.generalized_sporadic.
 Require Export prosa.model.schedule.priority_driven.
 Require Export prosa.analysis.abstract.ideal.iw_instantiation.
 Require Export prosa.analysis.facts.busy_interval.existence.
@@ -44,9 +45,8 @@ Section AbstractRTAforFPwithArrivalCurves.
   Context {FP : FP_policy Task}.
   Hypothesis H_priority_is_reflexive : reflexive_task_priorities FP.
 
-  (** Consider any arrival sequence with consistent, non-duplicate arrivals. *)
+  (** Consider an arbitrary job arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
   (** Next, consider any valid ideal uniprocessor schedule of this arrival sequence, ... *)
   Variable sched : schedule (ideal.processor_state Job).
@@ -84,23 +84,12 @@ Section AbstractRTAforFPwithArrivalCurves.
       same task execute in the order of their arrival. *)
   Hypothesis H_sequential_tasks : sequential_tasks arr_seq sched.
 
-  (** Assume that a job cost cannot be larger than a task cost. *)
-  Hypothesis H_valid_job_cost :
-    arrivals_have_valid_job_costs arr_seq.
+  (** Consider the task set under analysis. *)
+  Variable ts : seq Task.
 
-  (** Consider an arbitrary task set [ts]. *)
-  Variable ts : list Task.
-
-  (** Next, we assume that all jobs come from the task set. *)
-  Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
-
-  (** Let max_arrivals be a family of valid arrival curves, i.e., for
-      any task [tsk] in [ts], [max_arrivals tsk] is (1) an arrival bound
-      of [tsk], and (2) it is a monotonic function that equals 0 for
-      the empty interval [delta = 0]. *)
+  (** We assume that the tasks in [ts] follow the generalized sporadic task model. *)
   Context `{MaxArrivals Task}.
-  Hypothesis H_valid_arrival_curve : valid_taskset_arrival_curve ts max_arrivals.
-  Hypothesis H_is_arrival_curve : taskset_respects_max_arrivals arr_seq ts.
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** Let [tsk] be any task in ts that is to be analyzed. *)
   Variable tsk : Task.
@@ -198,7 +187,7 @@ Section AbstractRTAforFPwithArrivalCurves.
   Lemma instantiated_busy_intervals_are_bounded :
     busy_intervals_are_bounded_by arr_seq sched tsk L.
   Proof.
-    move => j ARR TSK POS.
+    move=> j ARR TSK POS.
     edestruct (exists_busy_interval) with (delta := L) (priority_inversion_bound := (fun (d : duration) => priority_inversion_bound))
       as [t1 [t2 [T1 [T2 BI]]]] => //; last first.
     { exists t1, t2; split=> [//|]; split=> [//|].
@@ -208,7 +197,7 @@ Section AbstractRTAforFPwithArrivalCurves.
         /total_hep_request_bound_function_FP
         /workload_of_jobs /hep_job /fp_to_jlfp.
       move: (TSK) =>  /eqP ->.
-      exact: workload_of_jobs_bounded. }
+      by apply: workload_of_jobs_bounded => //; apply: taskset_respects_arrival_curve_to_max_rbf. }
   Qed.
 
   (** Next, we prove that [task_IBF] is indeed an interference
@@ -234,7 +223,7 @@ Section AbstractRTAforFPwithArrivalCurves.
     task_interference_is_bounded_by
       arr_seq sched tsk (fun A R => task_IBF R).
   Proof.
-    move => t1 t2 Δ j ARR TSK BUSY LT NCOMPL A OFF.
+    move=> t1 t2 Δ j ARR TSK BUSY LT NCOMPL A OFF.
     move: (posnP (@job_cost _ Cost j)) => [ZERO|POS].
     { by exfalso; rewrite /completed_by ZERO in NCOMPL. }
     rewrite -/(cumul_task_interference _ _ _ _ _).
@@ -242,10 +231,10 @@ Section AbstractRTAforFPwithArrivalCurves.
     rewrite /task_IBF leq_add//.
     { apply leq_trans with (cumulative_priority_inversion arr_seq sched j t1 (t1 + Δ)); first by done.
       apply leq_trans with (cumulative_priority_inversion arr_seq sched j t1 t2);
-        last by apply: H_priority_inversion_is_bounded => //; eauto 6 with basic_rt_facts.
+        last by apply: H_priority_inversion_is_bounded => //; apply: abstract_busy_interval_classic_busy_interval_prefix BUSY.
       by rewrite [X in _ <= X](@big_cat_nat _ _ _ (t1 + Δ)) //= leq_addr. }
     { erewrite cumulative_i_thep_eq_service_of_othep => //;
-        last by eauto 6 with basic_rt_facts.
+        last by apply: abstract_busy_interval_classic_quiet_time BUSY.
       apply: leq_trans.
       { apply service_of_jobs_le_workload; first by apply: unit_service_model_implies_unit_service_schedule.
         by apply (valid_schedule_of_arrivals_implies_completed_jobs_dont_execute sched arr_seq). }
@@ -255,7 +244,7 @@ Section AbstractRTAforFPwithArrivalCurves.
         rewrite (eq_big (fun j=> pred_task (job_task j)) job_cost) //;
           first by move=> j'; rewrite /pred_task; move: TSK => /eqP ->.
         erewrite (eq_big pred_task); [|by done|by move=> tsk'; eauto].
-        by apply: workload_of_jobs_bounded; eauto. } }
+        by apply: workload_of_jobs_bounded => //; apply: taskset_respects_arrival_curve_to_max_rbf. } }
   Qed.
 
   (** Finally, we show that there exists a solution for the

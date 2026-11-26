@@ -54,7 +54,7 @@ Section Sequential_Abstract_RTA.
   Hypothesis H_valid_job_cost : arrivals_have_valid_job_costs arr_seq.
 
   (** Consider an arbitrary task set. *)
-  Variable ts : list Task.
+  Variable ts : seq Task.
 
   (** Let [tsk] be any task in ts that is to be analyzed. *)
   Variable tsk : Task.

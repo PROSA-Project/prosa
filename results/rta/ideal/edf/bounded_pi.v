@@ -1,3 +1,4 @@
+Require Export prosa.model.composite.generalized_sporadic.
 Require Export prosa.analysis.facts.priority.edf.
 Require Export prosa.analysis.definitions.schedulability.
 Require Import prosa.model.readiness.basic.
@@ -50,9 +51,8 @@ Section AbstractRTAforEDFwithArrivalCurves.
   (** For clarity, let's denote the relative deadline of a task as D. *)
   Let D tsk := task_deadline tsk.
 
-  (** Consider any arrival sequence with consistent, non-duplicate arrivals. *)
+  (** Consider an arbitrary job arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
   (** Next, consider any valid ideal uni-processor schedule of this arrival sequence
       that follows the scheduling policy. *)
@@ -93,23 +93,14 @@ Section AbstractRTAforEDFwithArrivalCurves.
       about abstract work-conservation also holds. *)
   Hypothesis H_work_conserving : work_conserving_cl.
 
-  (** Assume that a job cost cannot be larger than a task cost. *)
-  Hypothesis H_valid_job_cost :
-    arrivals_have_valid_job_costs arr_seq.
+  (** Consider the task set under analysis. *)
+  Variable ts : seq Task.
 
-  (** Consider an arbitrary task set ts. *)
-  Variable ts : list Task.
 
-  (** Next, we assume that all jobs come from the task set. *)
-  Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
 
-  (** Let max_arrivals be a family of valid arrival curves, i.e., for
-      any task [tsk] in [ts], [max_arrivals tsk] is (1) an arrival bound
-      of [tsk], and (2) it is a monotonic function that equals 0 for
-      the empty interval delta = 0. *)
+  (** We assume that the tasks in [ts] follow the generalized sporadic task model. *)
   Context `{MaxArrivals Task}.
-  Hypothesis H_valid_arrival_curve : valid_taskset_arrival_curve ts max_arrivals.
-  Hypothesis H_is_arrival_curve : taskset_respects_max_arrivals arr_seq ts.
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** Let [tsk] be any task in ts that is to be analyzed. *)
   Variable tsk : Task.
@@ -235,9 +226,8 @@ Section AbstractRTAforEDFwithArrivalCurves.
       eapply leq_trans.
       + eapply reorder_summation.
         move => j' IN _.
-        apply H_all_jobs_from_taskset.
-        eapply in_arrivals_implies_arrived.
-        exact IN.
+        have FROM : all_jobs_from_taskset arr_seq ts by done.
+        apply: FROM; exact: in_arrivals_implies_arrived.
       + move : TSK => /eqP TSK.
         rewrite TSK.
         apply: sum_of_workloads_is_at_most_bound_on_total_hep_workload => //.

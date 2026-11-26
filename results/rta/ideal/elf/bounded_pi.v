@@ -1,3 +1,4 @@
+Require Export prosa.model.composite.generalized_sporadic.
 Require Import prosa.util.int.
 Require Export prosa.analysis.abstract.ideal.cumulative_bounds.
 Require Export prosa.analysis.facts.priority.elf.
@@ -57,37 +58,25 @@ Section AbstractRTAforELFwithArrivalCurves.
 
   (** *** The Job Arrival Sequence *)
 
-  (** Consider any valid arrival sequence [arr_seq]. *)
+  (** Consider an arbitrary job arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
-  (** *** Absence of Self-Suspensions and WCET Compliance *)
+  (** *** Absence of Self-Suspensions *)
 
   (** We assume the classic (i.e., Liu & Layland) model of readiness without
       jitter or self-suspensions, wherein [pending] jobs are always ready. *)
   Context {RM : JobReady Job (ideal.processor_state Job)}.
   Hypothesis H_basic_readiness : basic_readiness RM.
 
-  (** We further require that a job's cost cannot exceed its task's stated
-      WCET. *)
-  Hypothesis H_valid_job_cost : arrivals_have_valid_job_costs arr_seq.
-
   (** *** The Task Set *)
 
-  (** We consider an arbitrary task set [ts]... *)
-  Variable ts : list Task.
+  (** Consider the task set under analysis, ... *)
+  Variable ts : seq Task.
   Hypothesis H_task_set : uniq ts.
 
-  (** ... and assume that all jobs stem from tasks in this task set. *)
-  Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
+  (** ... which we assume to follow the generalized sporadic task model. *)
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
-  (** Furthermore, we assume that [max_arrivals] is a family of valid arrival
-      curves that constrain the arrival sequence [arr_seq], i.e., for any task
-      [tsk] in [ts], [max_arrivals tsk] is (1) an arrival bound of [tsk], and ... *)
-  Hypothesis H_is_arrival_curve : taskset_respects_max_arrivals arr_seq ts.
-
-  (** ... (2) a monotonic function that equals [0] for the empty interval [delta = 0]. *)
-  Hypothesis H_valid_arrival_curve : valid_taskset_arrival_curve ts max_arrivals.
 
   (** *** The Task Under Analysis *)
 
@@ -260,6 +249,7 @@ Section AbstractRTAforELFwithArrivalCurves.
   Lemma instantiated_busy_intervals_are_bounded :
     busy_intervals_are_bounded_by arr_seq sched tsk L.
   Proof.
+    have COSTS : arrivals_have_valid_job_costs arr_seq by done.
     move => j ARR TSK POS; move: (TSK) => /eqP TSK'.
     edestruct (exists_busy_interval) with (delta := L) (JLFP := JLFP) as [t1 [t2 [T1 [T2 BI]]]] => //.
     { by apply: priority_inversion_is_bounded. }
@@ -282,7 +272,8 @@ Section AbstractRTAforELFwithArrivalCurves.
         apply: leq_sum =>tsk_other /andP[? /andP[_ /andP[MA _]]].
         apply leq_trans with (task_request_bound_function tsk_other ε); rewrite !scalar_rbf_def.
         - by apply: leq_pmulr.
-        - by apply/leq_mul/(H_valid_arrival_curve _ _).2. }
+        - have CURVES : valid_taskset_arrival_curve ts max_arrivals by done.
+          by apply/leq_mul/(CURVES _ _).2. }
       { rewrite hep_hp_workload_hp =>//. rewrite /from_hp_task TSK'; exact: workload_of_jobs_bounded. }
       { apply leq_trans with (n := workload_of_jobs
           (fun j0 : Job => ep_task (job_task j0) tsk && is_ep_causing_intf j t (job_task j0))
@@ -336,6 +327,18 @@ Section AbstractRTAforELFwithArrivalCurves.
 
   (** In this section, we prove the soundness of [task_IBF].*)
   Section BoundingIBF.
+
+    (** Here we count jobs by their arrival times in the sequence. *)
+    Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
+
+    (** We bound the work of each arriving job by its task's WCET. *)
+    Hypothesis H_valid_job_cost : arrivals_have_valid_job_costs arr_seq.
+
+    (** The task set accounts for all the jobs contributing to interference. *)
+    Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
+
+    (** Each task's arrival curve bounds how often it can contribute work. *)
+    Hypothesis H_is_arrival_curve : taskset_respects_max_arrivals arr_seq ts.
 
     (** Consider any job [j] of task [tsk] that has a positive job cost and is
         in the arrival sequence. *)
@@ -522,7 +525,7 @@ Section AbstractRTAforELFwithArrivalCurves.
       rewrite (leqRW (cumulative_task_interference_split _ _ _ _ _ _ _ _ _)) //=.
       rewrite /task_IBF -addnA.
       apply: leq_add;
-        first by apply: cumulative_priority_inversion_is_bounded priority_inversion_is_bounded =>//.
+        first by apply: cumulative_priority_inversion_is_bounded priority_inversion_is_bounded.
       rewrite cumulative_hep_interference_split_tasks_new // addnC.
       apply: leq_add.
       + by apply: bound_on_ep_workload.
@@ -679,6 +682,7 @@ Section AbstractRTAforELFwithArrivalCurves.
       first by rewrite /job_response_time_bound /completed_by ZERO.
     eapply uniprocessor_response_time_bound_seq with (L := L) => //.
     - exact: instantiated_i_and_w_are_coherent_with_schedule.
+    - exact: ELF_implies_sequential_tasks.
     - exact: instantiated_interference_and_workload_consistent_with_sequential_tasks.
     - exact: instantiated_busy_intervals_are_bounded.
     - exact: instantiated_task_interference_is_bounded.

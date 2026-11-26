@@ -1,3 +1,4 @@
+Require Export prosa.model.composite.generalized_sporadic.
 Require Export prosa.model.readiness.basic.
 Require Export prosa.results.rta.ideal.edf.bounded_nps.
 Require Export prosa.analysis.facts.preemption.rtc_threshold.limited.
@@ -33,19 +34,11 @@ Section RTAforFixedPreemptionPointsModelwithArrivalCurves.
   (** We assume that jobs are limited-preemptive. *)
   #[local] Existing Instance limited_preemptive_job_model.
 
-  (** Consider any arrival sequence with consistent, non-duplicate arrivals. *)
+  (** Consider an arbitrary job arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
 
-  (** Consider an arbitrary task set ts, ... *)
-  Variable ts : list Task.
-
-  (** ... assume that all jobs come from this task set, ... *)
-  Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
-
-  (** ... and the cost of a job cannot be larger than the task cost. *)
-  Hypothesis H_valid_job_cost :
-    arrivals_have_valid_job_costs arr_seq.
+  (** Consider the task set under analysis. *)
+  Variable ts : seq Task.
 
   (** Next, we assume we have the model with fixed preemption points.
       I.e., each task is divided into a number of non-preemptive segments
@@ -55,13 +48,9 @@ Section RTAforFixedPreemptionPointsModelwithArrivalCurves.
   Hypothesis H_valid_model_with_fixed_preemption_points :
     valid_fixed_preemption_points_model arr_seq ts.
 
-  (** Let max_arrivals be a family of valid arrival curves, i.e., for
-      any task [tsk] in [ts], [max_arrivals tsk] is (1) an arrival bound of
-      [tsk], and (2) it is a monotonic function that equals 0 for the
-      empty interval delta = 0. *)
+  (** We assume that the tasks in [ts] follow the generalized sporadic task model. *)
   Context `{MaxArrivals Task}.
-  Hypothesis H_valid_arrival_curve : valid_taskset_arrival_curve ts max_arrivals.
-  Hypothesis H_is_arrival_curve : taskset_respects_max_arrivals arr_seq ts.
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** Let [tsk] be any task in ts that is to be analyzed. *)
   Variable tsk : Task.
@@ -130,7 +119,7 @@ Section RTAforFixedPreemptionPointsModelwithArrivalCurves.
     move: (MLP) => [BEGj [ENDj _]].
     case: (posnP (task_cost tsk)) => [ZERO|POSt].
     { intros j ARR TSK.
-      move: (H_valid_job_cost _ ARR) => POSt.
+      have POSt : valid_job_cost j by done.
       move: TSK => /eqP TSK; move: POSt; rewrite /valid_job_cost TSK ZERO leqn0 => /eqP Z.
       by rewrite /job_response_time_bound /completed_by Z.
     }

@@ -49,7 +49,7 @@ Section AbstractRTAIdeal.
   Hypothesis H_valid_job_cost : arrivals_have_valid_job_costs arr_seq.
 
   (** Consider a task set [ts]... *)
-  Variable ts : list Task.
+  Variable ts : seq Task.
 
   (** ... and a task [tsk] of [ts] that is to be analyzed. *)
   Variable tsk : Task.

@@ -1,5 +1,5 @@
 Require Export prosa.model.job.properties.
-Require Export prosa.model.composite.valid_task_arrival_sequence.
+Require Export prosa.model.composite.generalized_sporadic.
 Require Export prosa.analysis.facts.readiness.sequential.
 Require Export prosa.analysis.facts.model.overheads.schedule.
 Require Export prosa.analysis.facts.preemption.task.preemptive.
@@ -77,7 +77,7 @@ Section RTAforFullyPreemptiveEDFModelwithArrivalCurves.
       every job stems from a task in [ts], and the number of arrivals respects
       each task's [max_arrivals] bound. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_task_arrival_sequence : valid_task_arrival_sequence ts arr_seq.
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** Additionally, we assume that all jobs in [arr_seq] have positive execution
       costs. This requirement is not fundamental to the analysis approach itself
@@ -190,8 +190,6 @@ Section RTAforFullyPreemptiveEDFModelwithArrivalCurves.
     have VBSBF : valid_busy_sbf arr_seq sched tsk sSBF by apply overheads_sbf_busy_valid => //=.
     have USBF : unit_supply_bound_function sSBF by apply overheads_sbf_unit => //=.
     have [ZERO|POS] := posnP (job_cost js); first by rewrite /job_response_time_bound /completed_by ZERO.
-    have POStsk: 0 < task_cost tsk
-      by move: TSKs => /eqP <-; apply: leq_trans; [apply POS | apply H_valid_task_arrival_sequence].
     have READ : work_bearing_readiness RM arr_seq sched by done.
     have BLOCK: forall tsk A, blocking_bound ts tsk A = 0.
     { by move=> A tsk2; rewrite /blocking_bound /parameters.task_max_nonpreemptive_segment
@@ -215,7 +213,6 @@ Section RTAforFullyPreemptiveEDFModelwithArrivalCurves.
         by apply: nonpreemptive_segments_bounded_by_blocking => //.
     - move => A SP; move: (SOL A) => [].
       + apply: search_space_sub => //=.
-        by apply: non_pathological_max_arrivals =>//; apply H_valid_task_arrival_sequence.
       + move => F [FIX1 FIX2]; exists F; split => //.
         rewrite /task_intra_IBF /fully_preemptive_rtc_threshold /task_rtct.
         rewrite BLOCK subnn //= add0n addn0 subn0; split.

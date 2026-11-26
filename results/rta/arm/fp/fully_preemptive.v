@@ -1,5 +1,5 @@
 Require Import prosa.analysis.facts.readiness.basic.
-Require Export prosa.model.composite.valid_task_arrival_sequence.
+Require Export prosa.model.composite.generalized_sporadic.
 Require Export prosa.analysis.facts.preemption.task.preemptive.
 Require Export prosa.analysis.facts.preemption.rtc_threshold.preemptive.
 Require Export prosa.analysis.abstract.restricted_supply.task_intra_interference_bound.
@@ -76,7 +76,7 @@ Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
       every job stems from a task in [ts], and the number of arrivals respects
       each task's [max_arrivals] bound. *)
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_task_arrival_sequence : valid_task_arrival_sequence ts arr_seq.
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** *** Absence of Self-Suspensions *)
 
@@ -176,8 +176,6 @@ Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
     have VBSBF : valid_busy_sbf arr_seq sched tsk (arm_sbf Π Θ ν).
     { by apply: valid_pred_sbf_switch_predicate; last apply arm_sbf_valid. }
     have US : unit_supply_bound_function (arm_sbf Π Θ ν) by exact: arm_sbf_unit.
-    have POStsk: 0 < task_cost tsk
-      by move: TSKs => /eqP <-; apply: leq_trans; [apply POS | apply H_valid_task_arrival_sequence].
     eapply uniprocessor_response_time_bound_restricted_supply_seq with (L := L) (SBF := arm_sbf Π Θ ν) => //=.
     - exact: instantiated_i_and_w_are_coherent_with_schedule.
     - apply instantiated_interference_and_workload_consistent_with_sequential_tasks => //.
@@ -190,12 +188,11 @@ Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
       move => j t1 t2 ARR _ t NEQ.
       by apply: SBF.
     - apply: instantiated_task_intra_interference_is_bounded; eauto 1 => //; first last.
-      + by apply athep_workload_le_total_ohep_rbf; eauto 5 with basic_rt_facts.
+      + by apply: athep_workload_le_total_ohep_rbf.
       + apply: service_inversion_is_bounded => // => jo t1 t2 ARRo TSKo BUSYo.
         by unshelve rewrite (leqRW (nonpreemptive_segments_bounded_by_blocking _ _ _ _ _ _ _ _ _)) => //.
     - move => A SP; move: (SOL A) => [].
       + apply: search_space_sub => //=.
-        { by apply: non_pathological_max_arrivals =>//; apply H_valid_task_arrival_sequence. }
         apply: search_space_switch_IBF; last by exact: SP.
         by move=> A1 Δ1; rewrite //= BLOCK.
       + move => F [FIX LE]; exists F; split => //.
