@@ -152,15 +152,6 @@ Section Abstract_RTA.
     job_interference_is_bounded_by
       arr_seq sched tsk IBF_NP relative_time_to_reach_rtct.
 
-  (** In addition, we assume that [IBF_NP] indeed takes into account
-      information received in the first stage. Specifically, we assume
-      that the sum of [tsk]'s cost and [IBF_NP F Δ] is never smaller
-      than [F]. This intuitively means that the second stage cannot
-      have a solution that is smaller than the solution to the first
-      stage. *)
-  Hypothesis H_IBF_NP_ge_param : forall F Δ, F <= task_cost tsk + IBF_NP F Δ.
-
-
   (** Given [IBF_P] and [IBF_NP] we construct a response-time recurrence. *)
 
   (** For clarity, let's define a local name for the search space. *)
@@ -170,14 +161,18 @@ Section Abstract_RTA.
       job of task [tsk]. Consider any value [R] that upper-bounds the
       solution of each response-time recurrence, i.e., for any
       relative arrival time [A] in the search space, there exists a
-      corresponding solution [F] such that [task_rtc tsk + IBF_P tsk A
-      F ≤ F] and [task_cost tsk + IBF_NP tsk F (A + R) ≤ A + R]. *)
+      corresponding solution [F <= A + R] such that
+      [task_rtct tsk + IBF_P A F <= F] and
+      [task_cost tsk + IBF_NP F (A + R) <= A + R]. The bound on [F]
+      ensures that the first-stage solution does not exceed the total
+      completion bound. *)
   Variable R : duration.
   Hypothesis H_R_is_maximum :
     forall (A : duration),
       is_in_search_space A ->
       exists (F : duration),
-        task_rtct tsk + IBF_P A F <= F
+        F <= A + R
+        /\ task_rtct tsk + IBF_P A F <= F
         /\ task_cost tsk + IBF_NP F (A + R) <= A + R.
 
   (** * Proof of the Theorem *)
@@ -258,55 +253,17 @@ Section Abstract_RTA.
       task_cost tsk + IBF_NP F (A_sp + R) <= A_sp + R.
 
     (** ** Case 1 *)
-
-    (** First, we consider the case where the solution [F] is so large
-        that the value of [t1 + F] goes beyond the busy
-        interval. Depending on the pessimism of [IBF_P] and [IBF_NP]
-        this might be either possible or impossible. Regardless, the
-        response-time bound can be easily proven, since any job that
-        completes by the end of the busy interval remains
-        completed. *)
-    Section FixpointOutsideBusyInterval1.
-
-      (** By assumption, suppose that [t2] is less than or equal to [t1 + F]. *)
-      Hypothesis H_big_fixpoint_solution : t2 <= t1 + F.
-
-      (** Then we prove that [job_arrival j + R] is no less than [t2]. *)
-      Lemma t2_le_arrival_plus_R_1 :
-        t2 <= job_arrival j + R.
-      Proof.
-        move: H_busy_interval => [[/andP [GT LT] [QT1 NTQ]] QT2].
-        apply leq_trans with (t1 + F) => [//|].
-        rewrite job_arrival_eq_t1_plus_A -addnA leq_add2l.
-        rewrite -(leqRW H_Asp_le_A) -(leqRW H_Asp_R_fixpoint).
-        by apply H_IBF_NP_ge_param.
-      Qed.
-
-      (** But since we know that the job is completed by the end of
-          its busy interval, we can show that job [j] is completed by
-          [job arrival j + R]. *)
-      Lemma job_completed_by_arrival_plus_R_1 :
-        completed_by sched j (job_arrival j + R).
-      Proof.
-        move: H_busy_interval => [[/andP [GT LT] [QT1 NTQ]] QT2].
-        apply completion_monotonic with t2 => //.
-        exact: t2_le_arrival_plus_R_1.
-      Qed.
-
-    End FixpointOutsideBusyInterval1.
-
-    (** ** Case 2 *)
-    (** Next, consider the case where the solution of the second recurrence
+    (** First, consider the case where the total completion bound
         goes beyond the busy interval. The response-time bound follows because
         any job that completes by the end of the busy interval remains
         completed. *)
-    Section FixpointOutsideBusyInterval2.
+    Section CompletionBoundOutsideBusyInterval.
 
       (** Assume that [t1 + (A_sp + R)] is at least [t2]. *)
       Hypothesis H_big_fixpoint_solution : t2 <= t1 + (A_sp + R).
 
       (** Then we prove that [job_arrival j + R] is no less than [t2]. *)
-      Lemma t2_le_arrival_plus_R_2 :
+      Lemma t2_le_arrival_plus_R :
         t2 <= job_arrival j + R.
       Proof.
         move: H_busy_interval => [[/andP [GT LT] [QT1 NTQ]] QT2].
@@ -317,18 +274,18 @@ Section Abstract_RTA.
       (** But since we know that the job is completed by the end of
           its busy interval, we can show that job [j] is completed by
           [job arrival j + R]. *)
-      Lemma job_completed_by_arrival_plus_R_2 :
+      Lemma job_completed_when_bound_exceeds_busy_interval :
         completed_by sched j (job_arrival j + R).
       Proof.
         move: H_busy_interval => [[/andP [GT LT] [QT1 NTQ]] QT2].
         apply completion_monotonic with t2.
-        - exact: t2_le_arrival_plus_R_2.
+        - exact: t2_le_arrival_plus_R.
         - exact: job_completes_within_busy_interval.
       Qed.
 
-    End FixpointOutsideBusyInterval2.
+    End CompletionBoundOutsideBusyInterval.
 
-    (** ** Case 3 *)
+    (** ** Case 2 *)
     (** Next, we consider the case when both solutions are smaller
         than the length of the busy interval. *)
     Section FixpointsInsideBusyInterval.
@@ -350,7 +307,7 @@ Section Abstract_RTA.
 
       (** Next we consider two sub-cases. *)
 
-      (** *** Case 3.1 *)
+      (** *** Case 2.1 *)
       (** The cost of job [j] is smaller than or equal to the
           run-to-completion threshold of task [tsk]. *)
       Section JobCostIsSmall.
@@ -381,7 +338,7 @@ Section Abstract_RTA.
 
       End JobCostIsSmall.
 
-      (** *** Case 3.2 *)
+      (** *** Case 2.2 *)
       (** The cost of job [j] is greater than or equal to
           the run-to-completion threshold of task [tsk ]. *)
       Section JobCostIsBig.
@@ -432,15 +389,18 @@ Section Abstract_RTA.
 
       End JobCostIsBig.
 
+      (** Assume also that the first-stage solution lies within the total
+          bound [A_sp + R]. *)
+      Hypothesis H_F_bounded : F <= A_sp + R.
+
       (** Either way, job [j] is completed by time [job_arrival j + R]. *)
       Lemma job_is_completed_by_arrival_plus_R :
         completed_by sched j (job_arrival j + R).
       Proof.
         edestruct (leqP (job_cost j) (task_rtct tsk)) as [LE|LE].
         - eapply completion_monotonic; [ | eapply job_receives_enough_service_1; auto].
-          apply leq_trans with (t1 + (A_sp + R));
-            [ rewrite leq_add2l; eapply leq_trans; [ | apply H_Asp_R_fixpoint]; eauto
-            | by rewrite job_arrival_eq_t1_plus_A -addnA leq_add2l leq_add2r].
+          rewrite job_arrival_eq_t1_plus_A -addnA leq_add2l.
+          by apply: leq_trans H_F_bounded _; rewrite leq_add2r.
         - eapply completion_monotonic; [ | eapply job_receives_enough_service_3; auto].
           by rewrite addnA leq_add2r job_arrival_eq_t1_plus_A leq_add2l.
       Qed.
@@ -462,12 +422,11 @@ Section Abstract_RTA.
     move: (relative_arrival_is_bounded _ ARR JOBtsk POS _ _ BUSY) => AltL.
     move: (representative_exists _ IBF_P _ AltL) => [A__sp [ALEA2 [EQΦ INSP]]].
     set (A := job_arrival j - t1) in *.
-    move: (H_R_is_maximum _ INSP) => [F [FIX1 FIX2]].
-    edestruct (leqP t2 (t1 + F)) as [LE1|LE1];
-      [ | edestruct (leqP t2 (t1 + (A__sp + R))) as [LE2|LE2]].
-    - by eapply job_completed_by_arrival_plus_R_1; eauto.
-    - by eapply job_completed_by_arrival_plus_R_2; eauto.
-    - by eapply job_is_completed_by_arrival_plus_R with (A_sp := A__sp); eauto 2.
+    move: (H_R_is_maximum _ INSP) => [F [FBOUND [FIX1 FIX2]]].
+    case: (leqP t2 (t1 + (A__sp + R))) => [LE|LT].
+    - by eapply job_completed_when_bound_exceeds_busy_interval; eauto.
+    - eapply job_is_completed_by_arrival_plus_R with (A_sp := A__sp) (F := F) => //.
+      by apply: leq_ltn_trans _ LT; rewrite leq_add2l.
   Qed.
 
 End Abstract_RTA.

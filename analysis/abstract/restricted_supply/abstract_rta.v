@@ -320,50 +320,23 @@ Section AbstractRTARestrictedSupply.
         by rewrite (leqRW (service_and_interference_bound _ _ _ _ _ _ _ _ _ _ _ _)) => //; lia.  }
   Qed.
 
-  (** Next, we prove that [F] is bounded by [task_cost tsk + IBF_NP
-      F Δ] for any [F] and [Δ]. As explained in file
-      [analysis/abstract/abstract_rta], this shows that the second
-      stage indeed takes into account service received in the first
-      stage. *)
-  Lemma IBF_P_sol_le_IBF_NP :
-    forall (F Δ : duration),
-      F <= task_cost tsk + IBF_NP F Δ.
-  Proof.
-    move=> F Δ.
-    have [NEQ|NEQ] := leqP F (task_rtct tsk).
-    - apply: leq_trans; [apply NEQ | ].
-      by apply: leq_trans; [apply H_valid_run_to_completion_threshold | lia].
-    - rewrite addnA (@addnBCA _ F _); try lia.
-      by apply H_valid_run_to_completion_threshold; lia.
-  Qed.
-
   (** Next we prove that [H_R_is_maximum_rs] implies [H_R_is_maximum]. *)
   Lemma max_in_rs_hypothesis_impl_max_in_arta_hypothesis :
     forall (A : duration),
       is_in_search_space L IBF_P A ->
       exists (F : duration),
-        task_rtct tsk + (F - SBF F + intra_IBF A F) <= F
+        F <= A + R
+        /\ task_rtct tsk + (F - SBF F + intra_IBF A F) <= F
         /\ task_cost tsk + (F - task_rtct tsk + (A + R - SBF (A + R) - (F - SBF F))) <= A + R.
   Proof.
     move=> A SP.
-    case: (H_R_is_maximum_rs A SP) => [F [EQ0 [EQ1 EQ2]]].
-    exists F; split.
-    { have -> : forall a b c, a + (b + c) = (a + c) + b by lia.
-      have -T : forall a b c, c >= b -> (a <= c - b) -> (a + b <= c); [by lia | apply: T; first by lia].
-      have LE : SBF F <= F by eapply sbf_bounded_by_duration; eauto.
-      by rewrite (leqRW EQ1); lia.
-    }
-    { have JJ := IBF_P_sol_le_IBF_NP F (A + R); rewrite /IBF_NP in JJ.
-      rewrite addnA; rewrite addnA in JJ.
-      have T: forall a b c, c >= b -> (a <= c - b) -> (a + b <= c); [by lia | apply: T; first by lia].
-      rewrite subnA; [by apply complement_SBF_monotone | by lia | ].
-      have LE : forall Δ, SBF Δ <= Δ by move => ?; eapply sbf_bounded_by_duration; eauto.
-      rewrite subKn; first by eauto.
-      have T: forall a b c d e, b >= e -> b >= c ->  e + (a - c) <= d -> a + (b - c) <= d + (b - e) by lia.
-      apply : T => //.
-      eapply leq_trans; last by apply LE.
-      by rewrite -(leqRW EQ1); lia.
-    }
+    move: (H_R_is_maximum_rs A SP) => [F [ORDER [FIX COMPLETE]]].
+    exists F; split=> //.
+    move: H_valid_run_to_completion_threshold => [RTC _].
+    move: (sbf_bounded_by_duration arr_seq sched _ H_valid_SBF H_unit_SBF F)
+          (sbf_bounded_by_duration arr_seq sched _ H_valid_SBF H_unit_SBF (A + R))
+          (complement_SBF_monotone H_unit_SBF _ _ ORDER) => SUPF SUPR COMP.
+    by split; lia.
   Qed.
 
   (** Finally, we apply the [uniprocessor_response_time_bound]
@@ -375,7 +348,6 @@ Section AbstractRTARestrictedSupply.
     eapply uniprocessor_response_time_bound => //.
     { by apply IBF_P_bounds_interference. }
     { by apply IBF_NP_bounds_interference. }
-    { by apply IBF_P_sol_le_IBF_NP. }
     { by apply max_in_rs_hypothesis_impl_max_in_arta_hypothesis. }
   Qed.
 

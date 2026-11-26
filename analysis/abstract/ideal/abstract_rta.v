@@ -179,18 +179,11 @@ Section AbstractRTAIdeal.
   Proof.
     eapply uniprocessor_response_time_bound with (IBF_NP := fun F Δ => F - task_rtct tsk) => //.
     { by apply nonpreemptive_interference_is_bounded. }
-    { move => F _.
-      destruct (leqP F (task_rtct tsk)) as [NEQ|NEQ].
-      - eapply leq_trans; [apply NEQ | ].
-        by eapply leq_trans; [apply H_valid_run_to_completion_threshold | lia].
-      - by rewrite addnBCA; [apply H_valid_run_to_completion_threshold | lia | lia].
-    }
-    { move => A SP; specialize (H_R_is_maximum_ideal A SP).
-      destruct H_R_is_maximum_ideal as [F [EQ1 EQ2]].
-      exists (A + F); split=> [//|].
-      eapply leq_trans; [ | by erewrite leq_add2l; apply EQ2].
-      by rewrite addnBCA; [apply H_valid_run_to_completion_threshold | lia | lia].
-    }
+    move=> A SP; move: (H_R_is_maximum_ideal A SP) => [F [FIX LAST]].
+    exists (A + F); split; first by lia.
+    split=> //.
+    move: H_valid_run_to_completion_threshold => [BOUND _].
+    by lia.
   Qed.
 
 End AbstractRTAIdeal.

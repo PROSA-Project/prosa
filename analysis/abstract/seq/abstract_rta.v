@@ -119,26 +119,22 @@ Section AbstractRTASequential.
     job_interference_is_bounded_by arr_seq sched tsk IBF_NP
       (relative_time_to_reach_rtct sched tsk IBF_P).
 
-  (** We also assume that [IBF_NP] respects its own parameter, i.e., [task_cost
-      tsk + IBF_NP F Δ >= F] for all [F] and [Δ]. Intuitively, this ensures the
-      second-phase bound is at least as large as the first-phase solution. *)
-  Hypothesis H_IBF_NP_ge_param : forall F Δ, F <= task_cost tsk + IBF_NP F Δ.
-
   (** For clarity, define the search space in terms of [IBF_P]. *)
   Let is_in_search_space_seq A := is_in_search_space L IBF_P A.
 
   (** Consider any value [R] that upper-bounds the solutions of the
-      two-inequality response-time recurrence.  That is, for any
+      two-stage response-time recurrence.  That is, for any
       relative arrival time [A] from the search space there exists a
-      solution [F] such that
-      (1) [task_rtct tsk + (task_rbf (A + ε) - task_cost tsk) + task_IBF A Δ A F <= F], and
-      (2) [task_cost tsk + IBF_NP F (A + R) <= A + R]. *)
+      solution [F <= A + R] such that
+      [task_rtct tsk + IBF_P A F <= F] and
+      [task_cost tsk + IBF_NP F (A + R) <= A + R]. *)
   Variable R : duration.
   Hypothesis H_R_is_maximum_seq :
     forall A,
       is_in_search_space_seq A ->
       exists F,
-        task_rtct tsk + IBF_P A F <= F
+        F <= A + R
+        /\ task_rtct tsk + IBF_P A F <= F
         /\ task_cost tsk + IBF_NP F (A + R) <= A + R.
 
   (** Using [task_IBF_implies_job_IBF], we lift the task-level bound [task_IBF]
