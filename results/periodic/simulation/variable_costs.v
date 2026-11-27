@@ -1,3 +1,4 @@
+Require Export prosa.model.composite.periodic_task_model.
 Require Export prosa.analysis.facts.sustainability.cost.
 Require Export prosa.results.periodic.simulation.interval.
 
@@ -24,18 +25,12 @@ Section PeriodicSimulationSustainability.
   (** ... and their jobs. *)
   Context {Job : JobType} `{JobTask Job Task} `{JobArrival Job}.
 
-  (** Let [ts] be the task set whose guarantees we want to establish, and let
-      [arr_seq] describe its arrivals. The two schedules share this workload. *)
+  (** Let [ts] be the set of periodic tasks whose guarantees we want to establish,
+      and let [arr_seq] describe its infinite sequence of job arrivals. The two schedules
+      share this workload. *)
   Variable ts : TaskSet Task.
   Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
-  Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
-
-  (** Jobs arrive periodically starting at their tasks' offsets. *)
   Hypothesis H_infinite_jobs : tasks_have_infinite_arrivals arr_seq ts.
-  Hypothesis H_valid_offsets : valid_offsets arr_seq ts.
-  Hypothesis H_valid_periods : valid_periods ts.
-  Hypothesis H_periodic_arrivals : taskset_respects_periodic_task_model arr_seq ts.
 
   (** Now consider a reference WCET schedule and a schedule with variable job
       costs on an ideal uniprocessor ... *)
@@ -54,11 +49,11 @@ Section PeriodicSimulationSustainability.
       arrives_in arr_seq j ->
       reference_job_cost j = task_cost (job_task j).
 
-  (** In the second schedule, job costs may vary freely (up to the WCET). *)
-  Hypothesis H_variable_costs_bounded :
-    forall j,
-      arrives_in arr_seq j ->
-      variable_job_cost j <= task_cost (job_task j).
+  (** We assume the schedule being certified follows the periodic task model
+      w.r.t. variable job costs. That is, job costs may vary freely (up to the
+      WCET). *)
+  Hypothesis H_periodic_task_model :
+    @periodic_task_model Task _ _ _ Job _ _ job_cost_variable ts arr_seq.
 
   (** Readiness depends on whether a job has completed, so we supply a readiness
       model using each schedule's execution costs. *)

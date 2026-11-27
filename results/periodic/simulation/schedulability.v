@@ -144,10 +144,11 @@ Section Schedulability.
     all_deadlines_of_arrivals_met arr_seq sched.
   Proof.
     move=> CHECK.
-    apply: (jlfp_finite_deadline_check_with_variable_costs ts arr_seq _ _ _ _ _ _
+    apply: (jlfp_finite_deadline_check_with_variable_costs ts arr_seq H_infinite_jobs
       (periodic_reference_schedule policy arr_seq) sched wcet_job_cost _ _ _
       reference_job_ready RM) => //.
-    - exact: periodic_check_valid_periods.
+    - rewrite /periodic_task_model; repeat split => //.
+      exact: periodic_check_valid_periods.
     - apply: uni_schedule_valid; exact: basic_readiness_nonclairvoyance.
     - apply: uni_schedule_respects_job_readiness; exact: basic_readiness_nonclairvoyance.
     - apply: uni_schedule_work_conserving => //.

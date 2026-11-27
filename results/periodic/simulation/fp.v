@@ -15,6 +15,7 @@
     [simulation_horizon] establishes schedulability of the entire periodic task
     set on a fully preemptive ideal uniprocessor. *)
 
+Require Export prosa.model.composite.periodic_task_model.
 Require Export prosa.results.periodic.simulation.interval.
 Require Export prosa.implementation.priority.tiebreaking_fp.
 
@@ -39,26 +40,23 @@ Section FPSimulationInterval.
   (** We resolve ties in job priorities by task and job IDs. *)
   #[local] Existing Instance tiebreaking_fp.
 
-  (** Suppose the task set has valid periods ... *)
+  (** Consider the set of periodic tasks to be simulated and suppose we
+      are given a matching periodic arrival sequence. *)
   Variable ts : TaskSet Task.
-  Hypothesis H_valid_periods : valid_periods ts.
+  Variable arr_seq : arrival_sequence Job.
+  Hypothesis H_periodic_task_model : periodic_task_model ts arr_seq.
 
-  (** ... and unique task IDs, making task-level tie-breaking consistent. *)
+  (** We require unique task IDs, which we use to ensure consistent task-level tie-breaking. *)
   Hypothesis H_valid_task_ids : valid_task_ids ts.
 
-  (** The tasks generate a valid infinite arrival sequence ... *)
-  Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_valid_arrival_sequence : valid_arrival_sequence arr_seq.
-  Hypothesis H_all_jobs_from_taskset : all_jobs_from_taskset arr_seq ts.
+  (** To compare successive hyperperiods, we assume that each task
+      continues releasing jobs indefinitely. *)
   Hypothesis H_infinite_jobs : tasks_have_infinite_arrivals arr_seq ts.
 
-  (** ... with unambiguous, monotonic job IDs ... *)
+  (** Each job has a unique ID (w.r.t. its task), ... *)
   Hypothesis H_valid_job_ids : valid_job_ids arr_seq.
+  (** ... and the IDs follow the arrival order. *)
   Hypothesis H_monotonic_job_ids : monotonic_job_ids arr_seq.
-
-  (** ... and periodic arrivals starting at each task's offset. *)
-  Hypothesis H_valid_offsets : valid_offsets arr_seq ts.
-  Hypothesis H_periodic_arrivals : taskset_respects_periodic_task_model arr_seq ts.
 
   (** Simulation uses each task's WCET for all of its jobs. *)
   Hypothesis H_fixed_job_costs :
@@ -94,7 +92,7 @@ Section FPSimulationInterval.
     deadlines_checked_through arr_seq sched (simulation_horizon ts) ->
     all_deadlines_of_arrivals_met arr_seq sched.
   Proof.
-    by apply: (jlfp_finite_deadline_check ts H_valid_periods arr_seq).
+    by apply: (jlfp_finite_deadline_check ts _ arr_seq).
   Qed.
 
   (** Checking all deadlines up to the finite horizon by simulation thus
@@ -103,7 +101,7 @@ Section FPSimulationInterval.
     deadlines_checked_through arr_seq sched (simulation_horizon ts) ->
     taskset_schedulable arr_seq sched ts.
   Proof.
-    by apply: (jlfp_taskset_schedulable ts H_valid_periods arr_seq).
+    by apply: (jlfp_taskset_schedulable ts _ arr_seq).
   Qed.
 
 End FPSimulationInterval.
