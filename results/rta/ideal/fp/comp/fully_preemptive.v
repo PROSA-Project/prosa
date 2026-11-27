@@ -5,17 +5,18 @@ Require Export prosa.results.rta.ideal.fp.fully_preemptive.
 
 (** This module refines the general response-time bound for fully preemptive
     fixed-priority scheduling in
-    [prosa.results.rta.ideal.fp.fully_preemptive]. Whereas the general
-    result assumes that all fixpoints are given, i.e., that they have been found
-    _somehow_ without imposing any assumptions on how they have been found, here
-    we _compute_ all relevant fixpoints using the procedures provided in
-    [prosa.util.fixpoint].  *)
+    [prosa.results.rta.ideal.fp.fully_preemptive]. The general result
+    accepts a busy-window bound [L] and a response-time bound [R] found
+    by any method, provided they satisfy the respective recurrence conditions.
+    Here we use the bounded fixpoint searches from [prosa.util.fixpoint].
+    The first finds [L]. The second searches for a fixpoint at each
+    relevant arrival offset and takes the largest of these as [R].
+    We prove that whenever both searches succeed, [R] bounds the task's
+    response time. *)
 
 (** ** Problem Setup and Analysis Context *)
 
-(** To begin, we must set up the context as in
-    [prosa.results.fixed_priority.rta.fully_preemptive]. *)
-
+(** We use the same workload model and ideal processor assumption as the general analysis. *)
 Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
   (** We assume ideal uniprocessor schedules. *)
   #[local] Existing Instance ideal.processor_state.
@@ -23,14 +24,13 @@ Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
   (** Consider any type of tasks characterized by WCETs ... *)
   Context {Task : TaskType} `{TaskCost Task}.
 
-  (** ... and any type of jobs associated with these tasks, where each job is
-      characterized by an arrival time and an execution cost. *)
+  (** ... and the jobs they release. For each job, [job_task] identifies
+      the task that released it, [job_arrival] its arrival time, and
+      [job_cost] its execution cost. *)
   Context {Job : JobType} `{JobTask Job Task} `{JobArrival Job} `{JobCost Job}.
 
-  (** We assume that jobs and tasks are fully preemptive. *)
+  (** A job can be preempted at any instant. *)
   #[local] Existing Instance fully_preemptive_job_model.
-  #[local] Existing Instance fully_preemptive_task_model.
-  #[local] Existing Instance fully_preemptive_rtc_threshold.
 
   (** Consider the task set under analysis ... *)
   Variable ts : TaskSet Task.
@@ -46,8 +46,9 @@ Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
   Variable tsk : Task.
   Hypothesis H_tsk_in_ts : tsk \in ts.
 
-  (** Recall that we assume sequential readiness, i.e., jobs of the same task
-      are executed in order of their arrival. *)
+  (** We assume that tasks are sequential and their jobs never self-suspend.
+      A pending job becomes ready as soon as all earlier jobs of its task
+      have finished and stays ready until it finishes. *)
   Context {RM : JobReady Job (ideal.processor_state Job)}.
   Hypothesis H_basic_sequential_readiness : basic_sequential_readiness RM arr_seq.
 
@@ -61,8 +62,8 @@ Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
   (** Finally, we assume that the schedule is work-conserving ... *)
   Hypothesis H_work_conserving : work_conserving arr_seq sched.
 
-  (** ... and that it respects a reflexive and transitive fixed-priority
-          scheduling policy [FP]. *)
+  (** ... and that it respects a reflexive and transitive task-level fixed-priority
+      policy [FP]. *)
   Context {FP : FP_policy Task}.
   Hypothesis H_priority_is_reflexive : reflexive_task_priorities FP.
   Hypothesis H_priority_is_transitive : transitive_task_priorities FP.
@@ -91,10 +92,6 @@ Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
   Hypothesis H_L_is_fixpoint :
     Some L = find_fixpoint (total_hep_request_bound_function_FP ts tsk) h.
 
-  (** Recall the notion of the search space of the RTA for fixed-priority
-      scheduling. *)
-  Let is_in_search_space := is_in_search_space tsk L.
-
   (** We let [R] denote [tsk]'s response-time bound ... *)
   Variable R : duration.
 
@@ -105,36 +102,52 @@ Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
                         + total_ohep_request_bound_function_FP ts tsk (A + F)
                         - A.
   Hypothesis H_R_is_max_fixpoint :
-    Some R = find_max_fixpoint L is_in_search_space recurrence h.
+    Some R = find_max_fixpoint L (is_in_search_space tsk L) recurrence h.
 
   (** ** Correctness of the Response-Time Bound *)
 
-  (** Using the lemmas from [util.fixpoints], we can show that all preconditions
-      of the general fully preemptive fixed-priority RTA theorem are met. *)
+  (** We first show that the two fixpoint searches yield solutions to the
+      inequalities of the general analysis. The computed [L] satisfies
+      the busy-window inequality, and [R] satisfies the response-time bound
+      inequalities for every arrival offset in the search space. *)
+
+  (** At the fixpoint [L], the demand from tasks of equal or higher
+      priority is exactly [L], so it fits within a window of that length.
+      We also know that [L] is positive because the second search found
+      an arrival offset strictly below [L]. *)
+  Lemma computed_busy_window_recurrence_solution :
+    busy_window_recurrence_solution ts tsk L.
+  Proof using Type H_L_is_fixpoint H_R_is_max_fixpoint.
+    split.
+    - by move: H_R_is_max_fixpoint; case: L.
+    - apply: eq_leq; symmetry.
+      exact: ffp_finds_fixpoint (esym H_L_is_fixpoint).
+  Qed.
+
+  (** At each arrival offset [A], the search finds a fixpoint [F] measured
+      from the job's arrival. The general recurrence measures time from
+      the start of the busy window, so its solution is [A + F]. Taking
+      the maximum over the offsets ensures that each [F] is at most [R]. *)
+  Lemma computed_rta_recurrence_solution :
+    rta_recurrence_solution ts tsk L R.
+  Proof using Type H_R_is_max_fixpoint.
+    move=> A IN.
+    move: (fmf_is_maximum _ _ (s := A) H_R_is_max_fixpoint) => [].
+    { by apply/andP; split => //; move: IN => /andP []. }
+    move=> F /ssrfun.esym/ffp_finds_fixpoint FIX BOUND.
+    exists (A + F); split; last by rewrite leq_add2l.
+    by move: FIX; rewrite /recurrence; clear; lia.
+  Qed.
+
+  (** The two computed solutions now satisfy the recurrence conditions
+      of the general response-time bound. *)
   Theorem uniprocessor_response_time_bound_fully_preemptive_fp :
     task_response_time_bound arr_seq sched tsk R.
   Proof.
-    (* First, eliminate the trivial case of no higher- or equal-priority
-       interference. *)
-    case: (leqP (total_hep_request_bound_function_FP ts tsk ε) 0).
-    { rewrite leqn0 => /eqP ZERO.
-      by apply: pathological_total_hep_rbf_any_bound => //; apply: taskset_respects_arrival_curve_to_max_rbf. }
-    move=> GT0.
-    (* Second, apply the general result. *)
-    eapply uniprocessor_response_time_bound_fully_preemptive_fp
-      with (L := L) (ts := ts) => //.
-    { apply: ffp_finds_positive_fixpoint; eauto.
-      exact: total_hep_rbf_monotone. }
-    { by apply: ffp_finds_fixpoint; eauto. }
-    { move=> A.
-      rewrite /bounded_pi.is_in_search_space =>  /andP[LT IN_SP].
-      have IN_SP' : (A < L) && is_in_search_space A
-        by repeat (apply /andP; split).
-      move: (fmf_is_maximum _ _ H_R_is_max_fixpoint IN_SP') => [F FIX BOUND].
-      exists F; split => //.
-      have: F = recurrence A F
-        by apply: ffp_finds_fixpoint; eauto.
-      by rewrite /recurrence; lia. }
+    apply: uniprocessor_response_time_bound_fully_preemptive_fp => //.
+    - by repeat split; eauto with basic_rt_facts.
+    - exact: computed_busy_window_recurrence_solution.
+    - exact: computed_rta_recurrence_solution.
   Qed.
 
 End RTAforFullyPreemptiveFPModelwithArrivalCurves.

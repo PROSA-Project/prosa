@@ -1,27 +1,21 @@
 Require Export prosa.model.composite.generalized_sporadic.
 Require Export prosa.model.schedule.priority_driven.
-Require Export prosa.analysis.abstract.ideal.iw_instantiation.
-Require Export prosa.analysis.abstract.IBF.task.
+Require Import prosa.analysis.abstract.restricted_supply.iw_instantiation.
 Require Export prosa.analysis.facts.busy_interval.existence.
-Require Export prosa.analysis.abstract.ideal.cumulative_bounds.
-Require Export prosa.analysis.abstract.ideal.abstract_rta.
+Require Import prosa.analysis.abstract.restricted_supply.abstract_rta.
+Require Import prosa.analysis.facts.model.ideal.schedule.
+Require Import prosa.analysis.facts.model.sbf.ideal.
 
-(** * Abstract RTA Instantiation for FP-Schedulers with Bounded Priority Inversion *)
-(** In this module we instantiate the abstract response-time analysis
-    (aRTA) for FP-schedulers assuming the ideal uniprocessor model and
-    real-time tasks with arbitrary arrival models. *)
+(** * FP Response-Time Bound for Non-Sequential Tasks with Bounded Priority Inversion *)
 
-(** The important feature of this instantiation is that
-    it allows reasoning about the notion of priority
-    inversion. However, we do not specify the exact cause of priority
-    inversion (as there may be different reasons for this, like
-    execution of a non-preemptive segment or blocking due to resource
-    locking). We only assume that the duration of priority inversion is
-    bounded. *)
+(** We instantiate abstract restricted-supply analysis (aRSA) for fixed-priority
+    scheduling on an ideal uniprocessor. A bound on priority inversion accounts
+    for time spent executing lower-priority jobs, whether due to non-preemptive
+    execution or blocking on shared resources. *)
 
-(** The difference in this RTA and the other RTA for FP (from the file ../bounded_pi.v)
-    is that here we drop the sequential-tasks assumption and instead explicitly
-    account for self-interference. *)
+(** Jobs of the same task may execute out of arrival order. We therefore
+    account explicitly for interference from other jobs of the task
+    under analysis. *)
 
 Section AbstractRTAforFPwithArrivalCurves.
 
@@ -46,7 +40,7 @@ Section AbstractRTAforFPwithArrivalCurves.
   (** Consider an arbitrary job arrival sequence. *)
   Variable arr_seq : arrival_sequence Job.
 
-  (** Next, we consider any fixed-priority policy that is reflexive. *)
+  (** Next, we consider any task-level fixed-priority policy that is reflexive. *)
   Context `{FP : !FP_policy Task}.
   Hypothesis H_priority_is_reflexive : reflexive_task_priorities FP.
 
@@ -81,27 +75,22 @@ Section AbstractRTAforFPwithArrivalCurves.
   Hypothesis H_priority_inversion_is_bounded :
     priority_inversion_is_bounded_by arr_seq sched tsk (constant priority_inversion_bound).
 
-  (** ** B. Encoding the Scheduling Policy and Preemption Model *)
-  (** Next, we encode the scheduling policy and preemption model using
-      the functions [interference] and [interfering_workload]. To this
-      end, we simply reuse the general definitions of interference and
-      interfering workload that apply to any JLFP policy, as defined
-      in the module [analysis.abstract.ideal.iw_instantiation]. *)
-  #[local] Instance ideal_jlfp_interference : Interference Job :=
-    ideal_jlfp_interference arr_seq sched.
+  (** ** B. Accounting for Interference *)
 
-  #[local] Instance ideal_jlfp_interfering_workload : InterferingWorkload Job :=
-    ideal_jlfp_interfering_workload arr_seq sched.
+  (** We use the JLFP interference model of aRSA to account for time spent
+      serving other jobs, ... *)
+  #[local] Instance fp_interference : Interference Job :=
+    rs_jlfp_interference arr_seq sched.
 
-  (** ** C. Abstract Work Conservation *)
-  (** Let us recall the abstract and classic notations of work conservation. *)
-  Let work_conserving_ab := definitions.work_conserving arr_seq sched.
-  Let work_conserving_cl := work_conserving.work_conserving arr_seq sched.
+  (** ... and its corresponding workload model to identify busy intervals. *)
+  #[local] Instance fp_interfering_workload : InterferingWorkload Job :=
+    rs_jlfp_interfering_workload arr_seq sched.
 
-  (** We assume that the schedule is work-conserving in the classic sense,
-      which allows us to apply [instantiated_i_and_w_are_coherent_with_schedule]
-      to conclude that abstract work-conservation also holds. *)
-  Hypothesis H_work_conserving : work_conserving_cl.
+  (** ** C. Work Conservation *)
+
+  (** We assume that the scheduler is work-conserving. This connects the
+      abstract accounting above to the service received in the schedule. *)
+  Hypothesis H_work_conserving : work_conserving.work_conserving arr_seq sched.
 
   (** ** D. Bounding the Maximum Busy-Window Length *)
 
@@ -131,11 +120,9 @@ Section AbstractRTAforFPwithArrivalCurves.
   Qed.
 
   (** ** E. Defining the Interference Bound Function (IBF) *)
-  (** Next, we define [task_IBF] and prove that [task_IBF] bounds
-      the interference incurred by any job of [tsk]. Note that the [maxn] here
-      is required to avoid the case in which the interval under consideration is
-      shorter than [A]. While intuitively it might seem that this case
-      is irrelevant, aRTA does not allow for this case to be ignored. *)
+  (** To exclude the analyzed job from its own interference, we count arrivals
+      over an interval long enough to include both the observed workload and
+      the release of the job itself. *)
   Definition IBF (A : instant) (Δ : duration) :=
     priority_inversion_bound
     + (task_rbf (maxn (A + ε) Δ) - task_cost tsk)
@@ -263,25 +250,34 @@ Section AbstractRTAforFPwithArrivalCurves.
 
   End SelfInterferenceBound.
 
-  (** Next, we use the above bound on self-interference to state a bound on the
-      total interference incurred by any job [j] of task [tsk]. *)
+  (** On an ideal processor, each scheduled job receives service. Hence the
+      service inversions counted by aRSA coincide with priority inversions. *)
+  Local Lemma cumulative_service_inversion_eq_priority_inversion :
+    forall j t1 t2,
+      cumulative_service_inversion arr_seq sched j t1 t2
+      = cumulative_priority_inversion arr_seq sched j t1 t2.
+  Proof.
+    move=> j t1 t2; apply: eq_bigr => t _.
+    rewrite /service_inversion /priority_inversion_cond.
+    suff -> : served_jobs_at arr_seq sched t = scheduled_jobs_at arr_seq sched t by [].
+    apply: eq_filter => jo.
+    by rewrite /receives_service_at service_at_is_scheduled_at; case: (scheduled_at sched jo t).
+  Qed.
+
+  (** Combining the priority-inversion bound with the workload of the other
+      jobs bounds all interference during supplied time. *)
   Lemma instantiated_task_interference_is_bounded :
-    job_interference_is_bounded_by arr_seq sched tsk IBF
-      (relative_arrival_time_of_job_is_A sched).
+    intra_interference_is_bounded_by arr_seq sched tsk IBF.
   Proof.
     move=> t1 t2 Δ j ARR TSK BUSY LT NCOMPL A OFF.
-    rewrite /IBF.
-    move: (posnP (@job_cost _ Cost j)) => [ZERO''|POS];
-                                          first by exfalso; rewrite /completed_by ZERO'' in NCOMPL.
-    have X := cumulative_interference_split.
-    rewrite /cumulative_interference in X.
-    rewrite X //=.
-    clear X.
-    rewrite /IBF -addnA leq_add //.
-    - pose PI_fun :duration -> duration := fun=> priority_inversion_bound.
-      have: cumulative_priority_inversion arr_seq sched j t1 (t1 + Δ) <= PI_fun 0;
-        last by apply.
-      apply: cumulative_priority_inversion_is_bounded => //.
+    move: (posnP (@job_cost _ Cost j)) => [ZERO|POS].
+    { by rewrite /completed_by ZERO in NCOMPL. }
+    apply: leq_trans; first exact: cumulative_intra_interference_split.
+    rewrite /IBF -addnA; apply: leq_add.
+    - apply: leq_trans; first by apply: (service_inversion_widen _ _ _ _ _ t1 t2) => //; lia.
+      rewrite cumulative_service_inversion_eq_priority_inversion.
+      apply: H_priority_inversion_is_bounded => //.
+      exact: abstract_busy_interval_classic_busy_interval_prefix BUSY.
     - erewrite cumulative_i_ohep_eq_service_of_ohep => //;
         last by apply: abstract_busy_interval_classic_quiet_time BUSY.
       apply: leq_trans; first by apply service_of_jobs_le_workload => //=.
@@ -300,7 +296,7 @@ Section AbstractRTAforFPwithArrivalCurves.
       Then, we prove that, if a given [A] is in the abstract search space,
       then it is also included in the concrete search space. *)
   (** First, let us recall the definition of the abstract search space as
-      defined in the aRTA framework. *)
+      used by aRSA under full supply. *)
   Let is_in_abstract_search_space A := search_space.is_in_search_space L IBF A.
 
   Section ConcreteSearchSpace.
@@ -362,10 +358,9 @@ Section AbstractRTAforFPwithArrivalCurves.
                     - (task_cost tsk - task_rtct tsk)
         /\ R >= F + (task_cost tsk - task_rtct tsk).
 
-  (** Next, in this section, we prove that, if a solution to the above equation
-      exists, then a solution to the response-time equation as stated in aRTA
-      also exists. *)
-  Section ResponseTimeReccurence.
+  (** We now use the concrete recurrence to discharge the recurrence required
+      by aRSA. *)
+  Section ResponseTimeRecurrence.
 
     (** To rule out pathological cases with the concrete search space,
         we assume that the task cost is positive and the arrival curve
@@ -373,43 +368,36 @@ Section AbstractRTAforFPwithArrivalCurves.
     Hypothesis H_task_cost_pos : 0 < task_cost tsk.
     Hypothesis H_arrival_curve_pos : 0 < max_arrivals tsk ε.
 
-    (** We know that, if [A] is in the abstract search, then it is in the concrete search space, too.
-        We also know that, if [A] is in the concrete search space, then there exists an [R] that
-        satisfies [H_R_is_maximum]. Using these facts, here we prove that, if [A]
-        is in the abstract search space then, there exists a solution to the response-time
-        equation as stated in the aRTA. *)
+    (** The recurrence measures [F] from the arrival of the job. To apply
+        aRSA, we measure the same instant from the start of the busy interval,
+        at offset [A + F]. The final non-preemptive segment then fits within
+        the remaining time up to [A + R]. *)
     Corollary correct_search_space :
       forall A,
         is_in_abstract_search_space A ->
-        exists F : nat,
-          task_rtct tsk + IBF A (A + F) <= A + F
-          /\ F + (task_cost tsk - task_rtct tsk) <= R.
+        exists F : duration,
+          F <= A + R
+          /\ task_rtct tsk + IBF A F <= F
+          /\ F + (task_cost tsk - task_rtct tsk) <= A + R.
     Proof.
-      move => A IN.
-      move: (H_R_is_maximum A) => FIX.
-      feed FIX; first by apply A_is_in_concrete_search_space.
-      move: FIX => [F  [GE1 [FIX NEQ]]].
+      move=> A IN.
+      move: (H_R_is_maximum A) => [].
+      { exact: A_is_in_concrete_search_space. }
+      move=> F [POS [FIX REST]].
+      exists (A + F); split; first by lia.
+      split; last by lia.
       rewrite /IBF.
-      exists F.
-      split; last by done.
-      rewrite /IBF.
-      eapply leq_trans; last by apply FIX.
-      move: H_valid_run_to_completion_threshold => [BOUND _].
-      rewrite /task_rtc_bounded_by_cost in BOUND.
-      have F2 : task_rbf (maxn (A + ε) (A + F)) >= task_cost tsk.
-      { eapply (task_rbf_ge_task_cost _ _ _ _) => //=.
-        lia. }
-      have MAXX :  maxn (A + 1) (A + F) =  A + F by lia.
-      rewrite MAXX in F2.
-      rewrite MAXX.
-      have SPLITLE : total_hep_rbf (A + F) >= total_ohep_rbf (A + F) + task_rbf (A + F).
-      { apply split_hep_rbf_weaken => //. }
-      by lia.
-      Unshelve.
-      all: by done.
+      have -> : maxn (A + ε) (A + F) = A + F by lia.
+      apply: leq_trans FIX.
+      move: H_valid_run_to_completion_threshold => [/= RTC _].
+      have COST : task_cost tsk <= task_rbf (A + F)
+        by apply: task_rbf_ge_task_cost => //; lia.
+      have WORK : total_ohep_rbf (A + F) + task_rbf (A + F) <= total_hep_rbf (A + F)
+        by apply: split_hep_rbf_weaken.
+      by move: RTC; rewrite /task_rtc_bounded_by_cost; lia.
     Qed.
 
-  End ResponseTimeReccurence.
+  End ResponseTimeRecurrence.
 
   (** ** H. Soundness of the Response-Time Bound *)
 
@@ -417,14 +405,18 @@ Section AbstractRTAforFPwithArrivalCurves.
   Theorem uniprocessor_response_time_bound_fp :
     task_response_time_bound arr_seq sched tsk R.
   Proof.
-    intros js ARRs TSKs.
-    move: (posnP (@job_cost _ Cost js)) => [ZERO|POS].
+    move=> j ARR TSK.
+    move: (posnP (@job_cost _ Cost j)) => [ZERO|POS].
     { by rewrite /job_response_time_bound /completed_by ZERO. }
-    eapply uniprocessor_response_time_bound_ideal => //.
+    have @SBF := {| supply_bound_function := id |}.
+    apply: uniprocessor_response_time_bound_restricted_supply => //.
     - exact: instantiated_i_and_w_are_coherent_with_schedule.
     - exact: instantiated_busy_intervals_are_bounded.
+    - exact: ideal_sbf_valid.
     - exact: instantiated_task_interference_is_bounded.
-    - by apply : correct_search_space => //.
+    - move=> A SPACE; apply: correct_search_space => //.
+      apply: search_space_switch_IBF SPACE.
+      by move=> i Δ _; rewrite /= subnn add0n.
   Qed.
 
 End AbstractRTAforFPwithArrivalCurves.

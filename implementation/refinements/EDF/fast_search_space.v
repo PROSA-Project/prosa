@@ -1,4 +1,4 @@
-Require Export prosa.results.rta.ideal.edf.bounded_nps.
+Require Export prosa.analysis.abstract.restricted_supply.search_space.edf.
 Require Export prosa.implementation.refinements.fast_search_space_computation.
 
 (** First, we define the concept of higher-or-equal-priority workload.  *)
@@ -34,10 +34,10 @@ Section SearchSpaceDefinition.
   Definition Task := concrete_task : eqType.
   Definition Job := concrete_job : eqType.
 
-  (** First, we recall the notion of correct search space as defined by
-      abstract RTA. *)
+  (** Enumerate the offsets below [L] where the workload bound changes
+      for the analyzed task or a competing task. *)
   Definition correct_search_space ts (tsk : Task) L :=
-    [seq A <- iota 0 L | is_in_search_space ts tsk L A].
+    [seq A <- iota 0 L | is_in_effective_search_space ts tsk L A].
 
   (** Next, we provide a computation-oriented way to compute abstract RTA's search space for
       fixed-priority schedules, as we will prove that earliest-deadline-first is equivalent.
@@ -112,13 +112,13 @@ Section FastSearchSpaceComputationSubset.
     by replace ( _ + _ - _) with a; last lia.
   Qed.
 
-  (** Finally, we show that the abstract RTA's standard search space is a subset of the
-      computation-oriented version defined above. *)
+  (** Finally, we show that the fast enumeration covers every offset
+      in the effective EDF search space. *)
   Lemma search_space_subset_EDF :
     forall A, A \in correct_search_space ts tsk L -> A \in search_space_emax_EDF ts tsk L.
   Proof.
-    move=> A; unfold correct_search_space, is_in_search_space.
-    rewrite mem_filter => /andP [/andP [LT /orP [CH|CH]] IN]; unfold search_space_emax_EDF.
+    move=> A; rewrite /correct_search_space mem_filter.
+    move=> /andP [/andP [LT /orP [CH|CH]] _]; unfold search_space_emax_EDF.
     { case: (splitPr H_tsk_in_ts) => ts_l ts_r.
       rewrite big_cat big_cons //= !mem_cat; apply/orP; right; apply/orP; left.
       unfold task_search_space_emax_EDF; rewrite EDF_ss_generalize_FP_ss.
@@ -145,14 +145,14 @@ Section FastSearchSpaceComputationSubset.
       { rewrite -addnBA //; rewrite -!addnBA // -addnA[1+_] addnC addnA in NEQ.
         rewrite -addn1 -addnA [1 + _ ]addnC addnA addn1.
         set (B := A + (task_deadline tsk - task_deadline tsko)) in *.
-        have  CH : task_rbf_changes_at tsko B; [ done | clear NEQ ].
+        have CH : task_rbf_changes_at tsko B; [ done | clear NEQ ].
         have LTB : B < L + (task_deadline tsk - task_deadline tsko) by unfold B; lia.
         by apply IN_RTO; last by eapply task_search_space_subset; eauto. }
       { apply ltnW in EE.
         rewrite -subnBA//-subnBA//-addnBAC in NEQ; first by lia.
         rewrite -subnBA // -addn1 -addnBAC //; first by lia.
         set (B := A - (task_deadline tsko - task_deadline tsk)) in *.
-        have  CH : task_rbf_changes_at tsko B; [ done | clear NEQ ].
+        have CH : task_rbf_changes_at tsko B; [ done | clear NEQ ].
         replace (task_deadline tsk - task_deadline tsko) with 0; [rewrite addn0 addn1 |lia].
         by apply IN_RTO; last eapply task_search_space_subset; eauto 2; unfold B; lia. } }
   Qed.

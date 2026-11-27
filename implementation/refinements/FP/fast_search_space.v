@@ -1,4 +1,4 @@
-Require Export prosa.results.rta.ideal.fp.bounded_nps.
+Require Export prosa.analysis.abstract.restricted_supply.search_space.fp.
 Require Export prosa.implementation.refinements.fast_search_space_computation.
 Require Export prosa.implementation.priority.numeric_fixed_priority.
 

@@ -1,141 +1,135 @@
 Require Export prosa.model.composite.generalized_sporadic.
+Require Export prosa.model.composite.wcpd_schedule.
 Require Export prosa.model.readiness.basic.
-Require Export prosa.results.rta.ideal.edf.bounded_nps.
-Require Export prosa.analysis.facts.preemption.rtc_threshold.limited.
-Require Export prosa.analysis.facts.readiness.basic.
 Require Export prosa.model.task.preemption.limited_preemptive.
-Require Export prosa.analysis.definitions.blocking_bound.edf.
+Require Export prosa.analysis.abstract.restricted_supply.search_space.edf.
+Require Import prosa.analysis.facts.model.sbf.ideal.
+Require prosa.results.rta.rs.edf.limited_preemptive.
 
-(** * RTA for EDF with Fixed Preemption Points *)
-(** In this module we prove the RTA theorem for EDF-schedulers with
-    fixed preemption points. *)
+(** * RTA for Limited-Preemptive EDF Scheduling on an Ideal Uniprocessor *)
 
-(** ** Setup and Assumptions *)
+(** In the following, we derive a response-time analysis for
+    earliest-deadline-first (EDF) scheduling on an ideal uniprocessor. We
+    consider sporadic tasks with fixed preemption points characterized by
+    arbitrary arrival curves. *)
 
 Section RTAforFixedPreemptionPointsModelwithArrivalCurves.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-  Context `{TaskCost Task}.
-  Context `{TaskDeadline Task}.
+  (** ** Defining the System Model *)
 
-  (**  ... and any type of jobs associated with these tasks. *)
-  Context {Job : JobType}.
-  Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
+  (** *** Tasks and Jobs *)
 
-  (** We assume the classic (i.e., Liu & Layland) model of readiness
-      without jitter or self-suspensions, wherein pending jobs are
-      always ready. *)
-  Context {RM : JobReady Job (ideal.processor_state Job)}.
-  Hypothesis H_basic_readiness : basic_readiness RM.
+  (** Consider any type of tasks, each characterized by a worst-case
+      execution time [task_cost], a relative deadline [task_deadline], and an
+      arrival curve [max_arrivals], ... *)
+  Context {Task : TaskType} `{TaskCost Task} `{TaskDeadline Task} `{MaxArrivals Task}.
 
-  (** We assume that jobs are limited-preemptive. *)
+  (** ... with fixed preemption points that delimit each task's non-preemptive segments, ... *)
+  Context `{TaskPreemptionPoints Task}.
+
+  (** ... and the jobs they release. For each job, [job_task] identifies
+      the task that released it, [job_arrival] its arrival time, and
+      [job_cost] its execution cost. *)
+  Context {Job : JobType} `{JobTask Job Task} `{JobArrival Job} `{JobCost Job}.
+
+  (** Each job has preemption points that indicate where it may be interrupted. *)
+  Context `{JobPreemptionPoints Job}.
+
+  (** *** Processor Model *)
+
+  (** Consider an ideal uniprocessor ... *)
+  #[local] Existing Instance ideal.processor_state.
+
+  (** ... on which jobs can be preempted only at their preemption points. *)
   #[local] Existing Instance limited_preemptive_job_model.
 
-  (** Consider an arbitrary job arrival sequence. *)
+  (** *** The Workload *)
+
+  (** Consider the task set under analysis ... *)
+  Variable ts : TaskSet Task.
+
+  (** ... and a given job arrival sequence of these tasks, ... *)
   Variable arr_seq : arrival_sequence Job.
 
-  (** Consider the task set under analysis. *)
-  Variable ts : seq Task.
+  (** ... which we assume to follow the generalized sporadic task model. *)
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
-  (** Next, we assume we have the model with fixed preemption points.
-      I.e., each task is divided into a number of non-preemptive segments
-      by inserting statically predefined preemption points. *)
-  Context `{JobPreemptionPoints Job}.
-  Context `{TaskPreemptionPoints Task}.
+  (** The preemption points of each job follow the segment layout of its task. *)
   Hypothesis H_valid_model_with_fixed_preemption_points :
     valid_fixed_preemption_points_model arr_seq ts.
 
-  (** We assume that the tasks in [ts] follow the generalized sporadic task model. *)
-  Context `{MaxArrivals Task}.
-  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
+  (** *** Absence of Self-Suspensions *)
 
-  (** Let [tsk] be any task in ts that is to be analyzed. *)
+  (** We assume that jobs never self-suspend. A job is ready to execute
+      whenever it has arrived and still has work to do. *)
+  Context {RM : JobReady Job (ideal.processor_state Job)}.
+  Hypothesis H_basic_readiness : basic_readiness RM.
+
+  (** *** The Priority Policy *)
+
+  (** We assume a job-level EDF policy. Jobs with earlier absolute deadlines
+      have higher priority. *)
+  Context {JLFP : JLFP_policy Job}.
+  Hypothesis H_policy_is_EDF : policy_is_EDF JLFP.
+
+  (** *** The Schedule and Task Under Analysis *)
+
+  (** With the priority policy in place, consider a schedule of the given
+      arrival sequence [arr_seq] ... *)
+  Variable sched : schedule (ideal.processor_state Job).
+
+  (** ... that is work-conserving and respects EDF. *)
+  Hypothesis H_schedule : work_conserving_priority_driven_schedule arr_seq sched JLFP.
+
+  (** Let [tsk] be the task in [ts] under analysis. *)
   Variable tsk : Task.
   Hypothesis H_tsk_in_ts : tsk \in ts.
 
-  (** Next, consider any valid ideal uni-processor schedule with limited
-      preemptions of this arrival sequence ...  *)
-  Variable sched : schedule (ideal.processor_state Job).
-  Hypothesis H_valid_schedule_of_arrivals : valid_schedule_of_arrivals sched arr_seq.
-  Hypothesis H_schedule_with_limited_preemptions :
-    schedule_respects_preemption_model arr_seq sched.
+  (** ** Maximum Length of a Busy Interval *)
 
-  (** ... Next, we assume that the schedule is a work-conserving schedule... *)
-  Hypothesis H_work_conserving : work_conserving arr_seq sched.
-
-  (** ... and the schedule respects the scheduling policy. *)
-  Context {JLFP : JLFP_policy Job}.
-  Hypothesis H_policy_is_EDF : policy_is_EDF JLFP.
-  Hypothesis H_respects_policy :
-    respects_JLFP_policy arr_seq sched JLFP.
-
-  (** ** Total Workload and Length of Busy Interval *)
-
-  (** We introduce the abbreviation [rbf] for the task request bound function,
-      which is defined as [task_cost(T) × max_arrivals(T,Δ)] for a task T. *)
-  Let rbf := task_request_bound_function.
-
-  (** Next, we introduce [task_rbf] as an abbreviation
-      for the task request bound function of task [tsk]. *)
-  Let task_rbf := rbf tsk.
-
-  (** Using the sum of individual request bound functions, we define the request bound
-      function of all tasks (total request bound function). *)
-  Let total_rbf := total_request_bound_function ts.
-
-  (** Let L be any positive fixed point of the busy interval recurrence. *)
-  Variable L : duration.
-  Hypothesis H_L_positive : L > 0.
-  Hypothesis H_fixed_point : L = total_rbf L.
+  (** We first require a bound on the maximum busy-window length. To this
+      end, let [L] be a positive solution of the busy-interval recurrence.
+      Under EDF, the total request bound of the task set accounts for
+      all work that can keep the processor busy throughout the interval. *)
+  Definition busy_window_recurrence_solution (L : duration) :=
+    L > 0 /\ total_request_bound_function ts L <= L.
 
   (** ** Response-Time Bound *)
 
-  (** To reduce the time complexity of the analysis, recall the notion of search space. *)
-  Let is_in_search_space := bounded_nps.is_in_search_space ts tsk L.
+  (** Given the busy-window bound [L], consider an arrival offset [A] in
+      the search space. The job's deadline relative to the start of the busy
+      window determines which jobs can compete with it under EDF.
 
-  (** Consider any value [R], and assume that for any given arrival
-      offset [A] in the search space, there is a solution of the
-      response-time bound recurrence which is bounded by [R]. *)
-  Variable R : duration.
-  Hypothesis H_R_is_maximum :
+      Once the job reaches its final non-preemptive segment, it can
+      finish uninterrupted. We use [F] to bound the time by which it
+      has received the first unit of service in that segment. Both
+      [A] and [F] are measured from the start of the busy window. *)
+  Definition rta_recurrence_solution (L R : duration) :=
     forall (A : duration),
-      is_in_search_space A ->
+      is_in_search_space ts tsk L A ->
       exists (F : duration),
-        A + F >= blocking_bound ts tsk A
-                + (task_rbf (A + ε) - (task_last_nonpr_segment tsk - ε))
-                + bound_on_athep_workload ts tsk A (A + F)
-        /\ R >= F + (task_last_nonpr_segment tsk - ε).
+        F >= blocking_bound ts tsk A
+             + (task_request_bound_function tsk (A + ε) - (task_last_nonpr_segment tsk - ε))
+             + bound_on_athep_workload ts tsk A F
+        /\ A + R >= F + (task_last_nonpr_segment tsk - ε).
 
-  (** Now, we can leverage the results for the abstract model with bounded non-preemptive segments
-      to establish a response-time bound for the more concrete model of fixed preemption points.  *)
-
+  (** Finally, we apply the EDF response-time analysis for restricted-supply
+      uniprocessors to establish that any such [R] is a sound response-time
+      bound for [tsk] on an ideal uniprocessor. *)
   Theorem uniprocessor_response_time_bound_edf_with_fixed_preemption_points :
-    task_response_time_bound arr_seq sched tsk R.
+    forall (L : duration),
+      busy_window_recurrence_solution L ->
+      forall (R : duration),
+        rta_recurrence_solution L R ->
+        task_response_time_bound arr_seq sched tsk R.
   Proof.
-    move: (H_valid_model_with_fixed_preemption_points) => [MLP [BEG [END [INCR [HYP1 [HYP2 HYP3]]]]]].
-    move: (MLP) => [BEGj [ENDj _]].
-    case: (posnP (task_cost tsk)) => [ZERO|POSt].
-    { intros j ARR TSK.
-      have POSt : valid_job_cost j by done.
-      move: TSK => /eqP TSK; move: POSt; rewrite /valid_job_cost TSK ZERO leqn0 => /eqP Z.
-      by rewrite /job_response_time_bound /completed_by Z.
-    }
-    eapply uniprocessor_response_time_bound_edf_with_bounded_nonpreemptive_segments with (L := L) => //.
-    rewrite subKn//.
-    rewrite /task_last_nonpr_segment  -(leq_add2r 1) subn1 !addn1 prednK; first last.
-    - apply leq_trans with (task_max_nonpreemptive_segment tsk).
-      + by apply last_le_bigmax.
-      + rewrite -END// ltnW// ltnS//.
-        exact: max_distance_in_seq_le_last_element_of_seq.
-    - rewrite -nth_last.
-      apply HYP3 => //.
-      rewrite -(ltn_add2r 1) !addn1 prednK //.
-      move: (number_of_preemption_points_in_task_at_least_two
-               _ _ H_valid_model_with_fixed_preemption_points _ H_tsk_in_ts POSt) => Fact2.
-      by rewrite size_of_seq_of_distances ltn_predRL.
+    move=> L BUSY R SOL.
+    have @SBF := {| supply_bound_function := id |}.
+    apply: rs.edf.limited_preemptive.uniprocessor_response_time_bound_limited_edf => //.
+    - exact: ideal_sbf_valid.
+    - move=> A /SOL [F [WORK FINISH]].
+      exists F; split => //; split => //=.
+      exact: leq_trans (leq_addr _ _) FINISH.
   Qed.
 
 End RTAforFixedPreemptionPointsModelwithArrivalCurves.

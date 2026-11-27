@@ -1,28 +1,21 @@
 # RTAs for EDF on Ideal Uniprocessors
 
-The following analyses all and assume the basic Liu & Layland readiness model (i.e., jobs exhibit neither release jitter nor self-suspensions) and work for arbitrary arrival curves and arbitrary deadlines.
+The following response-time analyses assume a work-conserving earliest-deadline-first (EDF) scheduler and support arbitrary arrival curves and arbitrary deadlines. They assume the basic Liu & Layland readiness model. Each job is ready to execute from arrival until completion, which excludes release jitter and self-suspensions.
 
-### (1) EDF RTA with Bounded Priority Inversions
+Each analysis specializes the corresponding [restricted-supply EDF analysis](../../rs/edf) to an ideal uniprocessor. Under EDF, a job with an earlier absolute deadline has higher priority. The preemption model determines when a job with a later deadline can block it.
 
-The generic result in [`bounded_pi`](./bounded_pi.v) provides a general response-time bound assuming a bound on priority inversion (for whatever reason) is known.
+### EDF RTA for Fully Preemptive Jobs
 
-### (2) EDF RTA with Bounded Non-Preemptive Segments
+The RTA in [`fully_preemptive`](./fully_preemptive.v) covers the classic fully preemptive Liu & Layland model. Only jobs with absolute deadlines no later than the analyzed job's deadline can delay its completion.
 
-The main theorem in [`bounded_nps`](./bounded_nps.v) provides a refinement of (1) based on the more specific assumption that priority inversions are caused by lower-priority non-preemptive jobs with bounded non-preemptive segment lengths. 
+### EDF RTA for Fully Non-Preemptive Jobs
 
-### (3) EDF RTA for Fully Preemptive Jobs
+In [`fully_nonpreemptive`](./fully_nonpreemptive.v), each job forms a single non-preemptive segment. A job with a later deadline that is already executing can delay the analyzed job's start. Once the analyzed job starts, it runs to completion.
 
-The RTA provided in [`fully_preemptive`](./fully_preemptive.v) applies (2) to the common case of fully preemptive tasks (i.e., the complete absence of non-preemptive segments), which matches the classic Liu & Layland model. 
+### EDF RTA for Floating Non-Preemptive Sections
 
-### (4) EDF RTA for Fully Non-Preemptive Jobs
+The RTA in [`floating_nonpreemptive`](./floating_nonpreemptive.v) covers jobs with non-preemptive segments of bounded length whose positions may vary between jobs. Each task's maximum segment length bounds how long one of its jobs can block a job with an earlier deadline.
 
-The RTA in [`fully_nonpreemptive`](./fully_nonpreemptive.v) provides a refinement of (2) for the case in which each job forms a single non-preemptive segment, i.e., where in-progress jobs execute with run-to-completion semantics and cannot be preempted at all.
+### EDF RTA for Limited-Preemptive Tasks
 
-### (5) EDF RTA for Floating Non-Preemptive Sections
-
-The RTA in [`floating_nonpreemptive`](./floating_nonpreemptive.v) provides an RTA based on (2) for tasks that execute mostly preemptively, but that may also exhibit some non-preemptive segments (of bounded length) at unpredictable times. 
-
-### (6) EDF RTA for Limited-Preemptive Tasks
-
-The RTA in [`limited_preemptive`](./limited_preemptive.v) provides an RTA based on (2) for tasks that consist of a sequence of non-preemptive segments, separated by fixed preemption points. 
-
+The RTA in [`limited_preemptive`](./limited_preemptive.v) covers tasks whose non-preemptive segments are separated by fixed preemption points. Once the analyzed job starts its final segment, it runs to completion. The analysis uses the length of that segment to bound the remaining execution.

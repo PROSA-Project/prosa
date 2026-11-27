@@ -1,135 +1,127 @@
 Require Export prosa.model.composite.generalized_sporadic.
-Require Export prosa.results.rta.ideal.fp.bounded_nps.
-Require Export prosa.analysis.facts.preemption.task.preemptive.
-Require Export prosa.analysis.facts.preemption.rtc_threshold.preemptive.
+Require Export prosa.model.composite.wcpd_schedule.
 Require Export prosa.analysis.facts.readiness.sequential.
-Require Export prosa.model.task.preemption.fully_preemptive.
+Require Export prosa.model.preemption.fully_preemptive.
+Require Export prosa.analysis.abstract.restricted_supply.search_space.fp.
+Require Import prosa.analysis.facts.model.sbf.ideal.
+Require prosa.results.rta.rs.fp.fully_preemptive.
 
-(** * RTA for Fully Preemptive FP Model *)
-(** In this section we prove the RTA theorem for the fully preemptive FP model *)
+(** * RTA for Fully Preemptive FP Scheduling on an Ideal Uniprocessor *)
 
-(** ** Setup and Assumptions *)
+(** In the following, we derive a response-time analysis for fixed-priority
+    (FP) scheduling on an ideal uniprocessor. We consider fully preemptive
+    sporadic tasks characterized by arbitrary arrival curves. *)
 
 Section RTAforFullyPreemptiveFPModelwithArrivalCurves.
 
-  (** We assume ideal uni-processor schedules. *)
+  (** ** Defining the System Model *)
+
+  (** *** Tasks and Jobs *)
+
+  (** Consider any type of tasks, each characterized by a worst-case
+      execution time [task_cost] and an arrival curve [max_arrivals], ... *)
+  Context {Task : TaskType} `{TaskCost Task} `{MaxArrivals Task}.
+
+  (** ... and the jobs they release. For each job, [job_task] identifies
+      the task that released it, [job_arrival] its arrival time, and
+      [job_cost] its execution cost. *)
+  Context {Job : JobType} `{JobTask Job Task} `{JobArrival Job} `{JobCost Job}.
+
+  (** *** Processor Model *)
+
+  (** Consider an ideal uniprocessor ... *)
   #[local] Existing Instance ideal.processor_state.
 
-  (** Consider any type of tasks ... *)
-  Context {Task : TaskType}.
-  Context `{TaskCost Task}.
+  (** ... on which all jobs are fully preemptive. *)
+  #[local] Existing Instance fully_preemptive_job_model.
 
-  (**  ... and any type of jobs associated with these tasks. *)
-  Context {Job : JobType}.
-  Context `{JobTask Job Task}.
-  Context `{JobArrival Job}.
-  Context `{JobCost Job}.
-
-   (** We assume that jobs and tasks are fully preemptive. *)
-   #[local] Existing Instance fully_preemptive_job_model.
-   #[local] Existing Instance fully_preemptive_task_model.
-   #[local] Existing Instance fully_preemptive_rtc_threshold.
+  (** *** The Workload *)
 
   (** Consider the task set under analysis ... *)
   Variable ts : TaskSet Task.
 
-  (** ... and the jobs it releases. *)
+  (** ... and a given job arrival sequence of these tasks, ... *)
   Variable arr_seq : arrival_sequence Job.
 
-  (** We assume that the tasks in [ts] follow the generalized sporadic task model. *)
-  Context `{MaxArrivals Task}.
+  (** ... which we assume to follow the generalized sporadic task model. *)
   Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
-  (** Let [tsk] be any task in ts that is to be analyzed. *)
-  Variable tsk : Task.
-  Hypothesis H_tsk_in_ts : tsk \in ts.
+  (** *** Sequential Tasks Without Self-Suspensions *)
 
-  (** Recall that we assume sequential readiness. *)
+  (** We assume that tasks are sequential and their jobs never self-suspend.
+      A pending job becomes ready as soon as all earlier jobs of its task
+      have finished and stays ready until it finishes. *)
   Context {RM : JobReady Job (ideal.processor_state Job)}.
   Hypothesis H_basic_sequential_readiness : basic_sequential_readiness RM arr_seq.
 
-  (** Next, consider any valid ideal uniprocessor schedule of this arrival sequence ... *)
-  Variable sched : schedule (ideal.processor_state Job).
-  Hypothesis H_valid_schedule_of_arrivals : valid_schedule_of_arrivals sched arr_seq.
+  (** *** The Priority Policy *)
 
-  (** ... in which jobs execute only if they are ready. *)
-  Hypothesis H_respects_job_readiness : respects_job_readiness sched.
-
-  (** Consider an FP policy that indicates a higher-or-equal priority relation,
-      and assume that the relation is reflexive and transitive. *)
+  (** This response-time analysis assumes a task-level fixed-priority policy [FP].
+      Each job inherits the priority of its task. *)
   Context {FP : FP_policy Task}.
+
+  (** We assume that the higher-or-equal priority relation on tasks is
+      reflexive ... *)
   Hypothesis H_priority_is_reflexive : reflexive_task_priorities FP.
+
+  (** ... and transitive. *)
   Hypothesis H_priority_is_transitive : transitive_task_priorities FP.
 
-  (** Next, we assume that the schedule is a work-conserving schedule... *)
-  Hypothesis H_work_conserving : work_conserving arr_seq sched.
+  (** *** The Schedule and Task Under Analysis *)
 
-  (** ... and the schedule respects the scheduling policy. *)
-  Hypothesis H_respects_policy : respects_FP_policy arr_seq sched FP.
+  (** With the priority policy in place, consider a schedule of the given
+      arrival sequence [arr_seq] ... *)
+  Variable sched : schedule (ideal.processor_state Job).
 
-  (** ** Total Workload and Length of Busy Interval *)
+  (** ... that is work-conserving and respects [FP]. *)
+  Hypothesis H_schedule : work_conserving_priority_driven_schedule arr_seq sched FP.
 
-  (** We introduce the abbreviation [rbf] for the task request bound function,
-       which is defined as [task_cost(T) × max_arrivals(T,Δ)] for a task T. *)
-  Let rbf := task_request_bound_function.
+  (** Let [tsk] be the task in [ts] under analysis. *)
+  Variable tsk : Task.
+  Hypothesis H_tsk_in_ts : tsk \in ts.
 
-  (** Next, we introduce [task_rbf] as an abbreviation
-      for the task request bound function of task [tsk]. *)
-  Let task_rbf := rbf tsk.
+  (** ** Maximum Length of a Busy Interval *)
 
-  (** Using the sum of individual request bound functions, we define
-      the request bound function of all tasks with higher priority
-      ... *)
-  Let total_hep_rbf := total_hep_request_bound_function_FP ts tsk.
-
-  (** ... and the request bound function of all tasks with higher
-      priority other than task [tsk]. *)
-  Let total_ohep_rbf := total_ohep_request_bound_function_FP ts tsk.
-
-  (** Let L be any positive fixed point of the busy interval recurrence, determined by
-      the sum of blocking and higher-or-equal-priority workload. *)
-  Variable L : duration.
-  Hypothesis H_L_positive : L > 0.
-  Hypothesis H_fixed_point : L = total_hep_rbf L.
+  (** We first require a bound on the maximum busy-window length. To this
+      end, let [L] be a positive solution of the busy-interval recurrence.
+      Under fully preemptive FP scheduling, only work of equal or higher
+      priority can delay a job of [tsk]. If the processor can accommodate
+      all such demand within [L], then [L] bounds the busy-window length. *)
+  Definition busy_window_recurrence_solution (L : duration) :=
+    L > 0 /\ total_hep_request_bound_function_FP ts tsk L <= L.
 
   (** ** Response-Time Bound *)
 
-  (** To reduce the time complexity of the analysis, recall the notion of the search space. *)
-  Let is_in_search_space := is_in_search_space tsk L.
+  (** Given the busy-window bound [L], consider an arrival offset [A] in
+      the search space. We count the workload of [tsk] released up to and
+      including [A], together with the competing workload from other tasks
+      of equal or higher priority up to [F]. Both offsets are measured
+      from the start of the busy window.
 
-  (** Next, consider any value [R], and assume that for any given
-       arrival [A] from the search space there is a solution of the
-       response-time bound recurrence which is bounded by [R]. *)
-  Variable R : duration.
-  Hypothesis H_R_is_maximum :
+      For [R] to bound the response time, it suffices that for each such
+      [A] the recurrence has a solution [F] no later than [A + R]. *)
+  Definition rta_recurrence_solution (L R : duration) :=
     forall (A : duration),
-      is_in_search_space A ->
+      is_in_search_space tsk L A ->
       exists (F : duration),
-        A + F >= task_rbf (A + ε) + total_ohep_rbf (A + F)
-        /\ R >= F.
+        F >= task_request_bound_function tsk (A + ε)
+             + total_ohep_request_bound_function_FP ts tsk F
+        /\ A + R >= F.
 
-  (** Now, we can leverage the results for the abstract model with
-      bounded non-preemptive segments to establish a response-time
-      bound for the more concrete model of fully preemptive
-      scheduling. *)
-
+  (** Finally, we apply the FP response-time analysis for restricted-supply
+      uniprocessors to establish that any such [R] is a sound response-time
+      bound for [tsk] on an ideal uniprocessor. *)
   Theorem uniprocessor_response_time_bound_fully_preemptive_fp :
-    task_response_time_bound arr_seq sched tsk R.
+    forall (L : duration),
+      busy_window_recurrence_solution L ->
+      forall (R : duration),
+        rta_recurrence_solution L R ->
+        task_response_time_bound arr_seq sched tsk R.
   Proof.
-    have BLOCK: blocking_bound ts tsk = 0.
-    { by rewrite /blocking_bound /parameters.task_max_nonpreemptive_segment
-               /fully_preemptive_task_model /constant subnn big1_eq. }
-    eapply uniprocessor_response_time_bound_fp_with_bounded_nonpreemptive_segments with (L:=L) => //
-.
-    - exact: sequential_readiness_implies_work_bearing_readiness.
-    - exact: sequential_readiness_implies_sequential_tasks.
-    - by rewrite BLOCK add0n.
-    - move => A /andP [LT NEQ].
-      edestruct H_R_is_maximum as [F [FIX BOUND]].
-      { by apply/andP; split; eauto 2. }
-      exists F; split.
-      + by rewrite BLOCK add0n subnn subn0.
-      + by rewrite subnn addn0.
+    move=> L BUSY R SOL.
+    have @SBF := {| supply_bound_function := id |}.
+    apply: rs.fp.fully_preemptive.uniprocessor_response_time_bound_fully_preemptive_fp => //.
+    exact: ideal_sbf_valid.
   Qed.
 
 End RTAforFullyPreemptiveFPModelwithArrivalCurves.

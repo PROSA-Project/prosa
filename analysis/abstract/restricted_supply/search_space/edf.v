@@ -61,13 +61,13 @@ Section SearchSpaceSubset.
   (** In the case of the search space for EDF, we consider three
       conditions. First, we ask whether [task_rbf A ≠ task_rbf (A +
       ε)]. *)
-  Let task_rbf_changes_at (A : duration) :=
+  Definition task_rbf_changes_at (A : duration) :=
     rbf tsk A != rbf tsk (A + ε).
 
   (** Second, we ask whether there exists a task [tsko] from [ts] such
       that [tsko ≠ tsk] and [rbf(tsko, A + D tsk - D tsko) ≠ rbf(tsko,
       A + ε + D tsk - D tsko)]. *)
-  Let bound_on_total_hep_workload_changes_at (A : duration) :=
+  Definition bound_on_total_hep_workload_changes_at (A : duration) :=
     let new_hep_job_released_by tsko :=
       (tsk != tsko) && (rbf tsko (A + D tsk - D tsko) != rbf tsko ((A + ε) + D tsk - D tsko))
     in has new_hep_job_released_by ts.
@@ -83,6 +83,62 @@ Section SearchSpaceSubset.
     (A < L) && (blocking_bound_changes_at A
                 || task_rbf_changes_at A
                 || bound_on_total_hep_workload_changes_at A).
+
+  (** As the arrival offset increases, fewer tasks have deadlines late
+      enough to block the job under analysis. *)
+  Local Lemma blocking_bound_decreasing :
+    forall A1 A2,
+      A1 <= A2 ->
+      blocking_bound ts tsk A2 <= blocking_bound ts tsk A1.
+  Proof using Type.
+    move=> A1 A2 LE; apply: (sub_in_le_big leqnn (fun m n => leq_maxl m n)).
+    move=> tsko IN /andP [REL LT]; apply/andP; split => //.
+    by apply: leq_ltn_trans LT; rewrite leq_add2l.
+  Qed.
+
+  (** Suppose the blocking bound drops at offset [A]. A job of another
+      task released at the start of the busy window would now have the
+      same deadline as the job under analysis. If the analyzed job arrived one tick
+      earlier, it would have the earlier deadline and the workload bound
+      would exclude that competing release. At [A], the bound includes
+      the release, so the workload change already identifies this offset. *)
+  Local Lemma competing_workload_changes_if_blocking_bound_changes :
+    forall A,
+      blocking_bound_changes_at A ->
+      bound_on_total_hep_workload_changes_at A.
+  Proof using Type H_valid_arrival_curve.
+    clear H_tsk_in_ts H_L_positive.
+    move=> A BLOCK; apply/hasP.
+    have DROP : blocking_bound ts tsk A < blocking_bound ts tsk (A - ε).
+    { rewrite ltn_neqAle eq_sym; apply/andP; split => //.
+      by apply: blocking_bound_decreasing; lia. }
+    move: (bigmax_witness_diff DROP) => [tsko [IN [OUT /andP [REL LT]]]].
+    exists tsko => //; move: OUT; rewrite REL /= -leqNgt => LE.
+    apply/andP; split; first by apply/eqP => EQ; subst tsko; lia.
+    have AT : A + D tsk - D tsko = 0 by unfold D; lia.
+    have AFTER : A + ε + D tsk - D tsko = ε by unfold D; lia.
+    move: REL => /andP [ARR COST].
+    move: (H_valid_arrival_curve tsko IN) => [ZERO _].
+    by rewrite AT AFTER /rbf !scalar_rbf_def eqn_pmul2l // ZERO eq_sym -lt0n.
+  Qed.
+
+  (** We can therefore enumerate the effective EDF search space by keeping
+      each offset below [L] where the workload bound changes for the
+      analyzed task or for a competing task. *)
+  Definition is_in_effective_search_space (A : duration) :=
+    (A < L) && (task_rbf_changes_at A || bound_on_total_hep_workload_changes_at A).
+
+  (** The two tests select exactly the same offsets. The preceding lemma
+      accounts for every drop in the blocking bound, and each workload
+      step already appears in the original test. *)
+  Lemma search_space_is_effective_search_space :
+    forall A,
+      is_in_search_space A = is_in_effective_search_space A.
+  Proof using Type H_valid_arrival_curve.
+    move=> A; rewrite /is_in_search_space /is_in_effective_search_space.
+    case BLOCK: (blocking_bound_changes_at A) => //=.
+    by rewrite (competing_workload_changes_if_blocking_bound_changes A BLOCK) orbT.
+  Qed.
 
   (** To rule out pathological cases with the search space, we assume
       that the task cost is positive and the arrival curve is
