@@ -25,8 +25,7 @@ Section AbstractRTARestrictedSupplySequential.
   Context {jc : JobCost Job}.
   Context `{JobPreemptable Job}.
 
-  (** Consider any kind of fully-supply-consuming, unit-supply
-      processor state model. *)
+  (** Consider any kind of fully-supply-consuming, unit-supply uniprocessor. *)
   Context `{PState : ProcessorState Job}.
   Hypothesis H_uniprocessor_proc_model : uniprocessor_model PState.
   Hypothesis H_unit_supply_proc_model : unit_supply_proc_model PState.

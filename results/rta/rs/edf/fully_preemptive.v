@@ -1,4 +1,5 @@
 Require Export prosa.model.composite.generalized_sporadic.
+Require Export prosa.model.composite.wcpd_schedule.
 Require Import prosa.analysis.facts.readiness.basic.
 Require Export prosa.analysis.facts.preemption.task.preemptive.
 Require Export prosa.analysis.facts.preemption.rtc_threshold.preemptive.
@@ -33,8 +34,9 @@ Section RTAforFullyPreemptiveEDFModelwithArrivalCurves.
       - the sequence of job arrivals,
       - worst-case execution time (WCET) and the absence of self-suspensions,
       - the set of tasks under analysis,
-      - the task under analysis,
-      - an arbitrary schedule of the task set, and finally,
+      - the EDF priority policy,
+      - a schedule that follows this policy,
+      - the task under analysis, and finally,
       - a supply-bound function. *)
 
   (** *** Tasks and Jobs  *)
@@ -62,17 +64,11 @@ Section RTAforFullyPreemptiveEDFModelwithArrivalCurves.
 
   (** *** Processor Model *)
 
-  (** Consider any kind of fully-supply-consuming, unit-supply
-      processor state model. *)
+  (** Consider any kind of fully-supply-consuming, unit-supply uniprocessor. *)
   Context `{PState : ProcessorState Job}.
   Hypothesis H_uniprocessor_proc_model : uniprocessor_model PState.
   Hypothesis H_unit_supply_proc_model : unit_supply_proc_model PState.
   Hypothesis H_consumed_supply_proc_model : fully_consuming_proc_model PState.
-
-  (** *** The Job Arrival Sequence *)
-
-  (** Consider an arbitrary job arrival sequence. *)
-  Variable arr_seq : arrival_sequence Job.
 
   (** *** Absence of Self-Suspensions *)
 
@@ -82,35 +78,34 @@ Section RTAforFullyPreemptiveEDFModelwithArrivalCurves.
   Context {RM : JobReady Job PState}.
   Hypothesis H_basic_readiness : basic_readiness RM.
 
-  (** *** The Task Set *)
+  (** *** The Workload *)
 
-  (** Consider the task set under analysis, ... *)
+  (** Consider the task set under analysis ... *)
   Variable ts : seq Task.
+
+  (** ... and a given job arrival sequence of these tasks, ... *)
+  Variable arr_seq : arrival_sequence Job.
 
   (** ... which we assume to follow the generalized sporadic task model. *)
   Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
-  (** *** The Task Under Analysis *)
+  (** *** The Priority Policy *)
 
-  (** Let [tsk] be any task in [ts] that is to be analyzed. *)
-  Variable tsk : Task.
-  Hypothesis H_tsk_in_ts : tsk \in ts.
-
-  (** *** The Schedule *)
-
-  (** Consider any arbitrary, work-conserving, valid
-      uniprocessor schedule of the given arrival sequence [arr_seq]
-      (and hence the given task set [ts]). *)
-  Variable sched : schedule PState.
-  Hypothesis H_valid_schedule_of_arrivals : valid_schedule_of_arrivals sched arr_seq.
-  Hypothesis H_respects_job_readiness : respects_job_readiness sched.
-  Hypothesis H_work_conserving : work_conserving arr_seq sched.
-
-  (** Assume that the schedule respects the EDF policy. *)
+  (** This response-time analysis assumes an earliest-deadline-first (EDF)
+      policy. Jobs with earlier absolute deadlines have higher priority. *)
   Context {JLFP : JLFP_policy Job}.
   Hypothesis H_policy_is_EDF : policy_is_EDF JLFP.
-  Hypothesis H_respects_policy :
-    respects_JLFP_policy arr_seq sched JLFP.
+
+  (** *** The Schedule and Task Under Analysis *)
+
+  (** With the priority policy in place, consider a work-conserving,
+      priority-driven schedule of the given arrival sequence [arr_seq] ... *)
+  Variable sched : schedule PState.
+  Hypothesis H_schedule : work_conserving_priority_driven_schedule arr_seq sched JLFP.
+
+  (** ... and let [tsk] be any task in [ts] that is to be analyzed. *)
+  Variable tsk : Task.
+  Hypothesis H_tsk_in_ts : tsk \in ts.
 
   (** *** Supply-Bound Function *)
 

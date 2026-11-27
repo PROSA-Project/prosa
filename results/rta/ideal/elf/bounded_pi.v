@@ -1,4 +1,5 @@
 Require Export prosa.model.composite.generalized_sporadic.
+Require Export prosa.model.composite.wcpd_schedule.
 Require Import prosa.util.int.
 Require Export prosa.analysis.abstract.ideal.cumulative_bounds.
 Require Export prosa.analysis.facts.priority.elf.
@@ -38,8 +39,9 @@ Section AbstractRTAforELFwithArrivalCurves.
       - the sequence of job arrivals,
       - worst-case execution time (WCET) and the absence of self-suspensions,
       - the set of tasks under analysis,
-      - the task under analysis, and, finally,
-      - an arbitrary schedule of the task set. *)
+      - the ELF priority policy,
+      - a schedule that follows this policy, and finally,
+      - the task under analysis. *)
 
   (** *** Tasks and Jobs  *)
 
@@ -56,11 +58,6 @@ Section AbstractRTAforELFwithArrivalCurves.
   Context  {Job : JobType} `{JobTask Job Task} {Arrival : JobArrival Job}
     {Cost : JobCost Job} `{JobPreemptable Job}.
 
-  (** *** The Job Arrival Sequence *)
-
-  (** Consider an arbitrary job arrival sequence. *)
-  Variable arr_seq : arrival_sequence Job.
-
   (** *** Absence of Self-Suspensions *)
 
   (** We assume the classic (i.e., Liu & Layland) model of readiness without
@@ -68,17 +65,46 @@ Section AbstractRTAforELFwithArrivalCurves.
   Context {RM : JobReady Job (ideal.processor_state Job)}.
   Hypothesis H_basic_readiness : basic_readiness RM.
 
-  (** *** The Task Set *)
+  (** *** The Workload *)
 
-  (** Consider the task set under analysis, ... *)
+  (** Consider the task set under analysis ... *)
   Variable ts : seq Task.
-  Hypothesis H_task_set : uniq ts.
+
+  (** ... and a given job arrival sequence of these tasks, ... *)
+  Variable arr_seq : arrival_sequence Job.
 
   (** ... which we assume to follow the generalized sporadic task model. *)
   Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
+  (** Each task appears only once in [ts]. *)
+  Hypothesis H_task_set : uniq ts.
 
-  (** *** The Task Under Analysis *)
+
+  (** *** The Priority Policy *)
+
+  (** This response-time analysis assumes an ELF scheduling policy.
+      To determine which of two jobs has higher priority, ELF first
+      compares their tasks using a given task-level fixed-priority
+      policy [FP]. *)
+  Variable FP : FP_policy Task.
+
+  (** We assume that [FP] compares every pair of tasks. *)
+  Hypothesis H_total_priorities : total_task_priorities FP.
+
+  (** Any ties in task priority (according to [FP]) are then broken
+      in favor of jobs with earlier absolute priority points. *)
+  Context {JLFP : JLFP_policy Job}.
+  Hypothesis H_policy_is_ELF : policy_is_ELF FP JLFP.
+
+  (** *** The Schedule and Task Under Analysis *)
+
+  (** With the priority policy in place, consider a work-conserving,
+      priority-driven schedule of the given arrival sequence [arr_seq]. *)
+  Variable sched : schedule (ideal.processor_state Job).
+  Hypothesis H_schedule : work_conserving_priority_driven_schedule arr_seq sched JLFP.
+
+  (** We allow any valid preemption model for this schedule. *)
+  Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
 
   (** Let [tsk] be any task in [ts] that is to be analyzed. *)
   Variable tsk : Task.
@@ -92,28 +118,6 @@ Section AbstractRTAforELFwithArrivalCurves.
             [job_rtct] is bounded by [task_rtct tsk]. *)
   Hypothesis H_valid_run_to_completion_threshold :
     valid_task_run_to_completion_threshold arr_seq tsk.
-
-  (** *** The Schedule *)
-
-  (** Finally, we consider any arbitrary, valid ideal uniprocessor schedule of
-      the given arrival sequence [arr_seq]. *)
-  Variable sched : schedule (ideal.processor_state Job).
-  Hypothesis H_valid_schedule_of_arrivals : valid_schedule_of_arrivals sched arr_seq.
-
-  (** Now, we assume that the fixed-priority policy [FP] that parameterizes the
-      ELF policy is... *)
-  Variable FP : FP_policy Task.
-
-  (** ... total. *)
-  Hypothesis H_total_priorities : total_task_priorities FP.
-
-  (** We further assume that the schedule complies with the preemption model ... *)
-  Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
-
-  (** ... and finally, that it respects the [ELF] scheduling policy. *)
-  Context {JLFP : JLFP_policy Job}.
-  Hypothesis H_policy_is_ELF : policy_is_ELF FP JLFP.
-  Hypothesis H_respects_policy : respects_JLFP_policy arr_seq sched JLFP.
 
   (** ** B. Interference and Interfering Workload *)
 
@@ -134,11 +138,9 @@ Section AbstractRTAforELFwithArrivalCurves.
 
   (** ** C. Classic and Abstract Work Conservation *)
 
-  (** We assume that the schedule is work-conserving in the classic sense. *)
-  Hypothesis H_work_conserving : work_conserving.work_conserving arr_seq sched.
-
-  (** This allows us to apply [instantiated_i_and_w_are_coherent_with_schedule]
-      to conclude that abstract work-conservation also holds. *)
+  (** The schedule hypothesis [H_schedule] gives us classic work
+      conservation. With [instantiated_i_and_w_are_coherent_with_schedule],
+      this also yields the abstract work conservation required by aRTA. *)
 
   (** ** D. The Priority Inversion Bound and its Validity *)
 

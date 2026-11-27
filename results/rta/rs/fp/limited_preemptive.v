@@ -1,4 +1,5 @@
 Require Export prosa.model.composite.generalized_sporadic.
+Require Export prosa.model.composite.wcpd_schedule.
 Require Export prosa.analysis.facts.model.task_cost.
 Require Export prosa.analysis.facts.readiness.sequential.
 Require Export prosa.analysis.facts.preemption.rtc_threshold.limited.
@@ -28,8 +29,9 @@ Section RTAforLimitedPreemptiveFPModelwithArrivalCurves.
       - processor model,
       - the sequence of job arrivals,
       - worst-case execution time (WCET) and the absence of self-suspensions,
-      - the task under analysis,
-      - an arbitrary schedule of the task set, and finally,
+      - the fixed-priority policy,
+      - a schedule that follows this policy,
+      - the task under analysis, and finally,
       - a supply-bound function. *)
 
   (** *** Tasks and Jobs  *)
@@ -57,30 +59,19 @@ Section RTAforLimitedPreemptiveFPModelwithArrivalCurves.
 
   (** *** Processor Model *)
 
-  (** Consider any kind of fully-supply-consuming, unit-supply
-      processor state model. *)
+  (** Consider any kind of fully-supply-consuming, unit-supply uniprocessor. *)
   Context `{PState : ProcessorState Job}.
   Hypothesis H_uniprocessor_proc_model : uniprocessor_model PState.
   Hypothesis H_unit_supply_proc_model : unit_supply_proc_model PState.
   Hypothesis H_consumed_supply_proc_model : fully_consuming_proc_model PState.
 
-  (** *** The Job Arrival Sequence *)
+  (** *** The Workload *)
 
-  (** Consider an arbitrary job arrival sequence. *)
-  Variable arr_seq : arrival_sequence Job.
-
-  (** *** Absence of Self-Suspensions *)
-
-  (** We assume the sequential model of readiness without jitter or
-      self-suspensions, wherein a pending job [j] is ready as soon as
-      all prior jobs of the same task are completed. *)
-  Context {RM : JobReady Job PState}.
-  Hypothesis H_basic_sequential_readiness : basic_sequential_readiness RM arr_seq.
-
-  (** *** The Task Set *)
-
-  (** Consider the task set under analysis, ... *)
+  (** Consider the task set under analysis ... *)
   Variable ts : seq Task.
+
+  (** ... and a given job arrival sequence of these tasks, ... *)
+  Variable arr_seq : arrival_sequence Job.
 
   (** ... which we assume to follow the generalized sporadic task model. *)
   Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
@@ -91,34 +82,33 @@ Section RTAforLimitedPreemptiveFPModelwithArrivalCurves.
   Hypothesis H_valid_model_with_fixed_preemption_points :
     valid_fixed_preemption_points_model arr_seq ts.
 
-  (** *** The Task Under Analysis *)
+  (** *** Absence of Self-Suspensions *)
 
-  (** Let [tsk] be any task in [ts] that is to be analyzed. *)
-  Variable tsk : Task.
-  Hypothesis H_tsk_in_ts : tsk \in ts.
+  (** We assume the sequential model of readiness without jitter or
+      self-suspensions, wherein a pending job [j] is ready as soon as
+      all prior jobs of the same task are completed. *)
+  Context {RM : JobReady Job PState}.
+  Hypothesis H_basic_sequential_readiness : basic_sequential_readiness RM arr_seq.
 
-  (** *** The Schedule *)
+  (** *** The Priority Policy *)
 
-  (** Consider any arbitrary, work-conserving, valid
-      uniprocessor schedule with limited preemptions of the given
-      arrival sequence [arr_seq] (and hence the given task set [ts]). *)
-  Variable sched : schedule PState.
-  Hypothesis H_valid_schedule_of_arrivals : valid_schedule_of_arrivals sched arr_seq.
-  Hypothesis H_respects_job_readiness : respects_job_readiness sched.
-  Hypothesis H_work_conserving : work_conserving arr_seq sched.
-  Hypothesis H_schedule_with_limited_preemptions :
-    schedule_respects_preemption_model arr_seq sched.
-
-  (** Consider an FP policy that indicates a higher-or-equal priority
-      relation, and assume that the relation is reflexive and
-      transitive. *)
+  (** This response-time analysis assumes a fixed-priority policy [FP].
+      Each job inherits the priority of its task. We assume that the
+      higher-or-equal priority relation is reflexive and transitive. *)
   Context {FP : FP_policy Task}.
   Hypothesis H_priority_is_reflexive : reflexive_task_priorities FP.
   Hypothesis H_priority_is_transitive : transitive_task_priorities FP.
 
-  (** We assume that the schedule respects the [FP] scheduling policy. *)
-  Hypothesis H_respects_policy_at_preemption_point :
-    respects_FP_policy arr_seq sched FP.
+  (** *** The Schedule and Task Under Analysis *)
+
+  (** With the priority policy in place, consider a work-conserving,
+      priority-driven schedule of the given arrival sequence [arr_seq] ... *)
+  Variable sched : schedule PState.
+  Hypothesis H_schedule : work_conserving_priority_driven_schedule arr_seq sched FP.
+
+  (** ... and let [tsk] be any task in [ts] that is to be analyzed. *)
+  Variable tsk : Task.
+  Hypothesis H_tsk_in_ts : tsk \in ts.
 
   (** *** Supply-Bound Function *)
 

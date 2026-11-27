@@ -1,5 +1,6 @@
 Require Export prosa.model.job.properties.
 Require Export prosa.model.composite.generalized_sporadic.
+Require Export prosa.model.composite.wcpd_schedule.
 Require Export prosa.analysis.facts.readiness.sequential.
 Require Export prosa.analysis.facts.model.overheads.schedule.
 Require Export prosa.analysis.facts.preemption.rtc_threshold.limited.
@@ -32,10 +33,12 @@ Section RTAforFIFOModelwithArrivalCurves.
 
       - the processor model,
       - tasks, jobs, and their parameters,
-      - the task set and the task under analysis,
+      - the task set under analysis,
       - the sequence of job arrivals,
       - the absence of self-suspensions,
-      - an arbitrary schedule of the task set, and finally,
+      - the FIFO priority policy,
+      - a schedule that follows this policy,
+      - the task under analysis, and finally,
       - a supply-bound function to account for overhead-induced delays. *)
 
   (** *** Processor Model *)
@@ -56,24 +59,61 @@ Section RTAforFIFOModelwithArrivalCurves.
   Context {Job : JobType} `{JobTask Job Task} `{JobCost Job} `{JobArrival Job}
           `{JobPreemptable Job}.
 
-  (** *** The Task Set and The Task Under Analysis*)
+  (** *** Absence of Self-Suspensions *)
 
-  (** Consider an arbitrary task set [ts], and ... *)
+  (** We assume the classic (i.e., Liu & Layland) model of readiness without
+      jitter or self-suspensions, wherein pending jobs are always ready. *)
+  Context {RM : JobReady Job (overheads.processor_state Job)}.
+  Hypothesis H_basic_readiness : basic_readiness RM.
+
+  (** *** The Workload *)
+
+  (** Consider the task set under analysis ... *)
   Variable ts : seq Task.
 
-  (** ... let [tsk] be any task in [ts] that is to be analyzed. *)
+  (** ... and a given job arrival sequence of these tasks, ... *)
+  Variable arr_seq : arrival_sequence Job.
+
+  (** ... which we assume to follow the generalized sporadic task model. *)
+  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
+
+  (** Additionally, we assume that all jobs in [arr_seq] have positive execution
+      costs. This requirement is not fundamental to the analysis approach itself
+      but reflects an artifact of the current proof structure specific to upper
+      bounds on the total duration of overheads. *)
+  Hypothesis H_arrivals_have_positive_job_costs :
+    arrivals_have_positive_job_costs arr_seq.
+
+  (** *** The Priority Policy *)
+
+  (** This response-time analysis assumes a first-in, first-out (FIFO)
+      policy. Jobs that arrive earlier have higher priority. *)
+  Context {JLFP : JLFP_policy Job}.
+  Hypothesis H_policy_is_FIFO : policy_is_FIFO JLFP.
+
+  (** *** The Schedule and Task Under Analysis *)
+
+  (** With the priority policy in place, consider a work-conserving,
+      priority-driven schedule of the given arrival sequence [arr_seq]
+      with explicit overheads. *)
+  Variable sched : schedule (overheads.processor_state Job).
+  Hypothesis H_schedule : work_conserving_priority_driven_schedule arr_seq sched JLFP.
+
+  (** We assume that the schedule complies with some valid preemption model.
+      Under FIFO scheduling, the specific choice of preemption model does not
+      matter, since the resulting schedule behaves as if it were non-preemptive:
+      jobs are executed in arrival order without preemption. *)
+  Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
+
+  (** Furthermore, we require that the schedule has no superfluous preemptions;
+      that is, preemptions occur only when strictly required by the scheduling
+      policy (specifically, a job is never preempted by another job of equal
+      priority). *)
+  Hypothesis H_no_superfluous_preemptions : no_superfluous_preemptions sched.
+
+  (** Let [tsk] be any task in [ts] that is to be analyzed. *)
   Variable tsk : Task.
   Hypothesis H_tsk_in_ts : tsk \in ts.
-
-  (** *** The Job Arrival Sequence *)
-
-  (** Allow for any possible arrival sequence [arr_seq] consistent with the
-      parameters of the task set [ts]. That is, [arr_seq] is a valid arrival
-      sequence in which each job's cost is upper-bounded by its task's WCET,
-      every job stems from a task in [ts], and the number of arrivals respects
-      each task's [max_arrivals] bound. *)
-  Variable arr_seq : arrival_sequence Job.
-  Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** We assume that [tsk] is described by a valid task _run-to-completion
       threshold_. That is, there exists a task parameter [task_rtct] such that
@@ -83,48 +123,6 @@ Section RTAforFIFOModelwithArrivalCurves.
             [job_rtct] is bounded by [task_rtct tsk]. *)
   Hypothesis H_valid_run_to_completion_threshold :
     valid_task_run_to_completion_threshold arr_seq tsk.
-
-  (** Additionally, we assume that all jobs in [arr_seq] have positive execution
-      costs. This requirement is not fundamental to the analysis approach itself
-      but reflects an artifact of the current proof structure specific to upper
-      bounds on the total duration of overheads. *)
-  Hypothesis H_arrivals_have_positive_job_costs :
-    arrivals_have_positive_job_costs arr_seq.
-
-  (** *** Absence of Self-Suspensions *)
-
-  (** We assume the classic (i.e., Liu & Layland) model of readiness without
-      jitter or self-suspensions, wherein pending jobs are always ready. *)
-  Context {RM : JobReady Job (overheads.processor_state Job)}.
-  Hypothesis H_basic_readiness : basic_readiness RM.
-
-  (** *** The Schedule *)
-
-  (** Consider a work-conserving, valid uniprocessor schedule with _explicit
-      overheads_ that corresponds to the given arrival sequence [arr_seq] (and
-      hence the given task set [ts]). *)
-  Variable sched : schedule (overheads.processor_state Job).
-  Hypothesis H_valid_schedule_of_arrivals : valid_schedule_of_arrivals sched arr_seq.
-  Hypothesis H_respects_job_readiness : respects_job_readiness sched.
-  Hypothesis H_work_conserving : work_conserving arr_seq sched.
-
-  (** We assume that the schedule complies with some valid preemption model.
-      Under FIFO scheduling, the specific choice of preemption model does not
-      matter, since the resulting schedule behaves as if it were non-preemptive:
-      jobs are executed in arrival order without preemption. *)
-  Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
-
-  (** We assume that the schedule respects the FIFO scheduling policy. *)
-  Context {JLFP : JLFP_policy Job}.
-  Hypothesis H_policy_is_FIFO : policy_is_FIFO JLFP.
-  Hypothesis H_respects_policy :
-    respects_JLFP_policy arr_seq sched JLFP.
-
-  (** Furthermore, we require that the schedule has no superfluous preemptions;
-      that is, preemptions occur only when strictly required by the scheduling
-      policy (specifically, a job is never preempted by another job of equal
-      priority). *)
-  Hypothesis H_no_superfluous_preemptions : no_superfluous_preemptions sched.
 
   (** *** Bounding the Total Overhead Duration *)
 

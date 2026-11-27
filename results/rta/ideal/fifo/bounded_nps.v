@@ -1,4 +1,5 @@
 Require Export prosa.model.composite.generalized_sporadic.
+Require Export prosa.model.composite.wcpd_schedule.
 Require Import prosa.model.readiness.basic.
 Require Import prosa.analysis.facts.priority.fifo.
 Require Export prosa.analysis.facts.priority.fifo_ahep_bound.
@@ -38,8 +39,9 @@ Section AbstractRTAforFIFOwithArrivalCurves.
       - the sequence of job arrivals,
       - worst-case execution time (WCET) and the absence of self-suspensions,
       - the set of tasks under analysis,
-      - the task under analysis, and, finally,
-      - an arbitrary schedule of the task set. *)
+      - the FIFO priority policy,
+      - a schedule that follows this policy, and finally,
+      - the task under analysis. *)
 
   (** *** Tasks and Jobs  *)
 
@@ -58,11 +60,6 @@ Section AbstractRTAforFIFOwithArrivalCurves.
   Context `{JobCost Job}.
   Context `{JobPreemptable Job}.
 
-  (** *** The Job Arrival Sequence *)
-
-  (** Consider an arbitrary job arrival sequence. *)
-  Variable arr_seq : arrival_sequence Job.
-
   (** *** Absence of Self-Suspensions *)
 
   (** We assume the classic (i.e., Liu & Layland) model of readiness without
@@ -70,15 +67,33 @@ Section AbstractRTAforFIFOwithArrivalCurves.
   Context {RM : JobReady Job (ideal.processor_state Job)}.
   Hypothesis H_basic_readiness : basic_readiness RM.
 
-  (** *** The Task Set *)
+  (** *** The Workload *)
 
-  (** Consider the task set under analysis, ... *)
+  (** Consider the task set under analysis ... *)
   Variable ts : seq Task.
+
+  (** ... and a given job arrival sequence of these tasks, ... *)
+  Variable arr_seq : arrival_sequence Job.
 
   (** ... which we assume to follow the generalized sporadic task model. *)
   Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
-  (** *** The Task Under Analysis *)
+  (** *** The Priority Policy *)
+
+  (** This response-time analysis assumes a first-in, first-out (FIFO)
+      policy. Jobs that arrive earlier have higher priority. *)
+  Context {JLFP : JLFP_policy Job}.
+  Hypothesis H_policy_is_FIFO : policy_is_FIFO JLFP.
+
+  (** *** The Schedule and Task Under Analysis *)
+
+  (** With the priority policy in place, consider a work-conserving,
+      priority-driven schedule of the given arrival sequence [arr_seq]. *)
+  Variable sched : schedule (ideal.processor_state Job).
+  Hypothesis H_schedule : work_conserving_priority_driven_schedule arr_seq sched JLFP.
+
+  (** We allow any valid preemption model for this schedule. *)
+  Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
 
   (** Let [tsk] be any task in [ts] that is to be analyzed. *)
   Variable tsk : Task.
@@ -92,26 +107,6 @@ Section AbstractRTAforFIFOwithArrivalCurves.
             [job_rtct] is bounded by [task_rtct tsk]. *)
   Hypothesis H_valid_run_to_completion_threshold :
     valid_task_run_to_completion_threshold arr_seq tsk.
-
-  (** *** The Schedule *)
-
-  (** Finally, consider any arbitrary, valid ideal uniprocessor schedule of the
-      given arrival sequence [arr_seq] (and hence the given task set [ts]) ... *)
-  Variable sched : schedule (ideal.processor_state Job).
-  Hypothesis H_valid_schedule_of_arrivals : valid_schedule_of_arrivals sched arr_seq.
-
-  (** ... in which jobs execute only if they are ready. *)
-  Hypothesis H_respects_job_readiness : respects_job_readiness sched.
-
-  (** We assume that the schedule complies with the preemption model ... *)
-  Hypothesis H_valid_preemption_model : valid_preemption_model arr_seq sched.
-
-  (** ... and, last but not least, that it respects the [FIFO] scheduling
-          policy. *)
-  Context {JLFP : JLFP_policy Job}.
-  Hypothesis H_policy_is_FIFO : policy_is_FIFO JLFP.
-  Hypothesis H_respects_policy_at_preemption_point :
-    respects_JLFP_policy arr_seq sched JLFP.
 
 
   (** ** B. Encoding the Scheduling Policy and Preemption Model *)
@@ -139,21 +134,14 @@ Section AbstractRTAforFIFOwithArrivalCurves.
 
   (** ** C. Classic and Abstract Work Conservation *)
 
-  (** The next step is to connect the classic notion of work conservation with
-      the abstract notion assumed by aRTA. First, let us recall the abstract and
-      classic notations of work conservation as [work_conserving_ab] and
-      [work_conserving_cl], respectively. *)
+  (** The next step is to connect the classic work conservation guaranteed
+      by [H_schedule] with the abstract notion assumed by aRTA. *)
   Let work_conserving_ab := abstract.definitions.work_conserving arr_seq sched.
-  Let work_conserving_cl := work_conserving.work_conserving arr_seq sched.
-
-  (** In the following, we make the standard assumption that the schedule is
-      work-conserving in the classic sense. *)
-  Hypothesis H_work_conserving : work_conserving_cl.
 
   (** As explained in much detail in the paper, a general proof obligation of
       aRTA is to show that its abstract notion of work conservation is also
       satisfied. That is, the classic, policy-specific notion assumed in
-      [H_work_conserving] needs to be "translated" into the abstract notion
+      [H_schedule] needs to be "translated" into the abstract notion
       understood by aRTA. Fortunately, in our case the proof is trivial: as a
       benefit of reusing the general definitions of [interference] and
       [interfering_workload] for JLFP policies, we can reuse the existing

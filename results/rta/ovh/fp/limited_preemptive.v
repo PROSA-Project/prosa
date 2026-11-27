@@ -1,5 +1,6 @@
 Require Export prosa.model.job.properties.
 Require Export prosa.model.composite.generalized_sporadic.
+Require Export prosa.model.composite.wcpd_schedule.
 Require Export prosa.analysis.facts.readiness.sequential.
 Require Export prosa.analysis.facts.model.overheads.schedule.
 Require Export prosa.analysis.facts.preemption.rtc_threshold.limited.
@@ -29,10 +30,12 @@ Section RTAforLimitedPreemptiveFPModelwithArrivalCurves.
 
       - the processor model,
       - tasks, jobs, and their parameters,
-      - the task set and the task under analysis,
+      - the task set under analysis,
       - the sequence of job arrivals,
       - the absence of self-suspensions,
-      - an arbitrary schedule of the task set, and finally,
+      - the fixed-priority policy,
+      - a schedule that follows this policy,
+      - the task under analysis, and finally,
       - an upper bound on overhead-induced delays. *)
 
   (** *** Processor Model *)
@@ -55,23 +58,22 @@ Section RTAforLimitedPreemptiveFPModelwithArrivalCurves.
   (** We assume that jobs are limited-preemptive. *)
   #[local] Existing Instance limited_preemptive_job_model.
 
-  (** *** The Task Set and the Task Under Analysis*)
+  (** *** Absence of Self-Suspensions *)
 
-  (** Consider an arbitrary task set [ts], and ... *)
+  (** We assume the classic (i.e., Liu & Layland) model of readiness without
+      jitter or self-suspensions, wherein pending jobs are always ready. *)
+  Context {RM : JobReady Job (overheads.processor_state Job)}.
+  Hypothesis H_basic_readiness : basic_readiness RM.
+
+  (** *** The Workload *)
+
+  (** Consider the task set under analysis ... *)
   Variable ts : seq Task.
 
-  (** ... let [tsk] be any task in [ts] that is to be analyzed. *)
-  Variable tsk : Task.
-  Hypothesis H_tsk_in_ts : tsk \in ts.
-
-  (** *** The Job Arrival Sequence *)
-
-  (** Allow for any possible arrival sequence [arr_seq] consistent with the
-      parameters of the task set [ts]. That is, [arr_seq] is a valid arrival
-      sequence in which each job's cost is upper-bounded by its task's WCET,
-      every job stems from a task in [ts], and the number of arrivals respects
-      each task's [max_arrivals] bound. *)
+  (** ... and a given job arrival sequence of these tasks, ... *)
   Variable arr_seq : arrival_sequence Job.
+
+  (** ... which we assume to follow the generalized sporadic task model. *)
   Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
 
   (** We assume a model with fixed preemption points. I.e., each task is divided
@@ -87,35 +89,22 @@ Section RTAforLimitedPreemptiveFPModelwithArrivalCurves.
   Hypothesis H_arrivals_have_positive_job_costs :
     arrivals_have_positive_job_costs arr_seq.
 
-  (** *** Absence of Self-Suspensions *)
+  (** *** The Priority Policy *)
 
-  (** We assume the classic (i.e., Liu & Layland) model of readiness without
-      jitter or self-suspensions, wherein pending jobs are always ready. *)
-  Context {RM : JobReady Job (overheads.processor_state Job)}.
-  Hypothesis H_basic_readiness : basic_readiness RM.
-
-  (** *** The Schedule *)
-
-  (** Consider an arbitrary fixed-priority policy [FP] that indicates a
-      higher-or-equal priority relation among the tasks in [ts], and assume that
-      the relation is reflexive and transitive. *)
+  (** This response-time analysis assumes a fixed-priority policy [FP].
+      Each job inherits the priority of its task. We assume that the
+      higher-or-equal priority relation is reflexive and transitive. *)
   Context {FP : FP_policy Task}.
   Hypothesis H_priority_is_reflexive : reflexive_task_priorities FP.
   Hypothesis H_priority_is_transitive : transitive_task_priorities FP.
 
-  (** Consider a work-conserving, valid uniprocessor schedule with limited
-      preemptions and _explicit overheads_ that corresponds to the given arrival
-      sequence [arr_seq] (and hence the given task set [ts]). *)
-  Variable sched : schedule (overheads.processor_state Job).
-  Hypothesis H_valid_schedule_of_arrivals : valid_schedule_of_arrivals sched arr_seq.
-  Hypothesis H_respects_job_readiness : respects_job_readiness sched.
-  Hypothesis H_work_conserving : work_conserving arr_seq sched.
-  Hypothesis H_schedule_with_limited_preemptions :
-    schedule_respects_preemption_model arr_seq sched.
+  (** *** The Schedule and Task Under Analysis *)
 
-  (** We assume that the schedule respects the given [FP] scheduling policy. *)
-  Hypothesis H_respects_policy :
-    respects_FP_policy arr_seq sched FP.
+  (** With the priority policy in place, consider a work-conserving,
+      priority-driven schedule of the given arrival sequence [arr_seq]
+      with explicit overheads. *)
+  Variable sched : schedule (overheads.processor_state Job).
+  Hypothesis H_schedule : work_conserving_priority_driven_schedule arr_seq sched FP.
 
   (** Furthermore, we require that the schedule ensures two additional
       properties: jobs of the same task are executed in the order of their
@@ -126,6 +115,10 @@ Section RTAforLimitedPreemptiveFPModelwithArrivalCurves.
       policy (specifically, a job is never preempted by another job of equal
       priority). *)
   Hypothesis H_no_superfluous_preemptions : no_superfluous_preemptions sched.
+
+  (** Let [tsk] be any task in [ts] that is to be analyzed. *)
+  Variable tsk : Task.
+  Hypothesis H_tsk_in_ts : tsk \in ts.
 
   (** *** Bounding the Total Overhead Duration *)
 
