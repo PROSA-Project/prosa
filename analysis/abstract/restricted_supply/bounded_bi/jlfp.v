@@ -1,6 +1,7 @@
 Require Export prosa.analysis.abstract.restricted_supply.abstract_rta.
 Require Export prosa.analysis.abstract.restricted_supply.iw_instantiation.
 Require Export prosa.analysis.facts.busy_interval.carry_in.
+Require Export prosa.analysis.facts.busy_interval.service.
 Require Export prosa.analysis.definitions.sbf.busy.
 
 (** * Sufficient Conditions for Bounded Busy Intervals for RS JLFP *)
@@ -105,28 +106,6 @@ Section BoundedBusyIntervals.
     Variable t1 t2 : instant.
     Hypothesis H_busy_prefix : busy_interval_prefix arr_seq sched j t1 t2.
 
-    (** We show that the service of higher-or-equal-priority jobs is
-        less than the workload of higher-or-equal-priority jobs in any
-        subinterval <<[t1, t)>> of the interval <<[t1, t2)>>. *)
-    Lemma service_lt_workload_in_busy :
-      forall t,
-        t1 < t < t2 ->
-        service_of_hep_jobs arr_seq sched j t1 t
-        < workload_of_hep_jobs arr_seq j t1 t.
-    Proof.
-      move=> t /andP [LO HI]; rewrite ltnNge; apply/negP => LE.
-      move: H_busy_prefix => [_ [QT [NQT _]]].
-      apply: (NQT t); first by apply/andP; split.
-      move=> jo ARR HEP BEFORE.
-      case: (ltnP (job_arrival jo) t1) => [EARLY|LATE].
-      - eapply completion_monotonic; last by apply QT => //.
-        by lia.
-      - eapply workload_eq_service_impl_all_jobs_have_completed
-          with (P := hep_job^~ j) (t1 := t1) (t2 := t) => //.
-        + apply/eqP; rewrite eqn_leq; apply/andP; split=> //.
-          by apply: service_of_jobs_le_workload => //.
-    Qed.
-
     (** Consider a subinterval <<[t1, t1 + Δ)>> of the interval
         <<[t1, t2)>>. We show that the sum of [j]'s workload and the cumulative
         workload in <<[t1, t1 + Δ)>> is strictly larger than [Δ]. *)
@@ -149,7 +128,7 @@ Section BoundedBusyIntervals.
       rewrite -addnC -addnA [(_ + service_during _ _ _ _ )]addnC.
       rewrite service_plus_ahep_eq_service_hep //; first by move: PREF => [_ [_ [_ /andP [A B]]]].
       rewrite ltn_add2l.
-      by apply: service_lt_workload_in_busy; eauto; lia.
+      by apply: service_lt_workload_in_busy => //; lia.
     Qed.
 
   End BusyIntervalFacts.
