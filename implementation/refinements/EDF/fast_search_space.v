@@ -37,7 +37,7 @@ Section SearchSpaceDefinition.
   (** Enumerate the offsets below [L] where the workload bound changes
       for the analyzed task or a competing task. *)
   Definition correct_search_space ts (tsk : Task) L :=
-    [seq A <- iota 0 L | is_in_effective_search_space ts tsk L A].
+    [seq A <- iota 0 L | is_in_search_space ts tsk L A].
 
   (** Next, we provide a computation-oriented way to compute abstract RTA's search space for
       fixed-priority schedules, as we will prove that earliest-deadline-first is equivalent.
@@ -113,7 +113,7 @@ Section FastSearchSpaceComputationSubset.
   Qed.
 
   (** Finally, we show that the fast enumeration covers every offset
-      in the effective EDF search space. *)
+      in the EDF search space. *)
   Lemma search_space_subset_EDF :
     forall A, A \in correct_search_space ts tsk L -> A \in search_space_emax_EDF ts tsk L.
   Proof.

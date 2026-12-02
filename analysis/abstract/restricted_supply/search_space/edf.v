@@ -58,9 +58,8 @@ Section SearchSpaceSubset.
       to all "interesting" arrival offsets that the job under analysis
       might have with regard to the beginning of its busy window. *)
 
-  (** In the case of the search space for EDF, we consider three
-      conditions. First, we ask whether [task_rbf A ≠ task_rbf (A +
-      ε)]. *)
+  (** First, we check whether the workload bound for the analyzed task
+      changes at offset [A]. *)
   Definition task_rbf_changes_at (A : duration) :=
     rbf tsk A != rbf tsk (A + ε).
 
@@ -72,17 +71,16 @@ Section SearchSpaceSubset.
       (tsk != tsko) && (rbf tsko (A + D tsk - D tsko) != rbf tsko ((A + ε) + D tsk - D tsko))
     in has new_hep_job_released_by ts.
 
-  (** Third, we ask whether [blocking_bound (A - ε) ≠ blocking_bound A]. *)
+  (** The EDF RTAs check each offset below [L] where the workload bound
+      changes for the analyzed task or for a competing task. *)
+  Definition is_in_search_space (A : duration) :=
+    (A < L) && (task_rbf_changes_at A || bound_on_total_hep_workload_changes_at A).
+
+  (** The abstract recurrence also accounts for blocking. We show that
+      the EDF search space already includes each offset at which the blocking
+      bound changes. *)
   Let blocking_bound_changes_at (A : duration) :=
     blocking_bound ts tsk (A - ε) != blocking_bound ts tsk A.
-
-  (** The final search space for EDF is the set of offsets less
-      than [L] and where [priority_inversion_bound], [task_rbf], or
-      [bound_on_total_hep_workload] changes in value. *)
-  Definition is_in_search_space (A : duration) :=
-    (A < L) && (blocking_bound_changes_at A
-                || task_rbf_changes_at A
-                || bound_on_total_hep_workload_changes_at A).
 
   (** As the arrival offset increases, fewer tasks have deadlines late
       enough to block the job under analysis. *)
@@ -122,24 +120,6 @@ Section SearchSpaceSubset.
     by rewrite AT AFTER /rbf !scalar_rbf_def eqn_pmul2l // ZERO eq_sym -lt0n.
   Qed.
 
-  (** We can therefore enumerate the effective EDF search space by keeping
-      each offset below [L] where the workload bound changes for the
-      analyzed task or for a competing task. *)
-  Definition is_in_effective_search_space (A : duration) :=
-    (A < L) && (task_rbf_changes_at A || bound_on_total_hep_workload_changes_at A).
-
-  (** The two tests select exactly the same offsets. The preceding lemma
-      accounts for every drop in the blocking bound, and each workload
-      step already appears in the original test. *)
-  Lemma search_space_is_effective_search_space :
-    forall A,
-      is_in_search_space A = is_in_effective_search_space A.
-  Proof using Type H_valid_arrival_curve.
-    move=> A; rewrite /is_in_search_space /is_in_effective_search_space.
-    case BLOCK: (blocking_bound_changes_at A) => //=.
-    by rewrite (competing_workload_changes_if_blocking_bound_changes A BLOCK) orbT.
-  Qed.
-
   (** To rule out pathological cases with the search space, we assume
       that the task cost is positive and the arrival curve is
       non-pathological. *)
@@ -159,12 +139,13 @@ Section SearchSpaceSubset.
       abstract.search_space.is_in_search_space L intra_IBF A ->
       is_in_search_space A.
   Proof.
-    move => A [-> | [/andP [POSA LTL] [x [LTx INSP2]]]]; apply/andP; split => //.
-    { apply/orP; left; apply/orP; right.
+    move=> A [-> | [/andP [POSA LTL] [x [LTx INSP2]]]]; apply/andP; split => //.
+    { apply/orP; left.
       rewrite /task_rbf_changes_at /rbf task_rbf_0_zero // eq_sym -lt0n add0n.
       by apply task_rbf_epsilon_gt_0 => //.
     }
-    { apply contraT; rewrite !negb_or => /andP [/andP [/negPn/eqP PI /negPn/eqP RBF]  WL].
+    { apply contraT; rewrite negb_or => /andP [/negPn/eqP RBF WL].
+      move: (contra (competing_workload_changes_if_blocking_bound_changes A) WL) => /negPn/eqP PI.
       exfalso; apply INSP2.
       rewrite /intra_IBF subnK // RBF.
       apply /eqP; rewrite eqn_add2l PI eqn_add2l.
