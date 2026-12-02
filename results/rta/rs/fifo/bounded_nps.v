@@ -74,7 +74,7 @@ Section RTAforFullyPreemptiveFIFOModelwithArrivalCurves.
   (** *** The Workload *)
 
   (** Consider the task set under analysis ... *)
-  Variable ts : seq Task.
+  Variable ts : TaskSet Task.
 
   (** ... and a given job arrival sequence of these tasks, ... *)
   Variable arr_seq : arrival_sequence Job.

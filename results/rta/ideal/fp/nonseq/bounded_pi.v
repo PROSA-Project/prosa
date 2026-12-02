@@ -51,7 +51,7 @@ Section AbstractRTAforFPwithArrivalCurves.
   Hypothesis H_job_ready : work_bearing_readiness RM arr_seq sched.
 
   (** Consider the task set under analysis, ... *)
-  Variable ts : seq Task.
+  Variable ts : TaskSet Task.
 
   (** ... which we assume to follow the generalized sporadic task model. *)
   Hypothesis H_task_model : generalized_sporadic_task_model ts arr_seq.
