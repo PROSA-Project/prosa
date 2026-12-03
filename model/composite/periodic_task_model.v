@@ -1,7 +1,6 @@
 Require Export prosa.model.task.arrival.periodic.
-Require Import prosa.model.composite.generalized_sporadic.
+Require Import prosa.model.composite.sporadic_task_model.
 Require Import prosa.model.task.arrival.periodic_as_sporadic.
-Require Import prosa.model.task.arrival.sporadic_as_curve.
 
 (** * The Periodic Task Model with Offsets *)
 
@@ -68,17 +67,23 @@ Section PeriodicTaskModel.
     periodic_task_model -> taskset_respects_periodic_task_model arr_seq ts.
   Proof. by move=> MODEL; apply MODEL. Qed.
 
-  (** As is well known, the periodic task model is a special case of the
-      generalized sporadic task model. Each task's period serves as its
-      minimum inter-arrival time and thus determines its "sporadic" arrival curve. *)
+  (** We can apply sporadic-task analyses to periodic tasks by taking each
+      task's period as its minimum inter-arrival time. *)
+  Remark periodic_task_model_implies_sporadic_task_model :
+    periodic_task_model -> sporadic_task_model ts arr_seq.
+  Proof.
+    move=> MODEL; rewrite /sporadic_task_model.
+    repeat (split; first by apply MODEL).
+    by apply: periodic_task_sets_respect_sporadic_task_model; apply MODEL.
+  Qed.
+
+  (** The corresponding sporadic arrival curves also let us apply analyses
+      for the generalized sporadic task model. *)
   Remark periodic_task_model_implies_generalized_sporadic_task_model :
     periodic_task_model -> generalized_sporadic_task_model ts arr_seq.
   Proof.
-    move=> MODEL; rewrite /generalized_sporadic_task_model.
-    repeat (split; first by apply MODEL).
-    split => //.
-    apply: sporadic_task_sets_respects_max_arrivals; try by apply MODEL.
-    by apply: periodic_task_sets_respect_sporadic_task_model; apply MODEL.
+    move=> MODEL; apply: sporadic_task_model_implies_generalized_sporadic_task_model.
+    exact: periodic_task_model_implies_sporadic_task_model.
   Qed.
 
 End PeriodicTaskModel.
@@ -91,5 +96,6 @@ Global Hint Immediate
   periodic_task_model_valid_periods
   periodic_task_model_valid_offsets
   periodic_task_model_respects_periods
+  periodic_task_model_implies_sporadic_task_model
   periodic_task_model_implies_generalized_sporadic_task_model
   : basic_rt_facts.
