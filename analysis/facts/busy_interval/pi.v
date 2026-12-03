@@ -390,6 +390,15 @@ Section PriorityInversionIsBounded.
        by lia.
     Qed.
 
+    (** The cumulative priority inversion from [ppt] to the end of the
+        prefix is therefore zero. *)
+    Corollary no_priority_inversion_after_preemption_point' :
+      cumulative_priority_inversion arr_seq sched j ppt t2 = 0.
+    Proof.
+      rewrite big_nat_eq0 => t IN; apply/eqP; rewrite eqb0.
+      exact: no_priority_inversion_after_preemption_point.
+    Qed.
+
   End NoPriorityInversionAfterPreemptionPoint.
 
 End PriorityInversionIsBounded.

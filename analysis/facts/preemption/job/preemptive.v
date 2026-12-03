@@ -1,5 +1,6 @@
 Require Export prosa.model.task.preemption.parameters.
 Require Export prosa.model.preemption.fully_preemptive.
+Require Import prosa.model.schedule.preemption_time.
 
 (** * Preemptions in Fully Preemptive Model *)
 (** In this section, we prove that instantiation of predicate
@@ -29,6 +30,12 @@ Section FullyPreemptiveModel.
   Proof.
     by intros j ARR; repeat split; intros t CONTR.
   Qed.
+
+  (** Trivially, every instant is a preemption time since any
+      running job can yield the processor immediately. *)
+  Lemma fully_preemptive_preemption_time :
+    forall t, preemption_time arr_seq sched t.
+  Proof. by move=> t; rewrite /preemption_time; case: scheduled_job_at. Qed.
 
   (** We also prove that under the fully preemptive model
       [job_max_nonpreemptive_segment j] is equal to 0, when [job_cost
