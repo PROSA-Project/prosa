@@ -54,7 +54,7 @@ Section ModelValidity.
 
     (** The WCET should not be larger than the deadline, as otherwise the task
         is trivially infeasible. *)
-    Definition task_cost_at_most_deadline := task_cost tsk <= task_deadline tsk.
+    Definition task_deadline_feasible := task_cost tsk <= task_deadline tsk.
 
   End ValidCost.
 
@@ -118,6 +118,9 @@ Section ModelValidity.
 
   End ValidMinJobCost.
 
+  (** A relative deadline must be positive. *)
+  Definition valid_relative_deadline (tsk : Task) := task_deadline tsk > 0.
+
 End ModelValidity.
 
 (** * Task Sets *)
@@ -148,6 +151,14 @@ Section ValidTaskSet.
     forall j,
       arrives_in arr_seq j ->
       job_task j \in ts.
+
+  (** For tasks with relative deadlines, ... *)
+  Context `{TaskDeadline Task}.
+
+  (** ... the task set has valid deadlines if each member gives its jobs
+      a positive relative deadline. *)
+  Definition valid_relative_deadlines :=
+    forall tsk, tsk \in ts -> valid_relative_deadline tsk.
 
 End ValidTaskSet.
 

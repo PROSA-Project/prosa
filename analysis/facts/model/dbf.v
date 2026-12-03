@@ -78,6 +78,17 @@ Section ProofDemandBoundDefinition.
   Context `{MaxRequestBound Task}.
   Hypothesis H_sound_rbf : taskset_respects_max_request_bound arr_seq ts.
 
+  (** Each valid request bound assigns zero work to the empty interval,
+      so the total demand bound starts at zero as well. *)
+  Lemma total_dbf_0_zero :
+    valid_taskset_request_bound_function ts max_request_bound ->
+    total_demand_bound_function ts 0 = 0.
+  Proof.
+    move=> VALID; rewrite /total_demand_bound_function big_seq.
+    apply: big1 => tsk IN; rewrite /task_demand_bound_function sub0n.
+    by apply: task_rbf_0_zero; apply: VALID.
+  Qed.
+
   (** The task's processor demand [task_demand_within] is upper-bounded by the task's DBF [task_demand_bound_function]. *)
   Lemma task_demand_within_le_task_dbf :
     forall (tsk : Task) t delta,
@@ -129,6 +140,46 @@ Section ProofDemandBoundDefinition.
     rewrite /total_demand_bound_function.
     apply leq_sum_seq => tsk' tsk_IN P_tsk.
     by apply task_demand_within_le_task_dbf.
+  Qed.
+
+  (** To show that demand fits in every interval, it suffices to check
+      the demand bound through a positive length [L] at which the total
+      request bound is at most [L]. Any interval with excess demand would
+      then have a suffix of length at most [L] with excess demand. *)
+  Lemma total_demand_bounded_by_finite_checks :
+    forall L,
+      0 < L ->
+      total_request_bound_function ts L <= L ->
+      (forall Δ, Δ <= L -> total_demand_bound_function ts Δ <= Δ) ->
+      forall t Δ,
+        total_demand_within t (t + Δ) <= Δ.
+  Proof.
+    move=> L POS LOAD DBF t Δ; elim/ltn_ind: Δ t => Δ IH t.
+    case: (leqP Δ L) => [SHORT|LONG].
+    - apply: leq_trans; first exact: total_demand_within_le_total_dbf.
+      exact: DBF.
+    - rewrite -(subnKC (ltnW LONG)) addnA /total_demand_within.
+      rewrite (workload_of_jobs_cat arr_seq (t + L)); first by rewrite !leq_addr.
+      apply: leq_add; last by apply: IH; lia.
+      apply: leq_trans LOAD; apply: leq_trans; last exact: total_workload_le_total_rbf.
+      exact: workload_of_jobs_weaken.
+  Qed.
+
+  (** We can also use the total DBF when an analysis considers the workload
+      of only some of the jobs released in an interval. It suffices to show
+      that the jobs selected by a given predicate [P] are due by the end of
+       the interval. *)
+  Corollary workload_of_jobs_le_total_dbf :
+    forall (P : pred Job) t1 t2,
+      t1 <= t2 ->
+      (forall j, P j -> job_deadline j <= t2) ->
+      workload_of_jobs P (arrivals_between arr_seq t1 t2)
+      <= total_demand_bound_function ts (t2 - t1).
+  Proof.
+    move=> P t1 t2 LE DUE.
+    apply: (leq_trans _ (total_demand_within_le_total_dbf t1 _)).
+    rewrite subnKC //.
+    exact: workload_of_jobs_weaken.
   Qed.
 
   (** As a corollary, we also note that [total_demand_within] is less than

@@ -7,6 +7,7 @@ This module collects PROSA's high-level mechanized results. It serves a dual pur
 
 The following categories are currently provided: 
 
+- EDF schedulability on a fully preemptive uniprocessor, by the [processor demand criterion](./schedulability/edf/pdc.v) or the [total-density test for sporadic tasks](./schedulability/edf/density.v)
 - [`prosas.results.rta`](./rta/README.md) — all response-time analyses currently verified in PROSA;
 - `prosas.results.generality` — statements about the hierarchy of scheduling policies (currently GEL and ELF);
 - `prosas.results.optimality` — optimality results (currently only EDF); and

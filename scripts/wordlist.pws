@@ -71,6 +71,7 @@ RBF
 RBFs
 DBF
 DBFs
+PDC
 WCET
 WCETs
 BCET
@@ -167,6 +168,7 @@ RHS
 LHS
 subsequence
 Baruah
+Rosier's
 exceedance
 scheduler's
 CRPD
